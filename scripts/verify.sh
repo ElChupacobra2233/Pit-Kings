@@ -125,6 +125,7 @@ if [ "$mode" = web ]; then
   node tests/trade.cjs --web
   node tests/profiles.cjs --web
   node tests/builds.cjs --web
+  node tests/tape.cjs --web
   exit 0
 fi
 
@@ -138,7 +139,7 @@ godot_check() {
   fi
 }
 godot_check import --path CutForParts --import
-for suite in parity overdrive battle market pit garage sever trade profiles builds; do
+for suite in parity overdrive battle market pit garage sever trade profiles builds tape; do
   node "tests/$suite.cjs"
 done
 godot_check native --path CutForParts --script ../tests/native_game_test.gd

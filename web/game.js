@@ -12,6 +12,11 @@ const task=()=>g.jobs[g.job],titleOf=j=>machines[j.machine]+'  /  DECK '+(j.deck
 const partName=n=>n==='Head'?faces[task().deck]:n
 let page=0,equipped=[0,0,0],tab='work',music=null,musicGain=null,clock=0,notice='',noticeEnd=0,banked=0,discovery=false,settled='',startDeck=0,prevDeck=null,storageOK=true
 let campaignReplay=false
+// Film is optional. A damaged or outdated reel cannot block access to the yard.
+let lastBout={},pinnedBout={}
+function readFilm(data){
+ return data&&typeof Tape!=='undefined'?Tape.validate(data):{}
+}
 const firstCompletion=()=>!campaignReplay&&yard.complete()
 // A current snapshot must preserve its saved state under normal loading.
 // Incomplete profiles must not silently reset a wallet or duplicate a receipt.
@@ -77,6 +82,8 @@ function loadState(){
  g.reset(career,...equipped);over=false;shape='';settled='';street=true;paused=true;halt()
  banked=Number.isSafeInteger(o.banked)&&o.banked>=0?o.banked:0;discovery=!!o.discovery;best=!!o.best
  campaignReplay=o.campaignReplay===true
+ lastBout=readFilm(o.lastBout)
+ pinnedBout=readFilm(o.pinnedBout)
  if(yard.pending>=0){
   street=false;paused=false;over=true;shape='loot'
   g.done=g.won=g.captured=g.settled=true;g.score=banked;g.cuts=0
@@ -88,6 +95,7 @@ function save(job=saveIndex()){
  if(saveBlocked)return false
  try{
   const next=JSON.stringify({version:6,muted,reduced:motionPreference,job,banked,discovery,best,
+   lastBout:lastBout.v?lastBout:undefined,pinnedBout:pinnedBout.v?pinnedBout:undefined,
    campaignReplay:yard.pending>=0?campaignReplay:undefined,yard:yard.dump()})
   const primary=localStorage.getItem(profileKey)??null,backup=localStorage.getItem(backupKey)
   // Avoid overwriting progress from another tab. Rotate only distinct,
@@ -113,7 +121,7 @@ function setReduced(value){
 }
 function syncMusic(){
  if(!audio)return
- let key=shape==='arena'||shape==='cups'?'arena':(!street&&g.rush)?inFight()?'titans':'rush':'yard'
+ let key=shape==='arena'||shape==='replay'||shape==='fightRoom'||shape==='cups'?'arena':(!street&&g.rush)?inFight()?'titans':'rush':'yard'
  if(!sounds[key])return
  if(music&&track!==key){
   musicGain.gain.setTargetAtTime(0,audio.currentTime,.07)
@@ -124,7 +132,7 @@ function syncMusic(){
   music.loop=true;music.connect(musicGain);musicGain.connect(audio.destination)
   musicGain.gain.value=0;music.start()
  }
- musicGain.gain.setTargetAtTime(muted||document.hidden?0:shape==="arena"?.235:shape?.11:.21,audio.currentTime,.05)
+ musicGain.gain.setTargetAtTime(muted||document.hidden?0:(shape==="arena"||shape==="replay")?.235:shape?.11:.21,audio.currentTime,.05)
 }
 function unlockAudio(){
  try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)()
@@ -736,9 +744,9 @@ function draw(){
  }
 }
 function frame(now){
- let dt=last?Math.min(shape==="arena"?.20:.07,(now-last)/1000):0;last=now
+ let dt=last?Math.min((shape==="arena"||shape==="replay")?.20:.07,(now-last)/1000):0;last=now
  clock+=dt
- if(shape==="arena")ringTick()
+ if(shape==="arena"||shape==="replay")ringTick()
  if(street&&!shape&&!document.hidden)move(dt)
  if(!street&&over&&g.rush&&!shape&&clock>=closeAt)shape='rushResult'
  if(!street&&!paused&&!over){
