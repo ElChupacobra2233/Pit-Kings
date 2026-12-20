@@ -1,0 +1,61 @@
+// Deterministically finish browser audio decodes out of order. No audio device,
+// browser or external Node package is required. Run from the repository root.
+'use strict'
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
+const source=fs.readFileSync('web/game.js','utf8')
+const asset={},jobs=[],decoded=[],started=[]
+for(const name of ['toggle','workbench','yard','arena','bell','train','weld']){
+ asset[name]='data:audio/wav;base64,'+Buffer.from(name).toString('base64')
+}
+class Audio {
+ constructor(){this.currentTime=0}
+ createGain(){return {connect(){},gain:{value:1,setTargetAtTime(v){this.value=v}}}}
+ createBufferSource(){
+  return {connect(){},playbackRate:{},start(when,offset){this.offset=offset;started.push(this)},stop(at){this.stopAt=at}}
+ }
+ async decodeAudioData(bytes){
+  const key=Buffer.from(bytes).toString()
+  decoded.push(key)
+  return {key,duration:32}
+ }
+}
+const env=vm.createContext({asset,atob,window:{AudioContext:Audio},document:{hidden:false},setTimeout:f=>jobs.push(f)})
+const run=js=>vm.runInContext(js,env)
+run(`let music=null,musicGain=null,track='',shape='garage',street=true,ringPanel='',
+ audio=null,sounds={},muted=false`)
+run(source.slice(source.indexOf('function syncMusic('),source.indexOf('function size(')))
+const flush=async()=>{while(jobs.length)await jobs.shift()()}
+async function test(){
+ run("unlockAudio();fx('toggle');syncMusic()")
+ assert.deepEqual(decoded,[],'no decoding on the first input event')
+ await flush()
+ assert.deepEqual(decoded,['toggle','workbench'])
+ assert.deepEqual(started.map(s=>s.buffer.key),['toggle','workbench'])
+ const bench=run('music')
+ run("shape='builds';syncMusic();shape='spares';syncMusic();shape='cups';syncMusic()")
+ assert.equal(run('music'),bench)
+ run("audio.currentTime=4;shape='';syncMusic();shape='arena';syncMusic()")
+ // Complete arena before the earlier yard request.
+ await jobs.pop()()
+ await flush()
+ assert.equal(run('track'),'arena')
+ assert(bench.stopAt>4,'faded previous score')
+ run("ringPanel='pause';syncMusic()")
+ assert(run('musicGain.gain.value<.1'))
+ run("fx('train')")
+ await flush()
+ const train=started.at(-1)
+ assert.equal(train.buffer.key,'train')
+ run("fx('weld');muted=true;syncMusic()")
+ assert(train.stopAt<=4.04&&run('effectsBus.gain.value===0 && musicBus.gain.value===0'))
+ run("muted=false;shape='garage';syncMusic()")
+ await flush()
+ assert(!started.some(s=>s.buffer.key==='weld'),'mute cancels queued sounds')
+ assert.equal(run('music.offset'),4,'return to the same phrase')
+ run("document.hidden=true;syncMusic();fx('bell')")
+ await flush()
+ assert(!decoded.includes('bell'))
+ assert(run('musicBus.gain.value===0 && effectsBus.gain.value===0'))
+ console.log('Browser score transitions, deferred first cue, resumption and mute passed.')
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

@@ -121,31 +121,95 @@ function setReduced(value){
 }
 function syncMusic(){
  if(!audio)return
- let key=shape==='arena'||shape==='replay'||shape==='fightRoom'||shape==='cups'?'arena':(!street&&g.rush)?inFight()?'titans':'rush':'yard'
- if(!sounds[key])return
+ const now=audio.currentTime, quiet=muted||document.hidden
+ musicBus.gain.setTargetAtTime(quiet?0:1,now,.005)
+ effectsBus.gain.setTargetAtTime(quiet?0:1,now,.005)
+ if(quiet){
+  waitingFX.clear()
+  for(const voice of activeFX)voice.stop(now+.03)
+  return
+ }
+ const key=songKey()
+ if(!sounds[key]){requestClip(key);return}
  if(music&&track!==key){
-  musicGain.gain.setTargetAtTime(0,audio.currentTime,.07)
-  music.stop(audio.currentTime+.32);music=null
+  songOffsets[track]=(now-songStarted)%music.buffer.duration
+  musicGain.gain.setTargetAtTime(0,now,.055)
+  music.stop(now+.32);music=null
  }
  if(!music){
   track=key;music=audio.createBufferSource();musicGain=audio.createGain();music.buffer=sounds[key]
-  music.loop=true;music.connect(musicGain);musicGain.connect(audio.destination)
-  musicGain.gain.value=0;music.start()
+  music.loop=true;music.connect(musicGain);musicGain.connect(musicBus)
+  const offset=songOffsets[key]||0
+  songStarted=now-offset
+  musicGain.gain.value=0;music.start(now,offset)
  }
- musicGain.gain.setTargetAtTime(muted||document.hidden?0:(shape==="arena"||shape==="replay")?.235:shape?.11:.21,audio.currentTime,.05)
+ const dim=shape==='arena'?!!ringPanel:!!shape
+ const db=key==='workbench'?-18:dim?-21:-16
+ musicGain.gain.setTargetAtTime(10**(db/20),now,.05)
+}
+let musicBus,effectsBus,songStarted=0
+const loadingClips=new Set(),waitingFX=new Set(),activeFX=new Set(),songOffsets={}
+const effectDB={step:-14,toggle:-5.5,hit:-10,weld:-6.5,forge:-8.5,bell:-8,sell:-7,install:-7,smash:-5}
+function songKey(){
+ if(['arena','fightRoom','replay'].includes(shape))return 'arena'
+ if(['garage','cups','spares','builds'].includes(shape))return 'workbench'
+ return !street&&g.rush?(inFight()?'titans':'rush'):'yard'
+}
+function decodeBytes(url){
+ const encoded=url.slice(url.indexOf(',')+1)
+ if(Uint8Array.fromBase64)return Uint8Array.fromBase64(encoded)
+ const str=atob(encoded), bytes=new Uint8Array(str.length)
+ for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i)
+ return bytes
+}
+function requestClip(key){
+ if(loadingClips.has(key)||!asset[key]?.startsWith('data:audio'))return
+ loadingClips.add(key)
+ // Decode only the requested sounds, off the initial input event. A late
+ // song must never replace the one chosen on a more recent screen.
+ setTimeout(async()=>{
+  try{
+   sounds[key]=await audio.decodeAudioData(decodeBytes(asset[key]).buffer)
+   if(waitingFX.delete(key))fx(key)
+   if(key===songKey())syncMusic()
+  }catch{waitingFX.delete(key)}
+  finally{loadingClips.delete(key)}
+ },0)
+}
+// Prepare the first button, footstep and bell in parallel with the art.
+// Offline decoding can run before a user gesture without starting playback.
+async function warmCues(){
+ const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext
+ if(muted||!Offline)return
+ try{
+  const decoder=new Offline(1,1,44100)
+  for(const key of ['toggle','step','bell']){
+   if(asset[key]&&!sounds[key]&&!loadingClips.has(key)){
+    const sound=await decoder.decodeAudioData(decodeBytes(asset[key]).buffer)
+    if(!loadingClips.has(key))sounds[key]=sound
+   }
+  }
+ }catch{} // First-use decoding remains available.
 }
 function unlockAudio(){
- try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)()
-  for(const [k,val] of Object.entries(asset))if(val.startsWith('data:audio')){
-   let b=Uint8Array.from(atob(val.split(',')[1]),c=>c.charCodeAt(0))
-   audio.decodeAudioData(b.buffer,x=>{sounds[k]=x;if(k==="yard"||k==="rush"||k==="titans"||k==="arena")syncMusic()},()=>{})
+ try{
+  if(!audio){
+   audio=new (window.AudioContext||window.webkitAudioContext)()
+   musicBus=audio.createGain();musicBus.connect(audio.destination)
+   effectsBus=audio.createGain();effectsBus.connect(audio.destination)
+   setTimeout(syncMusic,0)
   }
- }if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+  if(audio.state==='suspended')audio.resume().catch(()=>{})
+ }catch{}
 }
 function fx(key){
- if(muted||!audio||!sounds[key])return
- const a=audio.createBufferSource(),v=audio.createGain();a.buffer=sounds[key];v.gain.value=key==='hit'?.27:key==='step'?.38:.65;a.connect(v);v.connect(audio.destination)
+ if(muted||document.hidden||!audio||!asset[key])return
+ if(!sounds[key]){waitingFX.add(key);requestClip(key);return}
+ const a=audio.createBufferSource(),v=audio.createGain()
+ a.buffer=sounds[key];v.gain.value=10**((effectDB[key]??-4)/20)
+ a.connect(v);v.connect(effectsBus)
  if(key==='hit'||key==='cut'||key==='bank')a.playbackRate.value=.96+Math.random()*.12
+ activeFX.add(a);a.onended=()=>activeFX.delete(a)
  a.start()
 }
 function size(){
@@ -712,7 +776,7 @@ function consume(){
    discovery=!yard.seen[task().relic];banked=g.score
    // Capture this before the pending receipt makes complete() false.
    campaignReplay=yard.complete()
-   yard.finish(g);over=true;shape=g.won?'loot':'miss';clockAt=clock
+   yard.finish(g);over=true;shape=g.won?'loot':'miss';clockAt=clock;syncMusic()
    save();focus='';ann((g.won?'Job complete':'Job missed')+' $'+g.score);continue
   }
   if(e.kind==='unlock'){unsealed=t;shove=5;tipFor(task().trick,1.3)}
@@ -751,9 +815,13 @@ function draw(){
 function frame(now){
  let dt=last?Math.min((shape==="arena"||shape==="replay")?.20:.07,(now-last)/1000):0;last=now
  clock+=dt
- if(shape==="arena"||shape==="replay")ringTick()
+ if(shape==="arena"||shape==="replay"){
+  const previousPanel=ringPanel
+  ringTick()
+  if(previousPanel!==ringPanel)syncMusic()
+ }
  if(street&&!shape&&!document.hidden)move(dt)
- if(!street&&over&&g.rush&&!shape&&clock>=closeAt)shape='rushResult'
+ if(!street&&over&&g.rush&&!shape&&clock>=closeAt){shape='rushResult';syncMusic()}
  if(!street&&!paused&&!over){
  t+=dt;acc+=dt;shove*=Math.pow(.001,dt)
  while(acc>=1/120){g.step(1/120);acc-=1/120}
@@ -892,7 +960,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('resize',()=>{size();if(started)draw()})
 async function boot(){
- size();loadState();save()
+ size();loadState();save();warmCues()
  await Promise.all([...Object.entries(asset).filter(([k,u])=>u.startsWith('data:image')).map(([k,u])=>new Promise((resolve,reject)=>{let im=new Image();art[k]=im;im.onload=resolve;im.onerror=()=>reject(new Error(k));im.src=u})),document.fonts.load('19px Rig'),document.fonts.load('19px Ui')])
  $('load').style.display='none';started=true;draw();requestAnimationFrame(frame)
 }

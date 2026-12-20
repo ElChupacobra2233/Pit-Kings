@@ -124,6 +124,7 @@ var lift := 0.0
 var departure := 0.0
 var order: Dictionary
 var music: AudioStreamPlayer
+var music_fade: Tween
 
 func _ready() -> void:
 	if DisplayServer.get_name() != "headless":
@@ -164,7 +165,7 @@ func _ready() -> void:
 		yard.restore(profile.get_value("iron","yard"))
 		reduced = profile.get_value("iron","reduced",false)
 		muted = profile.get_value("iron","silent",false)
-	load_music()
+	if DisplayServer.get_name()!="headless": load_music()
 	rng.randomize()
 	var n := clampi(profile.get_value("iron","job",0),0,yard.unlocked)
 	if yard.pending>=0:
@@ -428,39 +429,57 @@ func lot_input(e:InputEvent) -> bool:
 	return false
 
 func load_music() -> void:
-	if DisplayServer.get_name()=="headless": return
-	for song in ["yard","rush","titans","arena"]:
+	for song in ["yard","rush","titans","arena","workbench"]:
 		var path:String = "res://audio/"+song+".wav"
 		if not ResourceLoader.exists(path): continue
 		var track: AudioStreamWAV = load(path).duplicate()
 		track.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		track.loop_begin = 0
 		track.loop_end = roundi(track.get_length()*track.mix_rate)
-		loops[song] = track
-	if not loops.has("yard"): return
-	music = AudioStreamPlayer.new()
-	add_child(music)
+		var player := AudioStreamPlayer.new()
+		player.stream = track
+		player.volume_linear = 0.0
+		add_child(player)
+		loops[song] = player
 	update_music()
 
 func update_music() -> void:
-	if music==null: return
+	if not loops.has("yard"): return
 	var rush:bool = rig.rush and screen in ["play","result","manual"] and loops.has("rush")
 	var key:String = "titans" if rush and rig.battle>=0 and loops.has("titans") else ("rush" if rush else "yard")
 	if pit_view.in_ring() and loops.has("arena"): key="arena"
-	if music.playing and playing_song == key: return
+	if screen in ["garage","spares","builds"] and loops.has("workbench"): key="workbench"
 	playing_song = key
-	music.stream = loops[key]
-	music.volume_db = -17 if rush else -18
-	music.play()
-	music.stream_paused = muted
+	music = loops[key]
+	if music_fade: music_fade.kill()
+	if muted:
+		for player in loops.values():
+			player.stream_paused = true
+			player.volume_linear = 0.0
+		return
+	# Pause the departing track only after it fades, retaining the playhead
+	# when a player visits the garage several times in quick succession.
+	var db := -18 if key=="workbench" else (-16 if screen in ["lot","play","arena"] else -21)
+	music_fade = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	for player in loops.values():
+		if player == music:
+			if not player.has_stream_playback(): player.play()
+			player.stream_paused = false
+			music_fade.tween_property(player,"volume_linear",db_to_linear(db),.24)
+		elif player.playing and not player.stream_paused:
+			music_fade.tween_property(player,"volume_linear",0.0,.24)
+			music_fade.tween_callback(player.set.bind("stream_paused",true)).set_delay(.24)
+
+const EFFECT_DB := {"step":-14,"toggle":-5.5,"hit":-10,"weld":-6.5,"forge":-8.5,
+	"bell":-8,"sell":-7,"install":-7,"smash":-5}
 
 func sound(key: String) -> void:
 	if muted or not clips.has(key) or DisplayServer.get_name() == "headless": return
 	var v := voices[sound_id]
 	sound_id = (sound_id+1)%voices.size()
 	v.stream = clips[key]
-	v.pitch_scale = rng.randf_range(0.93,1.14) if key in ["hit","cut","bank"] else 1.0
-	v.volume_db = -15 if key=="step" else (-9 if key=="hit" else -4)
+	v.pitch_scale = rng.randf_range(0.96,1.08) if key in ["hit","cut","bank"] else 1.0
+	v.volume_db = EFFECT_DB.get(key,-4)
 	v.play()
 
 func consume() -> void:
@@ -649,7 +668,7 @@ func activate(id: int) -> void:
 	if id<0: return
 	if id==22:
 		muted = !muted
-		if music: music.stream_paused = muted
+		update_music()
 		if muted:
 			for v in voices: v.stop()
 		save_profile()
@@ -1925,7 +1944,7 @@ func _close_game() -> void:
 	# audio playback is released by the mixer on its next block.
 	process_mode = PROCESS_MODE_DISABLED
 	var pending: Array[WeakRef] = []
-	for player in voices + [music]:
+	for player in voices + loops.values():
 		if player and player.has_stream_playback():
 			pending.append(weakref(player.get_stream_playback()))
 			player.stop()

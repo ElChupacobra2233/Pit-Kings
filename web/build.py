@@ -3,6 +3,8 @@ from base64 import b64encode
 import json
 from pathlib import Path
 import sys
+import hashlib
+import wave
 
 here = Path(__file__).resolve().parent
 src = here.parent / 'CutForParts'
@@ -10,6 +12,15 @@ mime = {'.png': 'image/png', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.ttf
 
 
 def enc(path):
+    # Stock FLAC STREAMINFO stores the checksum of the original PCM samples.
+    # These two lossless web copies keep the download smaller than version 0.7.
+    if path.suffix == '.wav' and path.stem in ('yard', 'workbench'):
+        flac = (here / 'music' / (path.stem + '.flac')).read_bytes()
+        with wave.open(str(path)) as stream:
+            pcm = stream.readframes(stream.getnframes())
+        if flac[:4] != b'fLaC' or flac[26:42] != hashlib.md5(pcm, usedforsecurity=False).digest():
+            raise ValueError(f'Stale FLAC for {path.name}. See tests/workbench_music.py')
+        return 'data:audio/flac;base64,' + b64encode(flac).decode('ascii')
     return 'data:' + mime[path.suffix] + ';base64,' + b64encode(path.read_bytes()).decode('ascii')
 
 

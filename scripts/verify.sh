@@ -71,7 +71,9 @@ let count=0
 for (const dir of ['art','audio']) {
   for (const f of fs.readdirSync('CutForParts/'+dir)) {
     if (!/\.(png|svg|ttf|wav)$/.test(f)) continue
-    const data=fs.readFileSync('CutForParts/'+dir+'/'+f).toString('base64')
+    const flac='web/music/'+f.replace(/\.wav$/,'.flac')
+    const path=f.endsWith('.wav')&&fs.existsSync(flac)?flac:'CutForParts/'+dir+'/'+f
+    const data=fs.readFileSync(path).toString('base64')
     const key=f.slice(0,f.lastIndexOf('.')).replace('robot_','')
     assert(data && (f.endsWith('.ttf') ? html.includes(data) : asset[key]?.endsWith(','+data)), 'Bad asset '+f)
     count++
@@ -120,6 +122,7 @@ assert(saved.complete() && saved.cup_open(1) && saved.built[0] && saved.cash===y
 console.log('Web checks passed. Bundle syntax, '+count+' assets, 18 jobs, 6 contracts, forging, jackpot, first cup and saves.')
 JS
 node tests/yard_controls.cjs
+node tests/music.cjs
 if [ "$mode" = web ]; then
   node tests/sever.cjs --web
   node tests/trade.cjs --web
@@ -142,6 +145,8 @@ godot_check import --path CutForParts --import
 for suite in parity overdrive battle market pit garage sever trade profiles builds tape; do
   node "tests/$suite.cjs"
 done
+godot_check music --path CutForParts --script ../tests/music.gd
+cat music.log
 godot_check native --path CutForParts --script ../tests/native_game_test.gd
 cat native.log
 godot_check breakers --path CutForParts --script ../tests/breakers.gd

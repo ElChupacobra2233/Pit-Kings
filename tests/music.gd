@@ -1,0 +1,62 @@
+## godot --headless --path CutForParts --script ../tests/music.gd
+extends SceneTree
+
+var failures := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(condition: bool, message: String) -> void:
+	if condition: return
+	failures += 1
+	printerr("Failed: ",message)
+
+func run() -> void:
+	var game=load("res://main.tscn").instantiate()
+	var path := "user://music-%d-%d.cfg" % [OS.get_process_id(),Time.get_ticks_usec()]
+	game.profile_path=path
+	game.pit_profile_path=path+".v5"
+	game.previous_profile_path=path+".v4"
+	game.overdrive_profile_path=path+".v3"
+	game.legacy_profile_path=path+".v2"
+	game.visible=false
+	root.add_child(game)
+	game.set_process(false)
+	# Load the real mixer even on a headless runner. Advance crossfades by hand.
+	if not game.music: game.load_music()
+	game.music_fade.custom_step(.3)
+	var yard=game.music
+	check(game.playing_song=="yard" and is_equal_approx(yard.volume_db,-16),"yard gain")
+	game.pit_view.garage()
+	var bench=game.music
+	check(game.playing_song=="workbench" and is_equal_approx(bench.stream.get_length(),32),"garage cue")
+	check(bench.stream.loop_end==705600 and bench.stream.loop_mode==AudioStreamWAV.LOOP_FORWARD,"loop")
+	game.music_fade.custom_step(.12)
+	check(bench.volume_linear>0 and yard.volume_linear>0,"overlapping fades")
+	game.music_fade.custom_step(.2)
+	check(yard.stream_paused and is_equal_approx(bench.volume_db,-18),"yard pauses after fading out")
+	for key in ["spares","builds","garage"]:
+		game.set_screen(key)
+		check(game.music==bench and not bench.stream_paused,"same phrase in "+key)
+	game.pit_view.begin(0)
+	game.music_fade.custom_step(.3)
+	check(game.playing_song=="arena" and is_equal_approx(game.music.volume_db,-16),"arena")
+	game.set_screen("pit_pause")
+	game.music_fade.custom_step(.3)
+	check(is_equal_approx(game.music.volume_db,-21),"pause level")
+	game.set_screen("garage")
+	game.music_fade.custom_step(.06)
+	game.activate(22)
+	for track in game.loops.values():
+		check((not track.has_stream_playback() or track.stream_paused) and track.volume_linear<.0001,"mute all fading tracks")
+	game.activate(22)
+	game.music_fade.custom_step(.3)
+	check(not bench.stream_paused and is_equal_approx(bench.volume_db,-18),"unmute")
+	await create_timer(.15).timeout
+	for player in game.loops.values(): player.stop()
+	game.free()
+	for file in [path,path+".bak"]:
+		if FileAccess.file_exists(file): DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	await create_timer(.22).timeout
+	print("Native music routing, loop, crossfades, ducking and mute. %d failures."%failures)
+	quit(1 if failures else 0)
