@@ -114,6 +114,7 @@ var particles := []
 var labels := []
 var hover := Vector2(-10,-10)
 var drawn_hover := -1
+var sampled_pointer := Vector2.INF
 var focus := -1
 var result_delay := -1.0
 var shake := 0.0
@@ -692,6 +693,14 @@ func _process(dt: float) -> void:
 	var previous := t
 	t += dt
 	if static_menu:
+		# Fast cursor changes on X11 can move the viewport pointer without a
+		# motion event. Refresh hover only. Never click or steal menu focus.
+		if hover.x>=0 and menu_key<0 and not is_instance_valid(office.picker):
+			var pointer:=get_local_mouse_position()
+			if not pointer.is_equal_approx(sampled_pointer):
+				sampled_pointer=pointer
+				hover=pointer
+				queue_redraw()
 		# Remove the recovery banner and finish the last welding sparks.
 		var banner_done := save_recovered and previous<9 and t>=9
 		var welding:bool = screen=="spares" and not reduced and previous-pit_view.desk.welded_at<.54
@@ -931,6 +940,7 @@ func _input(e: InputEvent) -> void:
 		focus = -1
 		menu_key = -1
 		hover = e.position
+		sampled_pointer=get_local_mouse_position()
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
 			var id := button_id(hover)
 			# Block click-through to a different action underneath a receipt,
@@ -1000,6 +1010,7 @@ func _notification(what: int) -> void:
 		queue_redraw()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and is_node_ready():
 		hover=get_local_mouse_position()
+		sampled_pointer=hover
 		queue_redraw()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and screen=="replay": pit_view.film.playing=false
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and rig and screen=="play" and not rig.settled and not rig.done and rig.cuts<3+active_levels[0]:

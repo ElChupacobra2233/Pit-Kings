@@ -68,9 +68,20 @@ func run():
 	game._input(hover)
 	await frame("Mouse hover wakes workshop")
 	check(game.active(61), "Correct tool under pointer")
+	# Simulate the viewport moving after the last delivered motion event.
+	var pointer:Vector2=game.get_local_mouse_position()
+	game.sampled_pointer=pointer+Vector2(95,5)
+	await frame("A missed motion is recovered")
+	check(game.hover.is_equal_approx(pointer), "Follow the viewport without clicking")
+	await frame("A still pointer sleeps",false)
 	pad(JOY_BUTTON_DPAD_DOWN)
 	await frame("Controller wakes workshop")
 	check(game.menu_key == 60 and game.active(60), "Controller focus overrides pointer")
+	game.sampled_pointer=pointer+Vector2(11,11)
+	game.hover=hover.position
+	await frame("A missed motion cannot steal controller focus",false)
+	check(game.menu_key==60 and game.yard.cash==301,"No tool purchase during pointer recovery")
+	game.sampled_pointer=pointer
 	key(KEY_J)
 	await frame("Orders open")
 	await frame("Orders sleep",false)
