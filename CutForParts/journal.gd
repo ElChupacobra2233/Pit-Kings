@@ -4,11 +4,15 @@ extends RefCounted
 const DATA := "res://journal.json"
 var pages: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 
-func lead(y,belts) -> String:
+func lead(y,belts,rail=null) -> String:
 	if y.tier>=0:
 		if y.tier==0 and y.bout==1 and not y.rack[3][3]: return "claw"
 		return "resume"
 	if y.trip_job()>=0: return "crew"
+	if rail and y.line.stage==3 and y.relay_unlocked():
+		if rail.cleared<3: return "terminus"
+		if not y.complete() or y.unlocked<17: return "campaign"
+		return "crew" if y.crews_home()<6 else "reunion"
 	if not y.cleared[0]: return "motor"
 	if not y.rack[3][3]: return "claw"
 	if y.expansion==0:
@@ -27,7 +31,7 @@ func lead(y,belts) -> String:
 func page(ui) -> Dictionary:
 	var y=ui.yard
 	var v=ui.pit_view
-	var tag:=lead(y,v.belts.rules)
+	var tag:=lead(y,v.belts.rules,ui.rail_series)
 	var card:Dictionary=pages[tag].duplicate()
 	card.tag=tag
 	if tag=="resume":
@@ -35,6 +39,11 @@ func page(ui) -> Dictionary:
 		card.index=card.index.format({"bout":y.bout+1})
 		card.title=rival.name.to_upper()
 		card.art="f%d_head"%rival.parts[0]
+	elif tag=="terminus":
+		var i:int=ui.rail_series.cleared
+		card.index=card.index.format({"n":i})
+		card.title=ui.rail_series.offer(y,i).name.to_upper()
+		card.goal=ui.freight.data.terminus[i].tip
 	elif tag=="crew":
 		var id:int=ui.roll.suggested(y)
 		var job:int=y.trip_job()
@@ -60,7 +69,7 @@ func page(ui) -> Dictionary:
 func follow(ui) -> void:
 	var y=ui.yard
 	var v=ui.pit_view
-	var tag:=lead(y,v.belts.rules)
+	var tag:=lead(y,v.belts.rules,ui.rail_series)
 	ui.enter_lot()
 	match tag:
 		"motor": ui.reset_job(0)
@@ -81,6 +90,10 @@ func follow(ui) -> void:
 		"campaign": ui.visit(2)
 		"garage": v.garage()
 		"crew": ui.roll.open(ui)
+		"terminus": ui.terminus.open(ui)
+		"reunion":
+			ui.terminus.open(ui)
+			ui.terminus.home_action(ui)
 		"endless": ui.run_rush()
 
 static func totals(y,belts) -> Array:

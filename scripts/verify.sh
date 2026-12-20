@@ -186,6 +186,10 @@ godot_check tin_shift --path CutForParts --script ../tests/tin_shift.gd
 cat tin_shift.log
 godot_check roll_call --path CutForParts --script ../tests/roll_call.gd
 cat roll_call.log
+for scene in rail_ui last_shift; do
+  godot_check "$scene" --path CutForParts --script "../tests/$scene.gd"
+  cat "$scene.log"
+done
 godot_check pack --path CutForParts --export-pack 'Windows Desktop' "$work/build/CutForParts.pck"
 test -s build/CutForParts.pck
 godot_check launch --main-pack "$work/build/CutForParts.pck" --quit-after 5
@@ -209,6 +213,10 @@ godot_check packed_tin --main-pack "$work/build/CutForParts.pck" --script "$work
 cat packed_tin.log
 godot_check packed_roll --main-pack "$work/build/CutForParts.pck" --script "$work/tests/roll_call.gd"
 cat packed_roll.log
+for scene in rail_ui last_shift; do
+  godot_check "packed_$scene" --main-pack "$work/build/CutForParts.pck" --script "$work/tests/$scene.gd"
+  cat "packed_$scene.log"
+done
 node tests/fabrication.cjs --pack "$work/build/CutForParts.pck"
 node tests/pairs.cjs --pack "$work/build/CutForParts.pck"
 node tests/freight.cjs --pack "$work/build/CutForParts.pck"

@@ -90,6 +90,36 @@
     "hint": "Win a cup final with a 90%+ part to earn 10% extra.",
     "action": "FAMILY RELAY"
   },
+  "terminus": [
+    {
+      "role": "TICKET INSPECTOR",
+      "taunt": "Tickets, please. One per passenger. You can share a ticket if you fit in one box.",
+      "reply": "I found our names on the back of the tickets. He stamped us all ONE WAY.",
+      "tip": "The plate moves after a hit. Switch targets to avoid a 12 HP rebound.",
+      "result": "GATE OPEN"
+    },
+    {
+      "role": "BRAKE ENGINE",
+      "taunt": "That arm used to stop a runaway train. I found it works on witnesses too.",
+      "reply": "The freight scales put six tons of people on a bill for scrap iron.",
+      "tip": "Cut the brake arm or spend Overdrive when RAM NOW appears.",
+      "result": "BRAKE RELEASED"
+    },
+    {
+      "role": "PAYROLL PRESS",
+      "taunt": "You can’t steal a man’s wages if, on paper, he’s a set of hinges.",
+      "reply": "I pulled the ledger out of his press. The last page is a map home.",
+      "tip": "Cut the claw to stop the jam. Counter at full charge on PRESS NOW.",
+      "result": "PRESS STOPPED"
+    }
+  ],
+  "reunion": {
+    "title": "THE SEVENTH WHISTLE",
+    "arrival": "ALL SEVEN CREWS HOME",
+    "caption": "Six whistles answer. Nell signals OK.",
+    "depot": "They kept my wrench. I used it to stop the time clock.",
+    "pit": "First request on Pit Radio? Six minutes of paid silence."
+  },
   "routes": [
     ["DEPOT LINE", "Spares get +20 points"],
     ["PIT RADIO", "90% cut in final +10% pay"]

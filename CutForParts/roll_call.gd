@@ -88,7 +88,9 @@ func launch(ui) -> void:
 		ui.enter_lot()
 		if y.line.stage<3: ui.workshop.open(ui)
 		elif not y.relay_unlocked(): ui.freight.open(ui)
-		else: ui.enter_lot()
+		else:
+			ui.terminus.open(ui,-1,pad)
+			if ui.terminus.finale(ui): ui.terminus.home_action(ui)
 		return
 	if y.dispatch.legs[crew]==3:
 		for step in range(1,7):

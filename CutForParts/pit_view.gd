@@ -40,6 +40,7 @@ const BUILDS := Rect2(249,20,149,54)
 var belts := preload("res://belts_view.gd").new()
 var relay := preload("res://link_view.gd").new()
 var film := preload("res://film_view.gd").new()
+var rail := preload("res://rail_ring.gd").new()
 var roster := preload("res://builds_view.gd").new()
 var current_paint:=0
 var desk := preload("res://spares_view.gd").new()
@@ -102,17 +103,22 @@ func enter_ring() -> void:
 	start_time=ui.t
 	break_time=-1
 	ui.set_screen("arena")
-	ui.sound("bell")
+	if rail.active(self): rail.signal_turn(self)
+	else: ui.sound("bell")
 
 func commit(move:int) -> void:
 	if turn_time<TURN_DURATION or pit.done: return
 	prior_energy=pit.energy
+	var prior:Dictionary=rail.snapshot(pit) if rail.active(self) else {}
 	if not pit.act(move):
 		ui.notice="Overdrive needs three charges. A successful counter earns two."
 		ui.sound("toggle")
 		return
 	ui.notice=""
 	turn_time=0
+	if rail.active(self):
+		rail.record(self,prior)
+		return
 	if belts.active:
 		belts.record(self)
 		return
@@ -136,10 +142,13 @@ func tick(dt:float) -> void:
 		return
 	if turn_time>=TURN_DURATION: return
 	animate(dt)
+	if turn_time>=TURN_DURATION and rail.active(self) and not pit.done: rail.signal_turn(self)
 	if turn_time>=TURN_DURATION and pit.done:
 		result_time=ui.t
 		ui.set_screen("pit_result")
-		if belts.active:
+		if rail.active(self):
+			ui.sound(("champ" if rail.first and pit.bout==2 else "win") if pit.won else "miss")
+		elif belts.active:
 			ui.sound(("champ" if belts.completed else "win") if belts.rules.progress().success else "miss")
 		else: ui.sound(("champ" if pit.bout==2 and not film.practice else "win") if pit.won else "miss")
 
@@ -228,6 +237,8 @@ func buttons() -> Dictionary:
 			options[335]=PRIMARY
 			options[336]=SECONDARY
 			if ui.screen=="pit_pause": options[344]=MOTION
+			elif rail.active(self):
+				if not ui.rail_series.reel().is_empty(): options[448]=film.KO
 			elif not film.practice and not film.last.is_empty(): options[448]=film.KO
 	return options
 
@@ -277,14 +288,16 @@ func hit(id:int) -> void:
 			start_time+=ui.t-paused_at
 			ui.set_screen("arena")
 		elif id==336:
-			if belts.active: belts.open(self)
+			if rail.active(self): rail.leave(self)
+			elif belts.active: belts.open(self)
 			elif film.practice: film.open(self,false)
 			else:
 				yard.retire()
 				ui.save_profile()
 				garage()
 	elif ui.screen=="pit_result":
-		if film.practice:
+		if rail.active(self): rail.hit(self,id)
+		elif film.practice:
 			if id==335: film.spar(self)
 			elif id==336: film.open(self,false)
 		elif id==448: film.watch(self,film.last,true)
@@ -297,7 +310,9 @@ func back() -> void:
 		"garage": ui.enter_lot()
 		"arena": hit(334)
 		"pit_pause": hit(335)
-		"pit_result": hit(336)
+		"pit_result":
+			if rail.active(self): rail.leave(self)
+			else: hit(336)
 
 func confirm() -> void:
 	if ui.menu_key>=0: ui.activate(ui.menu_key)
@@ -311,6 +326,11 @@ func input(e:InputEvent) -> bool:
 	if ui.screen in ["fight_room","replay"]: return film.input(self,e)
 	if ui.screen=="builds": return roster.input(ui,e)
 	if e is InputEventMouse: return false
+	if ui.screen in ["pit_pause","pit_result"] and rail.active(self):
+		if (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_R) \
+			or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_X):
+			rail.leave(self,true)
+			return true
 	if e is InputEventKey and e.pressed and not e.echo:
 		var key:int=e.keycode
 		if key==KEY_M: ui.activate(22)
@@ -384,7 +404,8 @@ func draw() -> void:
 	elif ui.screen=="garage": draw_garage()
 	else:
 		draw_arena()
-		if ui.screen=="pit_result" and belts.active: belts.Layout.result(self,belts)
+		if ui.screen in ["pit_pause","pit_result"] and rail.active(self): rail.Layout.overlay(self)
+		elif ui.screen=="pit_result" and belts.active: belts.Layout.result(self,belts)
 		elif ui.screen in ["pit_pause","pit_result"]: draw_overlay()
 
 func part_thumb(part:int,family:int,center:Vector2,size:float,dim:=false) -> void:
@@ -523,6 +544,10 @@ func draw_cup(i:int) -> void:
 # Sprites share a transparent registration board. Each limb is transformed
 # about its own joint, so changing families preserves the punch trajectory.
 func part_sprite(part:int,family:int,matrix:Transform2D,tint:Color) -> void:
+	if rail.plate_set>=0:
+		ui.draw_set_transform_matrix(matrix)
+		ui.draw_texture_rect(ui.sprites["lf%d_%s"%[rail.plate_set,SLOTS[part]]],Rect2(Vector2.ZERO,BOARD),false,tint)
+		return
 	var key:="f%d_%s"%[family,SLOTS[part]]
 	if not ui.sprites.has(key): return
 	ui.draw_set_transform_matrix(matrix)
@@ -548,6 +573,7 @@ func arm(build:Array,torso:Transform2D,far:bool,up:float,extension:float,twist:f
 		ui.draw_line(WRIST,WRIST+wrist,FOG,18,true)
 		ui.draw_line(WRIST,WRIST+wrist,STEEL,9,true)
 	part_sprite(2,build[2],pivot,shade)
+	if damage and rail.plate_set>=0: rail.Layout.mark(self,2,pivot)
 	if damage and integrity(2)<1:
 		Wreck.scar(ui,pivot,Vector2(150,190),integrity(2))
 	var hand:=hinge(pivot.translated_local(wrist),WRIST,twist)
@@ -555,6 +581,7 @@ func arm(build:Array,torso:Transform2D,far:bool,up:float,extension:float,twist:f
 		Wreck.socket(ui,hand,WRIST,now()-break_time)
 		return
 	part_sprite(3,build[3],hand,shade)
+	if damage and rail.plate_set>=0: rail.Layout.mark(self,3,hand)
 	if damage and integrity(3)<1:
 		Wreck.scar(ui,hand,Vector2(268,213),integrity(3))
 
@@ -634,6 +661,7 @@ func draw_machine(build:Array,at:Vector2,side:int,size:float,display:=false,pain
 	arm(build,torso,true,rear,47*punch if disabled else 0,.4*brace,shade)
 	part_sprite(4,build[1],hinge(root,Vector2(140,267),-step*.21),shade)
 	part_sprite(1,build[1],torso,shade)
+	if rail.plate_set>=0 and not display: rail.Layout.mark(self,1,torso)
 	part_sprite(0,build[0],hinge(torso,FACE,-.23*kick+.015*breath),shade)
 	if not display:
 		var life:int=pit.hp if player else pit.foe
@@ -702,7 +730,9 @@ func fighter_bar(player:bool) -> void:
 		label(x+474,128,"TURN   %02d"%(pit.turn+int(turn_time>=TURN_DURATION and not pit.done)),19,c,2)
 
 func draw_arena() -> void:
-	backdrop("pit")
+	var freight:=rail.active(self)
+	if freight: rail.Layout.stage(self)
+	else: backdrop("pit")
 	var busy:=turn_time<TURN_DURATION
 	var focus:bool=busy and pit.last.action==3
 	if focus and not ui.reduced: ui.box(0,131,1360,520,Color(VIOLET,.27*beat(turn_time,IMPACT,.08,.21)))
@@ -711,14 +741,21 @@ func draw_arena() -> void:
 		var hurt:=beat(turn_time,REPLY,.01,.09) if pit.last.taken else 0.0
 		ui.box(0,141,1360,495,Color(SNOW,.15*(struck+hurt)))
 	var xoffset:=0.0 if busy or ui.reduced else 62*(1-smoothstep(0,.42,now()-start_time))
+	if freight: rail.plate_set=pit.bout
 	draw_machine(pit.enemy.parts,Vector2(995+xoffset,595),-1,1.0)
+	rail.plate_set=-1
 	draw_machine(pit.parts,Vector2(365-xoffset,595),1,1.0,false,film.reel.paint if ui.screen=="replay" else -1)
 	if break_time>=0:
+		if freight: rail.plate_set=pit.bout
 		Wreck.debris(self,1.0 if ui.reduced else now()-break_time)
+		rail.plate_set=-1
 	if busy and not ui.reduced:
 		if pit.done: Wreck.floor_hit(ui,not pit.won,turn_time-(IMPACT if pit.won else REPLY)-.28)
 		sparks(true)
 		sparks(false)
+	if freight:
+		rail.Layout.hud(self,busy)
+		return
 	ui.box(0,0,1360,148,Color("#080e21f5"))
 	ui.box(0,146,1360,2,STEEL)
 	fighter_bar(true)

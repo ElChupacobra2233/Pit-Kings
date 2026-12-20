@@ -3,6 +3,7 @@
 extends RefCounted
 
 const Tape = preload("res://tape.gd")
+const Freight = preload("res://last_freight.gd")
 const Layout = preload("res://film_layout.gd")
 const OPEN := Rect2(414,20,213,54)
 const KO := Rect2(512,575,336,43)
@@ -22,6 +23,7 @@ var preview := [{},{}]
 # Only the non-interactive screening screen references the reel. The previous
 # result and its loot card remain intact when returning from a knockout replay.
 var reel: Dictionary = {}
+var event_before: Dictionary = {}
 var return_to: Dictionary = {}
 var playing := false
 var speed := DEFAULT_SPEED
@@ -102,8 +104,9 @@ func _pin(v) -> void:
 	v.ui.sound("install")
 
 func watch(v,d:Dictionary,final_hit:=false) -> void:
-	if v.ui.screen not in ["fight_room","pit_result"] or practice: return
-	var valid:=Tape.validate(d)
+	if v.ui.screen not in ["fight_room","pit_result","terminus"] or practice: return
+	var event:bool=v.ui.screen=="terminus" or v.rail.active(v)
+	var valid:=Freight.validate(d) if event else Tape.validate(d)
 	if valid.is_empty(): return
 	reel=valid
 	return_to={"screen":v.ui.screen,"pit":v.pit,"start":v.start_time,"fracture":v.break_time,
@@ -113,6 +116,7 @@ func watch(v,d:Dictionary,final_hit:=false) -> void:
 	film_time=10.0
 	v.start_time=film_time-1.0
 	seek(v,reel.moves.size()-1 if final_hit else 0)
+	if event: v.ui.update_music()
 	playing=true
 	hold=.16 if final_hit else .48
 	v.ui.sound("bell")
@@ -128,12 +132,16 @@ func leave(v) -> void:
 	v.prior_energy=return_to.energy
 	v.ui.set_screen(return_to.screen)
 	reel={}
+	event_before={}
 	return_to={}
 	playing=false
 	v.ui.sound("toggle")
 
 func seek(v,n:int) -> void:
-	var next = Tape.seek(reel,clampi(n,0,reel.moves.size()))
+	var at:=clampi(n,0,reel.moves.size())
+	var event:=reel.has("event")
+	var next = Freight.seek(reel,at) if event else Tape.seek(reel,at)
+	event_before=v.rail.snapshot(Freight.seek(reel,at-1)) if event and at>0 and next else {}
 	if not next: return
 	v.pit=next
 	v.turn_time=v.TURN_DURATION
@@ -163,6 +171,7 @@ func tick(v,dt:float) -> void:
 		return
 	var pair:Array=reel.moves[p.turn]
 	v.prior_energy=p.energy
+	if reel.has("event"): event_before=v.rail.snapshot(p)
 	if p.aim(pair[0]) and p.act(pair[1]): v.turn_time=0.0
 	else: playing=false
 

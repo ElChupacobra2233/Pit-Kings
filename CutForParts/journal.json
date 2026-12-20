@@ -95,6 +95,22 @@
     "action": "OPEN ROLL CALL",
     "art": "crew0"
   },
+  "terminus": {
+    "index": "LAST FREIGHT    /    {n} OF 3",
+    "title": "THE SERVICE TRACK",
+    "goal": "Take back the payroll ledger.",
+    "hint": "Defeat the three machines guarding Car 7.",
+    "action": "GO TO PLATFORM",
+    "art": "marr"
+  },
+  "reunion": {
+    "index": "ROLL CALL    /    FINAL ARRIVAL",
+    "title": "THE SEVENTH CAR",
+    "goal": "Take the last shift off the books.",
+    "hint": "Meet Nell and Porter at the platform.",
+    "action": "SEE THEM HOME",
+    "art": "porter"
+  },
   "endless": {
     "index": "OVERDRIVE    /    NIGHT SHIFT",
     "title": "ON A ROLL",

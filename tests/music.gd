@@ -108,6 +108,14 @@ func run() -> void:
 	check(game.music.stream.loop_end==1058399,"terminal loop interpolation guard")
 	for name in game.RAIL_WARNINGS:
 		check(game.clips.has(name),"missing warning "+name)
+	game.terminus.arrival=true
+	game.update_music()
+	game.music_fade.custom_step(.3)
+	check(game.playing_song=="daybreak" and is_equal_approx(game.music.volume_db,-18),"arrival score")
+	check(game.music.stream.loop_end==714419 and game.clips.has("lfunseal") and game.clips.has("lfclasp"),"contact and loop seam")
+	game.set_screen("lot")
+	game.music_fade.custom_step(.3)
+	check(not game.terminus.arrival and game.loops.daybreak.stream_paused,"reset the crossing at the yard")
 	var original=game.pit_view.pit
 	var rival=preload("res://last_freight_pit.gd").new()
 	check(rival.begin(0,[0,0,0,0],1,0),"temporary non-paying roster")

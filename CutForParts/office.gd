@@ -215,6 +215,7 @@ func input(ui,e:InputEvent) -> bool:
 			JOY_BUTTON_B,JOY_BUTTON_BACK: k=KEY_ESCAPE
 			JOY_BUTTON_LEFT_SHOULDER: k=KEY_I
 			JOY_BUTTON_Y: k=KEY_K
+			JOY_BUTTON_RIGHT_STICK: k=KEY_T
 			JOY_BUTTON_X: k=KEY_F
 			JOY_BUTTON_RIGHT_SHOULDER: k=KEY_O
 			JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP: k=KEY_LEFT
@@ -232,6 +233,9 @@ func input(ui,e:InputEvent) -> bool:
 			leave(ui)
 			ui.workshop.open(ui)
 			ui.workshop.pad=e is InputEventJoypadButton
+		elif k==KEY_T and not options and ui.terminus.ready(ui.yard):
+			leave(ui)
+			ui.terminus.open(ui,-1,e is InputEventJoypadButton)
 		elif k==KEY_K and not options:
 			leave(ui)
 			ui.freight.open(ui)

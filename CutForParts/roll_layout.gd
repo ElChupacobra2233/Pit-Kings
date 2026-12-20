@@ -26,9 +26,9 @@ static func dock(ui,r) -> void:
 	ui.plate(Rect2(x,y+4,w,76),ui.INK)
 	ui.plate(rect,ui.SNOW if ui.active(800) else ink)
 	ui.plate(rect.grow(-2),ui.STEEL if ui.active(800) else ui.INK)
-	stamp(ui,id,Vector2(x+43,y+38),70,false)
+	stamp(ui,id,Vector2(x+43,y+38),70,ui.terminus.finale(ui))
 	ui.text(x+86,y+31,"R    /    ROLL CALL",23,ink,ui.TITLE)
-	var note:="%d / 6 HOME"%ui.yard.crews_home()
+	var note:="7 / 7 HOME" if ui.terminus.finale(ui) else "%d / 6 HOME"%ui.yard.crews_home()
 	if job>=0: note=ui.yard.manifests[id].crew.to_upper()+"    /    %02d"%(job+1)
 	ui.text(x+86,y+62,note,27,ui.SNOW,ui.TITLE,0,w-98)
 
@@ -103,8 +103,11 @@ static func center_copy(ui,center:float,y:float,copy:String,width:float,size:int
 static func clue(ui,r) -> void:
 	var y=ui.yard
 	ui.text(1140,397,"PORTER  7",45,ui.SNOW,ui.TITLE,1)
-	ui.text(1140,433,"CAR  7   /   SEALED",25,ui.GOLD,ui.TITLE,1)
-	center_copy(ui,1140,472,"Seven on the books. None in the yard. Someone sold Car 7 with the crew inside.",384,20)
+	var home:bool=ui.terminus.finale(ui)
+	ui.text(1140,433,"CAR  7   /   RETURNED" if home else "CAR  7   /   SEALED",25,ui.AQUA if home else ui.GOLD,ui.TITLE,1)
+	var copy:="Seven on the books. None in the yard. Someone sold Car 7 with the crew inside."
+	if home: copy="Six whistles. Mine made seven. You can strike the last shift off the books."
+	center_copy(ui,1140,472,copy,384,20)
 	var need_tin:bool=y.line.stage<3
 	var need_relay:bool=not y.relay_unlocked()
 	for j in 2:
@@ -114,8 +117,9 @@ static func clue(ui,r) -> void:
 		ui.text(x+89,583,"TIN" if j==0 else "RELAY",23,ui.FOG,ui.TITLE,1)
 		var detail:String="READY" if ready else ("%d / 3"%y.line.stage if j==0 else "OFFLINE")
 		ui.text(x+89,614,detail,26,ui.AQUA if ready else ui.GOLD,ui.TITLE,1)
-	var caption:="SORTING LINE" if need_tin else ("PATCH RADIO" if need_relay else "BACK TO YARD")
-	ui.text(1140,665,"One crew still missing.",20,ui.FOG,ui.UI,1)
+	var caption:="SORTING LINE" if need_tin else ("PATCH RADIO" if need_relay else "LAST FREIGHT")
+	if home: caption="REUNION"
+	ui.text(1140,665,"Meet Nell and Porter on the platform." if home else "One crew still missing.",20,ui.FOG,ui.UI,1,389)
 	ui.button(r.PRIMARY,("A    " if r.pad else "ENTER    ")+caption,802,ui.GOLD,ui.INK,30)
 
 static func readout(ui,r) -> void:
@@ -140,7 +144,7 @@ static func readout(ui,r) -> void:
 		hint="Payroll slip recovered."
 		action="NEXT CREW"
 		if y.crews_home()==6:
-			hint="Six crews home. One seal still dark."
+			hint="All seven crews are home." if ui.terminus.finale(ui) else "Six crews home. One seal still dark."
 			action="CHECK CAR 7"
 	elif y.tier>=0:
 		status="CUP IN PROGRESS"
@@ -174,16 +178,17 @@ static func draw(ui,r) -> void:
 		var at:=Vector2(20+j*10,75)
 		ui.draw_line(at,at+Vector2(23,-54),ui.GOLD,5,true)
 	ui.text(76,66,"ROLL CALL",53,ui.SNOW,ui.TITLE)
-	ui.text(396,60,"%d / 6 HOME"%y.crews_home(),35,ui.AQUA,ui.TITLE,1)
+	var home:bool=ui.terminus.finale(ui)
+	ui.text(396,60,"7 / 7 HOME" if home else "%d / 6 HOME"%y.crews_home(),35,ui.AQUA,ui.TITLE,1)
 	var line:="Six crews home. One car still sealed." if y.crews_home()==6 else "Bring each crew home in three jobs."
-	ui.text(668,56,line,22,ui.FOG,ui.UI,1,358)
+	ui.text(668,56,"All seven crews are home." if home else line,22,ui.FOG,ui.UI,1,358)
 	ui.mute_button(r.MUTE)
 	if r.can_park(y): ui.button(r.PARK,"X    PARK" if r.pad else "P    PARK",820+r.crew,ui.STEEL,ui.SNOW,29)
 	ui.button(r.LEAVE,"B    YARD" if r.pad else "ESC    YARD",801,ui.STEEL,ui.SNOW,29)
 	for i in 6: ticket(ui,r,i)
 	for i in 7:
 		var point:Vector2=r.seal(i).get_center()
-		stamp(ui,i,point,72,i<6 and y.dispatch.legs[i]==3)
+		stamp(ui,i,point,72,home or (i<6 and y.dispatch.legs[i]==3))
 		if ui.active(830+i) or r.crew==i:
 			ui.draw_arc(point,41,0,TAU,32,ui.SNOW if ui.active(830+i) else ui.GOLD,2,true)
 	readout(ui,r)

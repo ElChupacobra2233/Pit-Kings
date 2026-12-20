@@ -52,6 +52,8 @@ static func draw(ui,o) -> void:
 			color=ui.RED
 			note="Saving unavailable. Export a copy before quitting."
 		else: note="Progress saves on this computer." if o.options else "K or Y   Radio     /     F or X   Sorting line"
+		if ui.storage_ok and not o.options and ui.terminus.ready(ui.yard):
+			note+="     /     T or R3   Last Freight"
 	ui.text(680,697,note,21,color,ui.UI,1,830)
 	ui.text(680,743,"Tab or D-pad to choose    /    Enter or A to select",17,ui.FOG,ui.UI,1,877)
 

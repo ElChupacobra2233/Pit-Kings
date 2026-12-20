@@ -28,6 +28,7 @@ var office:=preload("res://office.gd").new()
 var freight:=preload("res://freight.gd").new()
 var workshop:=preload("res://line_shop.gd").new()
 var roll:=preload("res://roll_call.gd").new()
+var terminus:=preload("res://terminus.gd").new()
 const NIGHT_BACK := Rect2(1128,29,170,58)
 const NIGHT_ACTION := Rect2(705,605,299,64)
 const NIGHT_RETRY := Rect2(356,605,299,64)
@@ -164,6 +165,7 @@ func _ready() -> void:
 	load_art("dealer")
 	load_art("porter")
 	load_art("porter_lid")
+	load_art("marr")
 	for i in 6: load_art("crew%d"%i)
 	for key in ["line_gate","line_plate","line_winding","foreman","foreman0","foreman1","foreman2"]: load_art(key)
 	for i in 6: load_art("plan%d"%i)
@@ -174,7 +176,7 @@ func _ready() -> void:
 	pit_view=preload("res://pit_view.gd").new(self)
 	for key in ["sever","weld","crash","bell","punch","smash","guard","champ","roar","unlock","plan","forge","cut","pulse","hit","bank","crunch","toggle","win","miss","buy","sell","install","train","chain","jackpot","step","expand","radio","hatch","freight",
 		"gateplate","gatecoil","dropplate","dropcoil","binfull","stamp","tinready",
-		"roll0","roll1","roll2","roll3","roll4","roll5","homesix"] + RAIL_WARNINGS:
+		"roll0","roll1","roll2","roll3","roll4","roll5","homesix","lfunseal","lfclasp"] + RAIL_WARNINGS:
 		var path = "res://audio/" + key + ".wav"
 		if ResourceLoader.exists(path): clips[key] = load(path)
 	for i in 10:
@@ -278,6 +280,7 @@ func _exit_tree() -> void:
 
 func set_screen(mode:String) -> void:
 	if screen=="roll" and mode!="roll": roll.silence(self)
+	if screen=="terminus" and mode!="terminus": terminus.close_arrival(self)
 	screen = mode
 	# Freeze the board behind the manual and receipts. Keep timed results live.
 	static_menu = mode in ["yard","orders","pit_pause","spares","office","line","roll","manual","choice","link"] \
@@ -515,6 +518,7 @@ func lot_input(e:InputEvent) -> bool:
 			KEY_K: freight.open(self)
 			KEY_F: workshop.open(self)
 			KEY_R: roll.open(self)
+			KEY_T: terminus.open(self)
 			KEY_F2: activate(94)
 			KEY_O: run_rush()
 			KEY_C: run_campaign()
@@ -550,14 +554,14 @@ func lot_input(e:InputEvent) -> bool:
 	return false
 
 func load_music() -> void:
-	for song in ["yard","rush","titans","arena","workbench","linefloor","platform","terminus"]:
+	for song in ["yard","rush","titans","arena","workbench","linefloor","platform","terminus","daybreak"]:
 		var path:String = "res://audio/"+song+".wav"
 		if not ResourceLoader.exists(path): continue
 		var track: AudioStreamWAV = load(path).duplicate()
 		track.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		track.loop_begin = 0
 		track.loop_end = roundi(track.get_length()*track.mix_rate)
-		if song in ["platform","terminus"]: track.loop_end-=1 # Guard QOA interpolation across the seam.
+		if song in ["platform","terminus","daybreak"]: track.loop_end-=1 # Guard QOA interpolation across the seam.
 		var player := AudioStreamPlayer.new()
 		player.stream = _line_score(track) if song=="linefloor" else track
 		player.volume_linear = 0.0
@@ -601,6 +605,7 @@ func update_music() -> void:
 	if screen=="line" and loops.has("linefloor"): key="linefloor"
 	if screen=="roll" and loops.has("platform"): key="platform"
 	if (screen=="terminus" or (pit_view.in_ring() and pit_view.pit.cup==3)) and loops.has("terminus"): key="terminus"
+	if screen=="terminus" and terminus.arrival and loops.has("daybreak"): key="daybreak"
 	playing_song = key
 	music = loops[key]
 	if music_fade: music_fade.kill()
@@ -611,7 +616,7 @@ func update_music() -> void:
 		return
 	# Pause the departing track only after it fades, retaining the playhead
 	# when a player visits the garage several times in quick succession.
-	var db := -18 if key in ["workbench","linefloor","platform"] else (-16 if screen in ["lot","play","arena"] else -21)
+	var db := -18 if key in ["workbench","linefloor","platform","daybreak"] else (-16 if screen in ["lot","play","arena"] else -21)
 	if screen=="freight" and freight.page=="reveal" and freight.time>=freight.HATCH: db=-31
 	music_fade = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	for player in loops.values():
@@ -712,6 +717,7 @@ func _process(dt: float) -> void:
 	if screen!="play":
 		if screen=="lot": walk_tick(dt)
 		if screen=="freight": freight.tick(self,dt)
+		if screen=="terminus" and terminus.arrival: terminus.tick(self)
 		if screen in ["arena","replay"]: pit_view.tick(dt)
 		if screen=="ending": departure += dt
 		queue_redraw()
@@ -762,9 +768,11 @@ func open_buttons() -> Dictionary:
 		"freight": return freight.buttons()
 		"line": return workshop.buttons()
 		"roll": return roll.buttons(yard)
+		"terminus": return terminus.buttons(self)
 		"night": return night_buttons()
 		"lot":
-			var sites := {91:HUB_RUSH,92:HUB_STORY,200:HUB_MARKET,300:HUB_PIT,22:HUB_SOUND,94:HUB_MOTION,500:office.OPEN,600:freight.DOCK}
+			var sites := {91:HUB_RUSH,92:HUB_STORY,200:HUB_MARKET,300:HUB_PIT,22:HUB_SOUND,94:HUB_MOTION,500:office.OPEN}
+			sites[900 if terminus.ready(yard) else 600]=freight.DOCK
 			if yard.expansion: sites[700]=workshop.DOCK
 			if roll.ready(yard): sites[800]=roll.DOCK
 			for i in 4: sites[80+i] = Rect2(340*i,111,340,379)
@@ -882,6 +890,7 @@ func activate(id: int) -> void:
 	elif id==804 and screen=="ending":
 		enter_lot()
 		roll.open(self)
+	elif id>=900: terminus.activate(self,id)
 	elif id>=800: roll.activate(self,id)
 	elif id>=700: workshop.activate(self,id)
 	elif id>=600: freight.activate(self,id)
@@ -930,6 +939,7 @@ func _input(e: InputEvent) -> void:
 	if screen=="freight" and freight.input(self,e): return
 	if screen=="line" and workshop.input(self,e): return
 	if screen=="roll" and roll.input(self,e): return
+	if screen=="terminus" and terminus.input(self,e): return
 	if screen=="expand" and yard.expansion and ((e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F) or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_Y)):
 		workshop.open(self)
 		workshop.pad=e is InputEventJoypadButton
@@ -947,7 +957,7 @@ func _input(e: InputEvent) -> void:
 			# a newly priced item, the next spare or a crew ticket.
 			if last_confirm_at>=0 and (e.double_click or t-last_confirm_at<.36) and last_confirm_pos.distance_to(hover)<32:
 				return
-			if (screen=="choice" and id in [50,51]) or id in [60,61,62,81,83,93,356,800,801,802,804] \
+			if (screen=="choice" and id in [50,51]) or id in [60,61,62,81,83,93,356,800,801,802,804,900,901,902,906] \
 				or (id>=220 and id<226) or (screen=="result" and id==40 and not roll.receipt.is_empty()):
 				last_confirm_at=t
 				last_confirm_pos=hover
@@ -1711,7 +1721,8 @@ func draw_lot() -> void:
 		text(1004,745,action.to_upper(),23,SNOW,TITLE,0,331)
 		text(1004,775,"WASD   Walk    ·    E   Enter    ·    LB   Pit    ·    RB   Market",15,FOG,UI,0,331)
 	if screen=="lot":
-		freight.Layout.dock(self,freight)
+		if terminus.ready(yard): terminus.Layout.dock(self)
+		else: freight.Layout.dock(self,freight)
 		if yard.expansion: workshop.Layout.dock(self,workshop)
 		if roll.ready(yard): roll.Layout.dock(self,roll)
 	if expansion_time>0 and yard.expansion>0:
@@ -1881,6 +1892,7 @@ func draw_scene() -> void:
 		"freight": freight.Layout.draw(self,freight)
 		"line": workshop.Layout.draw(self,workshop)
 		"roll": roll.Layout.draw(self,roll)
+		"terminus": terminus.Layout.draw(self,terminus)
 		"night": draw_night()
 		"lot": draw_lot()
 		"expand": expansion_shop()
