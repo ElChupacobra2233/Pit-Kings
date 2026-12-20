@@ -554,9 +554,10 @@ function fightWorld(n){
  const tremor=p.done?sweep(impact,-.015,.01,.04,.19):0
  const shock=!reduced?Math.max(recoil,pain,tremor)*Math.sin(n*89)*(boost||p.done||L.broken>0?9:4):0
  if(reduced){x=x1;xx=x2}
- ctx.save();ctx.translate(shock,shock*.3)
+ ctx.save()
  if(mobile)rect(0,0,w,h,'#061126')
  plate('pit',mobile?-200:0,dy)
+ ctx.translate(shock,shock*.3)
  if(!reduced)for(let i=0;i<40;i++){
   const px=(137*i+clock*5)%w,py=dy+235+(37*i)%208
   let a=.5+.5*Math.sin(i*7+clock*4)
@@ -576,7 +577,7 @@ function fightWorld(n){
  const drop=()=>loosePart(lost,L.broken>0?n:2,origin,x2-(lost===2?308:216)*sz,y,sz)
  const flying=L.broken>0&&n<.84&&!reduced
  if(lost>0&&!flying)drop()
- const p1={attack:L.action,fist:left,wind:active?sweep(n,0,.07,.1,.22):0,block:parry,hurt:pain,step:left,down:p.won?0:ko,
+ const p1={attack:L.action,fist:L.action===2?left*.15:left,wind:active?sweep(n,0,.07,.1,.22):0,block:parry,hurt:pain,step:left,down:p.won?0:ko,
   wear:1-(p.hp+(n<counterTime(L)?L.taken:0))/p.player_stats.hp}
  const p2={attack:L.intent,fist:Math.max(right,counterjab),wind:right?sweep(n,.31,.4,.45,.59):0,block:guard,hurt:recoil,step:right+counterjab,down:p.won?ko:0,
   wear:1-(p.foe+(before?L.dealt:0))/p.enemy_stats.hp,lost,armWear:wear(2),clawWear:wear(3)}
@@ -666,7 +667,7 @@ function aimStrip(n,running){
   rect(x,top,bw,bh,on?'#352819':hot?'#26425a':'#12283e',col,on||hot?3:2,8)
   const sx=x+(mob?104:77),full=p.integrity_max[slot]
   const left=p.durability[slot]+(before&&a.target===slot?a.joint_damage:0)
-  partThumb(slot,p.enemy.parts[slot],x+(mob?54:41),mid,mob?92:64)
+  partThumb(slot,p.enemy.parts[slot],x+(mob?54:41),mid+(body?3:0),mob?92:body?54:64)
   big(ringTarget(slot),sx,mid-(mob?24:14),mob?36:25,on?G:W)
   if(!body)big(left+' / '+full,x+bw-15,mid-(mob?24:14),mob?28:21,on?G:S,'right')
   big(body?'FULL DAMAGE':severEffect(slot),sx,mid+(mob?14:10),mob?27:20,on?W:S)
@@ -755,9 +756,9 @@ function ringOverlay(){
  big(champ?'CUP CHAMPION':p.won?'KNOCKOUT!':'KNOCKED OUT',mid,row(129),m?84:70,W,'center')
  const winnerX=hasLoot?x+166:mid-16,s=m?(hasLoot?.72:.77):.58
  glow(winnerX,row(290),m?223:194,col+'70')
- if(champ&&!reduced)for(let i=0;i<64;i++){
-  let v=(i*79+clock*105)%450
-  rect(x+45+i*137%(bw-100),row(90+v),5,10,[G,W,C,pink][i%4])
+ if(champ&&!reduced)for(let i=0;i<42;i++){
+  let v=(i*79+clock*105)%245
+  rect(x+45+i*137%(bw-100),row(176+v),5,10,[G,W,C,pink][i%4])
  }
  ringShadow(winnerX,row(405),s,col)
  fighter(p.won?p.parts:p.enemy.parts,winnerX,row(405),s,1,1,p.won?{}:{lost:p.severed})
@@ -766,7 +767,7 @@ function ringOverlay(){
   rect(px,py,pw,row(422)-py,grad(py,row(422),'#233754','#061225'),accent,2,12)
   stripe(px+10,py+5,pw-20,6,accent+'88')
   glow(px+85,row(280),96,accent+'66')
-  partThumb(loot.slot,loot.family,px+82,row(277),150)
+  partThumb(loot.slot,loot.family,px+(loot.slot===2?89:82),row(277),loot.slot===2?134:150)
   big(loot.fresh?'NEW UNLOCK':loot.id?'SPARE STORED':'SPARES FULL',px+164,row(228),m?35:27,accent)
   big(prizeName(loot),px+164,row(275),m?46:39,W,'left',pw-177)
   big(prizeGrade(loot)+'   /   '+loot.condition+'%',px+164,row(321),m?33:28,accent)
