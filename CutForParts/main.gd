@@ -157,6 +157,7 @@ func _ready() -> void:
 		voices.append(player)
 	profile = profile_store.read(profile_path, [pit_profile_path, previous_profile_path,
 		overdrive_profile_path, legacy_profile_path])
+	pit_view.film.restore(profile)
 	save_recovered = profile_store.recovered
 	storage_ok = not profile_store.blocked
 	if profile.has_section_key("iron","yard"):
@@ -501,7 +502,7 @@ func _process(dt: float) -> void:
 	t += dt
 	if screen!="play":
 		if screen=="lot": walk_tick(dt)
-		if screen=="arena": pit_view.tick(dt)
+		if screen in ["arena","replay"]: pit_view.tick(dt)
 		if screen=="ending": departure += dt
 		queue_redraw()
 		return
@@ -754,6 +755,7 @@ func _input(e: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT: keys_down.clear()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and screen=="replay": pit_view.film.playing=false
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and rig and screen=="play" and not rig.done and rig.cuts<3+active_levels[0]:
 		open_section("manual")
 

@@ -28,7 +28,7 @@ static func socket(ui, transform:Transform2D, joint:Vector2, elapsed:float) -> v
 	for i in 6:
 		ui.draw_circle(Vector2.from_angle(i*TAU/6)*22,2.5,INK,true,-1,true)
 	for i in 3:
-		var wiggle := 0.0 if ui.reduced else sin(ui.t*6+i)*4.0
+		var wiggle := 0.0 if ui.reduced else sin(elapsed*6+i)*4.0
 		var tip := Vector2(18+i*8+wiggle,50+i%2*19)
 		var line := PackedVector2Array([Vector2(i*8-8,-4),Vector2(i*12,24),
 			Vector2(24+i*9,36),tip])

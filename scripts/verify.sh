@@ -150,10 +150,14 @@ godot_check controls --path CutForParts --script ../tests/yard_controls.gd
 cat controls.log
 godot_check roster --path CutForParts --script ../tests/roster.gd
 cat roster.log
+godot_check film --path CutForParts --script ../tests/film_ui.gd
+cat film.log
 godot_check pack --path CutForParts --export-pack 'Windows Desktop' "$work/build/CutForParts.pck"
 test -s build/CutForParts.pck
 godot_check launch --main-pack "$work/build/CutForParts.pck" --quit-after 5
 godot_check packed_roster --main-pack "$work/build/CutForParts.pck" --script "$work/tests/roster.gd"
 cat packed_roster.log
+godot_check packed_film --main-pack "$work/build/CutForParts.pck" --script "$work/tests/film_ui.gd"
+cat packed_film.log
 node tests/preview.cjs
 echo 'Full checks passed. The temporary web build, screenshots, profile and Godot pack will be removed.'

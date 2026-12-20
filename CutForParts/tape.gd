@@ -56,7 +56,7 @@ func record(p) -> bool:
 func dump() -> Dictionary:
     return validate(_data) if _complete else {}
 
-static func practice(cup,bout,fit):
+static func practice(cup,bout,fit) -> Pit:
     if not _index(cup,2) or not _index(bout,2) or not fit is Array or fit.size()!=4: return null
     for family in fit:
         if not _index(family,6): return null
@@ -81,7 +81,7 @@ static func validate(data) -> Dictionary:
     return d if p.done and d.stamp==data.stamp else {}
 
 # Turn 0 is the opening stance. Validate even turns beyond the requested frame.
-static func seek(data,turn):
+static func seek(data,turn) -> Pit:
     if not _index(turn,MAX_TURNS): return null
     var d := validate(data)
     if d.is_empty() or turn>d.moves.size(): return null
