@@ -51,13 +51,17 @@ class Yard{
    this.tier=data.tier;this.bout=data.bout
   }
   this._loadSpares(data)
+  this.viper_win=this.rack[3][3]&&data.viper_win===true
+  this.route=this.lift_ready()&&[1,2].includes(data.route)?data.route:0
+  this.linked=this.relay_unlocked()&&data.linked===true
   this.paid=0;this.premium=0
  }
  dump(){
   const {cash,unlocked,pending,levels,cleared,best,installed,seen}=this
   const {rank,high,seed,expansion,spins,pots}=this
   const {wanted,mod,deal}=this
-  return {spares:this.spares.map(p=>({...p})),spare_serial:this.spare_serial,
+  return {viper_win:this.viper_win,route:this.route,linked:this.linked,
+   spares:this.spares.map(p=>({...p})),spare_serial:this.spare_serial,
    callsign:this.callsign,paint:this.paint,builds:this.builds.map(b=>b.fit?{...b,fit:[...b.fit]}:{}),
    rack:this.rack.map(row=>row.slice()),fit:[...this.fit],cups:[...this.cups],cup_bounties:[...this.cup_bounties],tier:this.tier,bout:this.bout,
    wins:[...this.wins],built:[...this.built],wanted,mod,deal,rank,high,seed,expansion,spins,pots,cash,unlocked,pending,levels:[...levels],cleared:[...cleared],best:[...best],installed:[...installed],seen:[...seen]}
@@ -114,16 +118,44 @@ class Yard{
   return true
  }
  retire(){this.tier=-1;this.bout=0}
+ lift_ready(){return this.cleared[0]&&this.viper_win&&this.expansion>0}
+ relay_unlocked(){return this.route>0&&this.lift_ready()}
+ set_route(channel){
+  if(!this.lift_ready()||this.tier!==-1||this.pending!==-1||![1,2].includes(channel)||channel===this.route)return false
+  this.route=channel
+  return true
+ }
+ switch_link(){
+  if(!this.relay_unlocked()||this.tier!==-1||this.pending!==-1)return false
+  this.linked=!this.linked
+  return true
+ }
+ rules(){return this.linked&&this.relay_unlocked()?2:1}
+ freight_step(){
+  if(this.tier>=0)return this.tier===0&&this.bout===1&&!this.rack[3][3]?'ratchet':'resume'
+  if(!this.cleared[0])return 'motor'
+  if(!this.rack[3][3])return 'claw'
+  if(!this.viper_win)return this.fit[3]!==3?'fit':'race'
+  if(!this.expansion)return this.cash>=this.plans[0].cost?'conveyor':'purse'
+  return ['signal','depot','pit'][this.route]
+ }
+ tender_bonus(pit){
+  if(this.route!==2||!pit.won||pit.bout!==2||![2,3].includes(pit.severed)||pit.condition<90)return 0
+  return Math.floor(pit.cups[pit.cup].prize/10)
+ }
  resolve_bout(pit){
   if(this.pending!==-1||this.tier<0||!pit?.done||pit.settled||pit.cup!==this.tier||pit.bout!==this.bout)return false
-  if(!Array.isArray(pit.parts)||pit.parts.length!==4||this.fit.some((f,i)=>pit.parts[i]!==f))return false
+  if(pit.rules!==this.rules()||!Array.isArray(pit.parts)||pit.parts.length!==4||this.fit.some((f,i)=>pit.parts[i]!==f))return false
   pit.settled=true
   this.recovery={}
-  if(pit.won)this._recover(pit)
+  if(pit.won){
+   if(this.fit[3]===3)this.viper_win=true
+   this._recover(pit)
+  }
   if(!pit.won)this.retire()
   else if(this.bout<2)this.bout++
   else{
-   this.cash+=pit.cups[this.tier].prize
+   this.cash+=pit.cups[this.tier].prize+this.tender_bonus(pit)
    this.cups[this.tier]++
    // A cup sponsors one rematch win. Further cups cannot stack the bounty.
    this.cup_bounties[this.tier]=true
@@ -148,7 +180,10 @@ class Yard{
   if(fresh){
    this.rack[slot][family]=true
    this.fresh.unshift([slot,family])
-  }else this.spares.push({...this.recovery})
+  }else{
+   if(this.route===1)this.recovery.condition=Math.min(100,condition+20)
+   this.spares.push({...this.recovery})
+  }
  }
  _loadSpares(data){
   this.recovery={};this.spares=[]

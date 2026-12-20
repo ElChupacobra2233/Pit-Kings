@@ -35,6 +35,11 @@ var builds: Array = []
 var fresh: Array = []
 var cups: Array = []
 var cup_bounties: Array = []
+# A recorded tournament win opens the radio trail. Route 1 is the crew
+# depot, 2 is the pit broadcast. A route never grants a second purse.
+var viper_win := false
+var route := 0
+var linked := false
 var tier: int = -1
 var bout: int = 0
 var _trade: Dictionary
@@ -146,9 +151,14 @@ func restore(data: Dictionary) -> void:
     paid = 0
     premium = 0
     _load_spares(data)
+    viper_win = rack[3][3] and data.get("viper_win") is bool and data.viper_win
+    var channel := _whole(data.get("route"))
+    route = channel if lift_ready() and channel in [1,2] else 0
+    linked = relay_unlocked() and data.get("linked") is bool and data.linked
 
 func dump() -> Dictionary:
-    return {"spares":spares.duplicate(true),"spare_serial":spare_serial,
+    return {"viper_win":viper_win,"route":route,"linked":linked,
+        "spares":spares.duplicate(true),"spare_serial":spare_serial,
         "callsign":callsign,"paint":paint,"builds":builds.duplicate(true),
         "rack":rack.duplicate(true),"fit":fit.duplicate(),"cups":cups.duplicate(),"cup_bounties":cup_bounties.duplicate(),"tier":tier,"bout":bout,
         "wins":wins.duplicate(),"built":built.duplicate(),"deal":deal,"mod":mod,"wanted":wanted,
@@ -227,18 +237,56 @@ func retire() -> void:
     tier = -1
     bout = 0
 
+func lift_ready() -> bool:
+    return cleared[0] and viper_win and expansion>0
+
+func relay_unlocked() -> bool:
+    return route>0 and lift_ready()
+
+func set_route(channel: int) -> bool:
+    if not lift_ready() or tier!=-1 or pending!=-1 or channel not in [1,2] or channel==route: return false
+    route = channel
+    return true
+
+func switch_link() -> bool:
+    if not relay_unlocked() or tier!=-1 or pending!=-1: return false
+    linked = not linked
+    return true
+
+func rules() -> int:
+    return 2 if linked and relay_unlocked() else 1
+
+# The clues can be found in any order. Never reroll a live cup or abandon
+# an unpaid receipt when following the radio.
+func freight_step() -> String:
+    if tier>=0:
+        return "ratchet" if tier==0 and bout==1 and not rack[3][3] else "resume"
+    if not cleared[0]: return "motor"
+    if not rack[3][3]: return "claw"
+    if not viper_win: return "fit" if fit[3]!=3 else "race"
+    if expansion==0: return "conveyor" if cash>=plans[0].cost else "purse"
+    return ["signal","depot","pit"][route]
+
+# Calculate on the original cut. A clean final can earn a broadcast fee
+# with a full bin. Retiring, rewinding or changing routes can't claim it.
+func tender_bonus(pit) -> int:
+    if route!=2 or not pit.won or pit.bout!=2 or pit.severed not in [2,3] or pit.condition<90: return 0
+    return floori(pit.cups[pit.cup].prize/10.0)
+
 func resolve_bout(pit) -> bool:
     if pending != -1 or tier < 0 or pit == null or not pit.done or pit.settled: return false
-    if pit.cup != tier or pit.bout != bout or pit.parts != fit: return false
+    if pit.cup != tier or pit.bout != bout or pit.parts != fit or pit.rules != rules(): return false
     pit.settled = true
     recovery = {}
-    if pit.won: _recover(pit)
+    if pit.won:
+        if fit[3]==3: viper_win = true
+        _recover(pit)
     if not pit.won:
         retire()
     elif bout < 2:
         bout += 1
     else:
-        cash += int(pit.cups[tier].prize)
+        cash += int(pit.cups[tier].prize) + tender_bonus(pit)
         cups[tier] += 1
         # Each cup sponsors one repeat win against its matching rival. No stacking.
         cup_bounties[tier] = true
@@ -265,6 +313,7 @@ func _recover(pit) -> void:
         rack[slot][family] = true
         fresh.push_front([slot,family])
     else:
+        if route==1: recovery.condition = mini(100,condition+20)
         spares.append(recovery.duplicate())
 
 func _load_spares(data: Dictionary) -> void:
