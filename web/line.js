@@ -74,6 +74,9 @@ function lineHint(msg){
 }
 function lineGate(row,to){
  const d=lineDesk
+ // An intentional gate choice ends the selector repeat. Taps on the
+ // covered action keep their independent double-tap protection.
+ d.ignoreConfirm=0
  d.focus=row
  if(yard.tier!==-1)return lineHint('Finish your tournament to change the line.')
  if(yard.set_gate(row,to)){

@@ -153,6 +153,9 @@ func hint(ui,msg:String) -> void:
 	ui.sound("toggle")
 
 func route(ui,which:int,bin:int) -> void:
+	# An explicit gate command ends a repeated confirm sequence. Keep the
+	# separate pointer guard until the tile's double-click window closes.
+	selector_confirmed=false
 	var y=ui.yard
 	focus=which
 	if y.tier!=-1:

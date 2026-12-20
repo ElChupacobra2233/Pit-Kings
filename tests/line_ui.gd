@@ -150,10 +150,13 @@ func run():
 	advance(13)
 	key(KEY_SPACE)
 	check(y.cash==money and not y.rack[2][3],"Enter then Space cannot spend through the catalogue")
-	advance(50)
 	check(game.workshop.page=="workshop" and y.line.stock==[7,4],"Browsing does not spend")
 	var old=y.fit.duplicate()
+	# A distinct gate command ends the repeat. Space can toggle it back
+	# immediately, even when three inputs arrive in the same frame.
 	key(KEY_1)
+	key(KEY_SPACE)
+	check(y.line.gates==[0,1] and y.cash==money,"Switch and Space must both register")
 	key(KEY_ENTER)
 	key(KEY_Y)
 	check(game.workshop.page=="receipt" and y.rack[2][3] and y.line.stock==[0,2] and y.cash==money-150,"Blueprint paid once")

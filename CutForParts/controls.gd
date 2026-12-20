@@ -143,7 +143,7 @@ func input(ui,e:InputEvent) -> bool:
 		var clear:bool=(from_pad and pad and n==JOY_BUTTON_X) or (not from_pad and n==KEY_DELETE)
 		if clear and optional(): assign(ui,-1)
 		elif pad!=from_pad:
-			note="Waiting for a %s. Escape or B cancels."%("gamepad button" if pad else "keyboard key")
+			note="Waiting for a %s. Esc or gamepad B cancels."%("gamepad button" if pad else "keyboard key")
 			warning=true
 		elif not pad and (e.ctrl_pressed or e.alt_pressed or e.shift_pressed or e.meta_pressed):
 			note="Use a single key without modifiers."

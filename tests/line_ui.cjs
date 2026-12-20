@@ -70,9 +70,12 @@ module.exports=async({read,check,keys,reload,click,shot,mobile,step,wait})=>{
  const oldFit=await read('yard.fit')
  await read("lineKey('enter',lineDesk.ignoreConfirm-200);lineKey(' ',lineDesk.ignoreConfirm-1)")
  await check("lineDesk.page==='workshop'&&yard.cash===2665&&!yard.rack[2][3]")
- await wait('performance.now()>=lineDesk.ignoreSpend')
- await advance(175)
- await keys('1','Enter','y')
+ // The next explicit gate operation ends the repeated-confirm sequence.
+ // Deliver all three event times within the guard, even on a slow renderer.
+ await read("lineKey('1',lineDesk.ignoreSpend-1);lineKey(' ',lineDesk.ignoreSpend-1)")
+ await check("yard.line.gates.join('')==='01'&&yard.cash===2665")
+ await read("lineKey('enter',lineDesk.ignoreSpend-1)")
+ await keys('y')
  await check("lineDesk.page==='receipt'&&yard.rack[2][3]&&yard.line.stock.join('')==='02'&&yard.cash===2515")
  await shot('forged')
  await click('sortContinue')

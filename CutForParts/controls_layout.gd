@@ -69,7 +69,7 @@ static func draw(ui,c) -> void:
 	ui.text(694,585,"Select first. "+("A always confirms." if c.pad else "Enter always confirms."),19,ui.FOG)
 	ui.box(118,610,1124,2,EDGE)
 	var hint:String=c.note
-	if not hint and c.capture>=0: hint="Press a %s for %s. Escape or B cancels."%["pad button" if c.pad else "key",c.Map.NAMES[c.action(c.capture)][c.index(c.capture)]]
+	if not hint and c.capture>=0: hint="Press a %s for %s. Esc or gamepad B cancels."%["pad button" if c.pad else "key",c.Map.NAMES[c.action(c.capture)][c.index(c.capture)]]
 	if not hint:
 		hint="D-pad to move. A to change. LB / RB switch tabs. Start still pauses." if c.pad else "Click a row or use arrows and Enter. A shared key swaps actions."
 	ui.text(680,650,hint,22,ui.GOLD if c.warning else ui.SNOW,ui.UI,1,1100)
