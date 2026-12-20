@@ -75,3 +75,10 @@
 - Frozen 0.13.0 at `559fe15` passed all three distribution checksums. A first run of the separate profile capture started before the import cache was ready. A fresh run after import earned the full 18-job save and passed all crew routes.
 - `95beb4a` adds three simulated Last Freight encounters, a grudge and an independent fight film. `cbae53a` adds the original arena, rivals, a 48-second score and four warnings. `bbcb73a` captures Roll Call in a real 900-frame native playthrough.
 - Fixed repeated spending and accidental sales in post-release testing. The fresh Godot yard now sends Enter to First Light and keeps E on the current station. Explicit walking restores station confirmation.
+
+## 2026-12-20 · 0.14.0 · Last Freight
+
+- Integrated the native and browser service track in `8543383` and `b314ab3`. Three tactical rivals use a shared temporary roster. Added a dedicated film and a replayable ending with two lines for the two radio outcomes. Original score and artwork landed in `cd41174` and `7ffb11d`.
+- The browser guide now teaches the first pull. Fixed missed X11 hover events, duplicate purchases, repeated sales and an immediate fabrication after a second confirmation. An early controller run exposed the last case 108 ms after selecting the Viper arm.
+- `6aec64f` moves autosaves into v7 storage. Original v6 data is read-only. Preserve the distinct backup and Undo record, and never replace a newer format. The native and browser test careers agree on the final KO recording.
+- The first combined full-career test stopped at $20,605 with both stock bins full. Repeat trips and the lack of reasons to use those bins are a design priority.

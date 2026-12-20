@@ -120,3 +120,18 @@ Use `node tests/foreman_study.cjs --check` to reproduce the pace study from repo
 Crew trips are sequences of regular replays. A job that matches the next stop records its win before the relic choice. One normal haul and one relic settlement are the entire cash award. A sale counts once. No crew bonus, double delivery or cash payment follows a slip, a signal or a return. A lost job keeps all previous stops.
 
 The [six-route study](experiments/manifests/README.md) uses the same 18 wins with several gear sets. Stock gear and the recorded inputs give $1,960–2,120 per crew, $12,320 total and 53 caught components before bin limits. Two lasers and a sorter give $15,490 and 80 catches. Choosing a better cut order can still improve a haul. Starting at the original $10,640 departure, every stock replay and sale leaves $22,960 in the test career. The surplus after the last repair needs a purpose. Test elective crew work and refurbishment against simply repeating a high-paying pit fight.
+
+## Last Freight and the end of a shift
+
+Access requires the third repair and the family relay. The fights cost nothing and pay no money, parts, stock or duplicate prizes. A loss keeps the private recording and Turnstile’s memory. A win can move the three-step progress counter forward once. Rescuing the last crew does not add a seventh paid manifest.
+
+| Checkpoint on the reproducible route | Cash | Plates | Windings |
+| --- | ---: | ---: | ---: |
+| Tin repaired | $7,085 | 4 | 0 |
+| Second Scrapyard Cup complete | $8,285 | 4 | 0 |
+| All three service-track KOs | $8,285 | 4 | 0 |
+| All six three-stop trips complete | $20,605 | 24 | 24 |
+
+The last $12,320 comes from the ordinary catches and relic sales. This route earns every reward legally. It ends with both bins full and few useful purchases left. The next test should let players spend surplus spares, labor and machine capacity on their own goals. Charging an entry fee at the final car would simply punish players who reached it with lean builds.
+
+Rapid confirmation after selecting a blueprint or Tin’s priority used to spend up to a full recipe. The UI now holds off the next confirmation for 400 ms. The recipe and affordability checks still run when the player chooses to spend.

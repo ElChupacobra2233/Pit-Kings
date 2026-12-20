@@ -1,8 +1,10 @@
 # Cut for Parts • Pit Kings
 
-**Playtest 0.13.0 · Roll Call** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
+**Playtest 0.14.0 · Last Freight** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
 
 A time clock is ticking under your scrapyard. The seven crews on its books were sold for parts. Their pay still goes to the man who runs the pit.
+
+Three machines stand between your yard and the last car. Fix Tin on the sorting floor and tune in to Patch with **K**. Once you have a working family relay and all three of Tin’s repairs, **T** opens **Last Freight**. Pick a target, watch the opponent’s warning and counter its next move. Every win opens another stretch of the line.
 
 The night train has left the station. The crew cars are empty. Once you’ve cleared all 18 jobs and restored Iron Valley’s six buildings, press **R** in the yard for **Roll Call**. Pick one of six crews, recover its three shipments and read the payroll slip it brings back.
 
@@ -26,6 +28,14 @@ From the yard select **Pit Garage** or press **G**. Try a Viper head and a Mammo
 ## Return to Sender
 
 Press **K** in the yard to hear Patch’s call. Recover a Viper claw, win a real tournament bout with it fitted and get the first conveyor running. You can find clues in any order. Make your choice on the lower rail, then use **Z** in the garage to try a family relay. The relay starts off, and you can audition it in free practice.
+
+## Last Freight
+
+Take on Turnstile, Boxcar and the Auditor in sequence. You can take the three fights before starting Roll Call. Finish or withdraw from a paying tournament first. A crew trip may stay active throughout. There is no entry fee, salvage, purse or equipment loss on the service track.
+
+The plate on Turnstile remembers what you broke. Boxcar counts down to a ram. The Auditor seizes a fully charged Overdrive and brings down the press in the second phase. Your move cards show each consequence before you commit. Play as slowly as you like.
+
+Return to the platform and press **H** for the latest story bout. Keep your regular tournament films. After all three victories and all six return trips, press **R** at the platform or select the seventh seal on Roll Call to see the ending. Your choice at the freight lift changes Porter’s last line. The yard stays playable afterward.
 
 ## Follow a lead
 
@@ -178,7 +188,11 @@ In the Godot yard, use the controller D-pad to walk, A to enter, Start for Overd
 
 ## Saves
 
-The game saves progress automatically between shifts. The browser uses local storage under `cut_iron_06` with a `cut_iron_06_bak` backup and checks for `cut_iron_05`, `cut_iron_04`, `cut_iron_03` and `cut_iron_02` in that order on first launch. The browser must make the same storage available to both files. A different filename or local file policy may give this version separate storage. Private browsing and blocked storage can prevent saves. The Godot version uses `user://scrapyard6.cfg` and a rolling `.bak` copy and can import versions 5, 4, 3 and 2. An import leaves the old save intact. Browser and Godot profiles each have their own autosave. You can take a portable copy between them. In-flight parts reset when reopening. Cup progress saves between bouts. An unfinished fight restarts at the beginning of that bout. A loss or victory is recorded when the final move resolves. Films are optional and are re-simulated against the current rules. Changes to combat can invalidate old recordings without affecting progression. Keep one copy of the game open per profile. If another instance has written a newer save, the stale copy warns you and stops overwriting it. When all available saves are damaged the game can still run in memory.
+The game saves automatically between shifts. The browser uses `cut_iron_07` and `cut_iron_07_bak` in local storage. Desktop uses `user://scrapyard7.cfg` with a rolling `.bak` copy. Each installation has its own saves. A different browser, filename or local file policy may give this version separate storage. Private browsing and blocked storage can prevent saving.
+
+On the first launch with access to a v6 career, this version copies the verified save, rolling backup and valid **Undo Last Import** history. If the primary is damaged it can recover from the backup. The original v6 files stay intact. Once upgraded, an older game will play a separate career. Early versions 2 through 5 are checked only when no v7 or v6 copy exists. If any copy needs a newer build, this game opens a compatible current save or backup read-only. If neither can be read, it starts a temporary yard. **Export Copy** saves only the open session. Autosave, Import and Undo remain disabled until you return to a compatible build. Keep an exported copy before changing versions or moving an HTML file. Both current editions can import v6 and v7 portable files. New exports use v7.
+
+In-flight parts reset when reopening. Cup progress saves between bouts. An unfinished fight restarts at the beginning of that bout. A loss or victory is recorded when the final move resolves. Films are optional and are re-simulated against the current rules. Changes to combat can invalidate old recordings without affecting progression. Keep one copy of the game open per profile. If another instance has written a newer save, the stale copy warns you and stops overwriting it. When all available saves are damaged the game can still run in memory.
 
 Older versions did not log the exact pieces that landed in each bin. When importing, the garage credits guaranteed campaign targets and defeated boss cores alongside the starter kit. Optional parts can be recovered by replaying the machines.
 
@@ -258,6 +272,20 @@ For software-rendered layout and interface tests, install `@napi-rs/canvas` (tes
 For real browser playthroughs install Playwright for Python and Node and use Chromium. After building the HTML, run `python3 tests/browser_playtest.py --contracts --shots build/playtest-shots`, `node tests/builds_ui.cjs --shots`, `node tests/film_ui.cjs --shots`, `node tests/belts_ui.cjs --shots` and `node tests/office_ui.cjs --shots`. With Godot 4.8 on PATH, run `node tests/exchange_ui.cjs` to play a single tournament across both clients. Use `--pack file.pck` for the exported game data or `--shots` with a graphical display. For native footage use `bash scripts/showcase.sh --check` to rehearse, `bash scripts/showcase.sh --stills build/stills` to render selected PNGs or `bash scripts/showcase.sh` to encode the game at 1080p30 with FFmpeg, NumPy and SciPy. The script needs a graphical display or Xvfb. See [test results](PLAYTEST_RESULTS.md) for the distinction between emulated and physical devices.
 
 The optional [combat lab](COMBAT_LAB.md) compares untimed, hybrid and real-time response windows on a separate, save-free build.
+
+## Last Freight verification and capture
+
+After importing with Godot 4.8, use a new empty folder and an absolute path for these two earned sample saves. The first starts at the service track. The second has all seven crews home.
+
+```sh
+godot --headless --path CutForParts --script ../tests/last_shift.gd -- --sample-dir=/absolute/empty/folder
+node tests/rail_sample.cjs Cut_for_Parts_Pit_Kings.html /absolute/empty/folder
+node tests/rail_ui.cjs Cut_for_Parts_Pit_Kings.html --shots
+node tests/terminus_ui.cjs Cut_for_Parts_Pit_Kings.html --shots
+bash scripts/showcase.sh --last-freight --check
+```
+
+To record at 1080p30, replace `--check` with `output.mp4 --stills stills`. Provide a graphical display, or use Linux with xvfb-run. This edit includes the ending. The art and sound generators include `tests/reunion_art.cjs`, `tests/terminus_audio.py` and `tests/reunion_audio.py`.
 
 ## Credits
 

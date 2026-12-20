@@ -10,6 +10,8 @@ The 0.12 floor opens with F in the yard. Run `godot --headless --path CutForPart
 
 Roll Call is playable from the yard with R after the train departs. Run `godot --headless --path CutForParts --script ../tests/roll_call.gd` and `node tests/roll_ui.cjs --shots`. To export a sample with all 18 jobs earned and six trips untouched, pass `-- --sample=/absolute/new-file.pitking.json` to that Godot command. Use a fresh file in an existing directory. Test it with `node tests/roll_sample.cjs Cut_for_Parts_Pit_Kings.html /absolute/new-file.pitking.json`. Importing in the game replaces progress. Keep a separate backup.
 
-Connect Porter’s seventh seal to Last Freight. Stage three rivals with visible counters, a film separate from paid tournaments and a final reunion. Check saves with partial and completed routes. Never let practice, replay, quitting or a duplicate action settle a cup.
+Last Freight is playable with T after Tin and the relay. Run `node tests/migration.cjs --scene` and the source and package checks in `scripts/verify.sh`. Run the journey in `tests/last_shift.gd` with `-- --sample-dir=/absolute/empty/folder`. Check the samples in `tests/rail_sample.cjs` and the UI in `tests/terminus_ui.cjs` and `tests/rail_ui.cjs`. The native and browser playthroughs must yield identical fights. Opening a future save must leave all local records intact.
+
+Next, align pad prompts with actual input and implement reversible remapping. Test a new pair of running gear and a power tradeoff in the garage. Show secondary effects before purchase or fitting. Protect records before introducing any new loadout values. Keep every old replay on its original rules.
 
 See [ROADMAP.md](ROADMAP.md) for the larger sequence. Keep the active branch separate from main. Never publish to a store or change repository visibility as part of development.

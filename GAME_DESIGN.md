@@ -93,3 +93,19 @@ Roll Call is a collection of six people and their crews. A ticket shows the stra
 Only one crew is tracked. Switching preserves the other stops. The next objective follows the player into the job, relic receipt, yard and Journal. An abandoned job can lose a haul in progress. A confirmed landing stays banked. Six arrivals expose a seventh seal, a missing porter and the payroll fraud.
 
 The first test for this chapter is whether a player leaves the board with a favorite crew. The second is whether they volunteer for a second rescue after reading a slip. Count voluntary returns and ask who the player thinks received the wages. Check that the clue is legible with no sound and no animation.
+
+## Last Freight
+
+The campaign asks what became of the crews. The service track asks who profited. Its two gates are actions the player already understands. Repairing Tin restores access to the track. Following the radio gives the family relay and the evidence against Marr. The switch for relay powers can stay off. The player may free the train before bringing all six captains home.
+
+Each machine asks a different question.
+
+| Rival | What matters | An answer you can see |
+| --- | --- | --- |
+| Turnstile | Where did the last hit land? | The plate moves there. Alternate targets. Later attempts start with the broken limb guarded, or the body if both limbs survived. |
+| Boxcar | Which turn will the ram strike? | Use the countdown to break the arm, keep charge for impact or finish the fight first. |
+| The Auditor | Is it safe to spend? | A counter at full charge opens the jammed coil. Take the claw early, or save the arm cut for the press. |
+
+Each move card quotes the full damage after a hazard. The signal on the film belongs to the move on screen. Share the combat rules, animated parts and transport with standard fights. Keep the event roster, progression and film separate. Quitting an unfinished attempt discards only the attempt.
+
+After all three wins and six completed trips, the player can bring the seventh car home. Nell and Porter meet on the platform. Their arms pivot into a shared mechanic’s greeting in the first bar of the music. Nell answers her old distress call with OK. The player can leave immediately and revisit the scene without receiving another payout. Reduced motion holds the finished pose. Both earlier radio choices are honored.

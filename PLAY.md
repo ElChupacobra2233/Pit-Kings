@@ -4,7 +4,7 @@ Extract the whole zip. Start CutForParts.exe on Windows or CutForParts.x86_64 on
 
 ## Find your next job
 
-Select **First Light** in the yard or use Tab then Enter on your first visit. Cut **4** and tap **Pull Left** as the motor falls. You can also press A on the keyboard or LB on a controller. The first pull gives you a little extra time. Use both remaining cuts to bank the haul. Press **I** to install the relic or **S** to sell it. On a controller choose with the D-pad and confirm with A.
+Select **First Light** in the yard or press Enter on your first visit. Cut **4** and tap **Pull Left** as the motor falls. You can also press A on the keyboard or LB on a controller. The first pull gives you a little extra time. Use both remaining cuts to bank the haul. Press **I** to install the relic or **S** to sell it. On a controller choose with the D-pad and confirm with A.
 
 For a lead at any time in the yard, press **I**, click **Journal** or press the left stick. You can also go straight to any unlocked activity.
 
@@ -39,6 +39,18 @@ Clear the 18 jobs and restore all six town buildings. Sold a relic you still nee
 Pick a ticket or its brass seal. Use 1–6, the arrows, Tab, D-pad or a shoulder button to choose. Press Enter, Space, A on a controller or Start to launch the highlighted stop. Each trip takes three wins in order. A failed shift costs no money. You can park the trip with P or controller X and finish another crew’s route first. The Journal tracks the active stop. Open a returned crew’s ticket to read their slip.
 
 Use Escape, R, L, B on a controller or View to leave the board. When all six are home, select the winged seal or press 7 to hear from Porter.
+
+## Stop the payroll train
+
+Repair Tin three times on the sorting line. Follow **K** to unlock the family relay. You may leave it switched off for these fights. Use **T** in the yard or press the left stick then the right stick in the Journal. Last Freight is free. Finish your active tournament before fighting.
+
+- **Turnstile** plates one target. Hit another. It remembers the limb you took last time.
+- **Boxcar** rams every fourth turn. Take the arm off before impact or spend Overdrive when the warning says RAM NOW.
+- **The Auditor** jams Overdrive at full charge. Remove the claw or counter to open a window. After the press starts, counter at full charge on PRESS NOW or break its arm.
+
+Choose a rival with the arrows or 1–3. Enter or controller A starts the fight. Escape or Start pauses. R or controller X retries a paused fight. After a KO, H or controller Y shows the last blow. The platform keeps your last full fight on H or controller X.
+
+After all three wins, press R or View at the platform to follow the remaining leads. Bring all six crews home to see the reunion. Press Enter or A to return to the platform, Escape or B to go to the yard. You can watch again from the seventh seal.
 
 ## Save your favorite fighter
 
