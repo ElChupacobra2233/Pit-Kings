@@ -33,7 +33,12 @@ func run():
 	check(game.screen=="play" and game.rig.job==0 and not game.rig.rush,"First Light")
 	check("joint 4" in game.Guide.hint(game),"First cut prompt")
 	await shot("motor")
-	key(KEY_4)
+	var tag=InputEventMouseButton.new()
+	tag.position=game.BOARD+game.Guide.cut_rect(game.rig.parts[3].mark).get_center()
+	tag.button_index=MOUSE_BUTTON_LEFT
+	tag.pressed=true
+	game._input(tag)
+	check(game.rig.cuts==2 and not game.rig.parts[3].alive,"Cut label is live outside the joint radius")
 	advance(156)
 	check(game.Guide.pull_now(game) and game.rig.balls[0].age<.34,"Still enough time after 1.3 seconds to reach the motor prompt")
 	check(game.button_id(game.BOARD+game.Guide.PULL_RECT.get_center())==10,"Board pull hint is also an action")

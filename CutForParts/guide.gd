@@ -3,6 +3,9 @@ extends RefCounted
 
 const PULL_RECT := Rect2(226,381,192,66)
 
+static func cut_rect(mark:Vector2) -> Rect2:
+	return Rect2(mark+Vector2(-45,29),Vector2(90,27))
+
 ## The first 0.4 seconds take 1.6 seconds to play. Never change a physics step.
 ## A pulse or a second cut immediately restores ordinary speed.
 static func pull_now(ui) -> bool:

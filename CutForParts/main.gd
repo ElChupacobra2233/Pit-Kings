@@ -746,6 +746,7 @@ func button_id(p: Vector2) -> int:
 	var q := p-BOARD
 	if Guide.pull_now(self) and Guide.PULL_RECT.has_point(q): return 10
 	if rig.cuts > 0:
+		if rig.job==0 and introductory_job() and rig.selectable(3) and Guide.cut_rect(rig.parts[3].mark).has_point(q): return 3
 		for i in rig.parts.size():
 			if rig.selectable(i) and q.distance_to(rig.parts[i].mark) <= 40: return i
 		for i in [3,2,0,5,1,4]:
@@ -1171,7 +1172,7 @@ func draw_bot() -> void:
 		if target:
 			diamond(p+Vector2(19,-19),9,GOLD)
 			if i==3 and introductory_job():
-				plate(Rect2(p+Vector2(-45,29),Vector2(90,27)),GOLD)
+				plate(Guide.cut_rect(p),GOLD)
 				text(p.x,p.y+49,"CUT  4",20,INK,TITLE,1)
 		if fuse:
 			draw_arc(p,30.0+sin(t*7.0)*3,0,TAU,36,NEON,2.5,true)
