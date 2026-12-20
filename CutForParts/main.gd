@@ -130,6 +130,8 @@ var departure := 0.0
 var order: Dictionary
 var music: AudioStreamPlayer
 var music_fade: Tween
+var line_fade: Tween
+var line_active := false
 
 func _ready() -> void:
 	was_low_power = OS.low_processor_usage_mode
@@ -157,7 +159,8 @@ func _ready() -> void:
 		for k in ["head","body","motor","arm","claw","shell"]: load_art("boss%d_%s"%[i,k])
 	create_night_cards()
 	pit_view=preload("res://pit_view.gd").new(self)
-	for key in ["sever","weld","crash","bell","punch","smash","guard","champ","roar","unlock","plan","forge","cut","pulse","hit","bank","crunch","toggle","win","miss","buy","sell","install","train","chain","jackpot","step","expand","radio","hatch","freight"]:
+	for key in ["sever","weld","crash","bell","punch","smash","guard","champ","roar","unlock","plan","forge","cut","pulse","hit","bank","crunch","toggle","win","miss","buy","sell","install","train","chain","jackpot","step","expand","radio","hatch","freight",
+		"gateplate","gatecoil","dropplate","dropcoil","binfull","stamp","tinready"]:
 		var path = "res://audio/" + key + ".wav"
 		if ResourceLoader.exists(path): clips[key] = load(path)
 	for i in 10:
@@ -482,7 +485,7 @@ func lot_input(e:InputEvent) -> bool:
 	return false
 
 func load_music() -> void:
-	for song in ["yard","rush","titans","arena","workbench"]:
+	for song in ["yard","rush","titans","arena","workbench","linefloor"]:
 		var path:String = "res://audio/"+song+".wav"
 		if not ResourceLoader.exists(path): continue
 		var track: AudioStreamWAV = load(path).duplicate()
@@ -490,18 +493,46 @@ func load_music() -> void:
 		track.loop_begin = 0
 		track.loop_end = roundi(track.get_length()*track.mix_rate)
 		var player := AudioStreamPlayer.new()
-		player.stream = track
+		player.stream = _line_score(track) if song=="linefloor" else track
 		player.volume_linear = 0.0
 		add_child(player)
 		loops[song] = player
 	update_music()
 
+func _line_score(track:AudioStreamWAV) -> AudioStreamSynchronized:
+	# Play the conveyor silently from the same sample clock. Leave a silent
+	# frame per eight seconds at the QOA boundary, preserving the 3:1 ratio.
+	var beat:AudioStreamWAV = load("res://audio/linebeat.wav").duplicate()
+	beat.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	beat.loop_begin = 0
+	beat.loop_end = roundi(beat.get_length()*beat.mix_rate)-1
+	track.loop_end -= 3
+	var pair := AudioStreamSynchronized.new()
+	pair.stream_count = 2
+	pair.set_sync_stream(0,track)
+	pair.set_sync_stream(1,beat)
+	pair.set_sync_stream_volume(1,-80)
+	return pair
+
+func set_line_busy(active:bool) -> void:
+	active = active and screen=="line"
+	if active==line_active or not loops.has("linefloor"): return
+	line_active = active
+	if line_fade: line_fade.kill()
+	var pair:AudioStreamSynchronized = loops["linefloor"].stream
+	var start := db_to_linear(pair.get_sync_stream_volume(1))
+	line_fade = create_tween().set_trans(Tween.TRANS_SINE)
+	line_fade.tween_method(func(gain:float): pair.set_sync_stream_volume(1,linear_to_db(gain)),
+		start,db_to_linear(-3 if active else -80),.2)
+
 func update_music() -> void:
 	if not loops.has("yard"): return
+	if screen!="line": set_line_busy(false)
 	var rush:bool = rig.rush and screen in ["play","result","manual"] and loops.has("rush")
 	var key:String = "titans" if rush and rig.battle>=0 and loops.has("titans") else ("rush" if rush else "yard")
 	if pit_view.in_ring() and loops.has("arena"): key="arena"
 	if screen in ["garage","spares","builds","link"] and loops.has("workbench"): key="workbench"
+	if screen=="line" and loops.has("linefloor"): key="linefloor"
 	playing_song = key
 	music = loops[key]
 	if music_fade: music_fade.kill()
@@ -512,7 +543,7 @@ func update_music() -> void:
 		return
 	# Pause the departing track only after it fades, retaining the playhead
 	# when a player visits the garage several times in quick succession.
-	var db := -18 if key=="workbench" else (-16 if screen in ["lot","play","arena"] else -21)
+	var db := -18 if key in ["workbench","linefloor"] else (-16 if screen in ["lot","play","arena"] else -21)
 	if screen=="freight" and freight.page=="reveal" and freight.time>=freight.HATCH: db=-31
 	music_fade = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	for player in loops.values():

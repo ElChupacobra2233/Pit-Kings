@@ -14,12 +14,12 @@ mime = {'.png': 'image/png', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.ttf
 def enc(path):
     # Stock FLAC STREAMINFO stores the checksum of the original PCM samples.
     # The web copies use lossless compression to keep downloads small.
-    if path.suffix == '.wav' and path.stem in ('yard', 'workbench', 'freight'):
+    if path.suffix == '.wav' and path.stem in ('yard', 'workbench', 'freight', 'linefloor', 'linebeat'):
         flac = (here / 'music' / (path.stem + '.flac')).read_bytes()
         with wave.open(str(path)) as stream:
             pcm = stream.readframes(stream.getnframes())
         if flac[:4] != b'fLaC' or flac[26:42] != hashlib.md5(pcm, usedforsecurity=False).digest():
-            raise ValueError(f'Stale FLAC for {path.name}. See tests/workbench_music.py')
+            raise ValueError(f'Stale FLAC for {path.name}. Refresh the lossless web copy')
         return 'data:audio/flac;base64,' + b64encode(flac).decode('ascii')
     return 'data:' + mime[path.suffix] + ';base64,' + b64encode(path.read_bytes()).decode('ascii')
 

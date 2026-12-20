@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const source=fs.readFileSync('web/game.js','utf8')
 const asset={},jobs=[],decoded=[],started=[]
-for(const name of ['toggle','workbench','yard','arena','bell','step','train','weld']){
+for(const name of ['toggle','workbench','yard','arena','bell','step','train','weld','linefloor','linebeat','gateplate']){
  asset[name]='data:audio/wav;base64,'+Buffer.from(name).toString('base64')
 }
 class Audio {
@@ -16,7 +16,7 @@ class Audio {
  async decodeAudioData(bytes){
   const key=Buffer.from(bytes).toString()
   decoded.push(key)
-  return {key,duration:32}
+  return {key,duration:key==='linefloor'?24:key==='linebeat'?8:32}
  }
 }
 const env=vm.createContext({asset,atob,window:{AudioContext:Audio},document:{hidden:false},setTimeout:f=>jobs.push(f)})
@@ -58,6 +58,28 @@ async function test(){
  await flush()
  assert(!started.some(s=>s.buffer.key==='weld'),'mute cancels queued sounds')
  assert.equal(run('music.offset'),4,'return to the same phrase')
+ run("shape='line';syncMusic();setLineBusy(true)")
+ await jobs.pop()() // Base score arrives before the drum layer.
+ const floor=run('music')
+ assert.equal(floor.buffer.key,'linefloor')
+ run('audio.currentTime=14')
+ await flush()
+ const beat=run('lineBeat')
+ assert.equal(beat.offset,2,'late percussion offset, 10 seconds into an 8-second loop')
+ assert(Math.abs(run('lineGain.gain.value')-10**(-3/20))<1e-6)
+ run('setLineBusy(false);setLineBusy(false);syncMusic()')
+ assert.equal(run('lineGain.gain.value'),0)
+ assert.equal(run('lineBeat'),beat,'idle percussion retains its phase')
+ run('setLineBusy(true);muted=true;syncMusic()')
+ assert(run('musicBus.gain.value===0'))
+ run("muted=false;shape='garage';syncMusic()")
+ assert(beat.stopAt>14&&floor.stopAt===beat.stopAt,'matching fade deadlines')
+ assert(run('!lineActive&&!lineBeat'))
+ run("shape='line';syncMusic()")
+ assert.equal(run('music.offset'),10)
+ assert.equal(run('lineBeat.offset'),2)
+ assert.equal(run('lineGain.gain.value'),0)
+ run("shape='garage';syncMusic()")
  run("document.hidden=true;syncMusic();fx('bell')")
  await flush()
  assert(!decoded.includes('bell'))

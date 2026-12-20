@@ -159,6 +159,7 @@ function setReduced(value){
  return save()
 }
 function syncMusic(){
+ if(shape!=='line')setLineBusy(false)
  if(!audio)return
  const now=audio.currentTime, quiet=muted||document.hidden
  musicBus.gain.setTargetAtTime(quiet?0:1,now,.005)
@@ -169,11 +170,18 @@ function syncMusic(){
   return
  }
  const key=songKey()
+ if(key==='linefloor'&&(!music||track!==key)){
+  // Warm only on entering the workshop, after a successful audio gesture.
+  for(const cue of ['gateplate','gatecoil','dropplate','dropcoil','binfull','stamp','tinready','linebeat']){
+   if(!sounds[cue])requestClip(cue)
+  }
+ }
  if(!sounds[key]){requestClip(key);return}
  if(music&&track!==key){
   songOffsets[track]=(now-songStarted)%music.buffer.duration
   musicGain.gain.setTargetAtTime(0,now,.055)
   music.stop(now+.32);music=null
+  if(lineBeat){lineBeat.stop(now+.32);lineBeat=lineGain=null}
  }
  if(!music){
   track=key;music=audio.createBufferSource();musicGain=audio.createGain();music.buffer=sounds[key]
@@ -182,14 +190,30 @@ function syncMusic(){
   songStarted=now-offset
   musicGain.gain.value=0;music.start(now,offset)
  }
+ if(key==='linefloor'&&sounds.linebeat&&!lineBeat){
+  // If decoding finishes late, join the current phrase at its exact offset.
+  lineBeat=audio.createBufferSource();lineBeat.buffer=sounds.linebeat;lineBeat.loop=true
+  lineGain=audio.createGain();lineGain.gain.value=0
+  lineBeat.connect(lineGain);lineGain.connect(musicGain)
+  lineBeat.start(now,(now-songStarted)%lineBeat.buffer.duration)
+  lineGain.gain.setTargetAtTime(lineActive?10**(-3/20):0,now,.05)
+ }
  const dim=shape==='arena'?!!ringPanel:!!shape
- const db=shape==='freight'&&freight.page==='reveal'&&freight.time>=1.35?-31:key==='workbench'?-18:dim?-21:-16
+ const db=shape==='freight'&&freight.page==='reveal'&&freight.time>=1.35?-31:['workbench','linefloor'].includes(key)?-18:dim?-21:-16
  musicGain.gain.setTargetAtTime(10**(db/20),now,.05)
+}
+let lineBeat=null,lineGain=null,lineActive=false
+function setLineBusy(active){
+ active=shape==='line'&&!!active
+ if(active===lineActive)return
+ lineActive=active
+ if(lineGain)lineGain.gain.setTargetAtTime(active?10**(-3/20):0,audio.currentTime,.05)
 }
 let musicBus,effectsBus,songStarted=0
 const loadingClips=new Set(),waitingFX=new Set(),activeFX=new Set(),songOffsets={}
 const effectDB={step:-14,toggle:-5.5,hit:-10,weld:-6.5,forge:-8.5,bell:-8,sell:-7,install:-7,smash:-5}
 function songKey(){
+ if(shape==='line')return 'linefloor'
  if(['arena','fightRoom','replay','championships'].includes(shape))return 'arena'
  if(['garage','cups','spares','builds','link'].includes(shape))return 'workbench'
  return !street&&g.rush?(inFight()?'titans':'rush'):'yard'
@@ -210,7 +234,7 @@ function requestClip(key){
   try{
    sounds[key]=await audio.decodeAudioData(decodeBytes(asset[key]).buffer)
    if(waitingFX.delete(key))fx(key)
-   if(key===songKey())syncMusic()
+   if(key===songKey()||(key==='linebeat'&&shape==='line'))syncMusic()
   }catch{waitingFX.delete(key)}
   finally{loadingClips.delete(key)}
  },0)
