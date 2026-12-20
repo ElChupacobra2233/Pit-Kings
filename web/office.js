@@ -18,6 +18,10 @@ function openOffice(){
  ann('Journal. '+card.title+'. '+card.goal+' '+card.hint+' Enter to '+card.action+'. O opens Options. Escape returns to the yard.')
  fx('toggle')
 }
+function officePaint(y){
+ const count=y.builds.filter(b=>b.fit).length
+ return coats[y.paint].name+'   /   '+count+(count===1?' build':' builds')
+}
 function officeRecord(y){
  if(y.pending>=0)return 'Unclaimed relic'
  if(y.tier>=0)return pit.cups[y.tier].name+' / Bout '+(y.bout+1)
@@ -27,7 +31,7 @@ function officeRecord(y){
 function officeConfirm(incoming,source){
  if(shape!=='office'||office.tab!=='options'||office.pending)return
  office.pending={yard:incoming,source};focus='';yardFocus='keepCopy'
- const summary=y=>buildName(y)+', $'+y.cash+', '+y.cleared.filter(Boolean).length+' jobs, '+y.rack.flat().filter(Boolean).length+' parts. '+officeRecord(y)+'.'
+ const summary=y=>buildName(y)+', '+officePaint(y)+', $'+y.cash+', '+y.cleared.filter(Boolean).length+' jobs, '+y.rack.flat().filter(Boolean).length+' parts. '+officeRecord(y)+'.'
  ann((source==='previous'?'Undo last import? ':'Replace your save? ')+
   'Current game. '+summary(yard)+' Incoming game. '+summary(incoming)+
   ' Enter keeps the current game. Right arrow selects replacement. Escape cancels.')
@@ -134,11 +138,12 @@ function officeComparison({row,body,action}){
  ;[yard,incoming].forEach((y,i)=>{
   const x=235+i*430
   rect(x-204,row(132),408,row(379),'#102941','#496986',3,10)
-  big(!i?'CURRENT':previous?'BEFORE IMPORT':'FROM FILE',x,row(173),m?33:28,i?C:G,'center')
-  big(buildName(y),x,row(231),m?56:46,W,'center',371)
-  big('$'+y.cash,x,row(291),m?51:43,W,'center',371)
-  body(y.cleared.filter(Boolean).length+' / 18 jobs',x,352,W,382,'center')
-  body(y.rack.flat().filter(Boolean).length+' / 28 parts',x,407,W,382,'center')
+  big(!i?'CURRENT':previous?'BEFORE IMPORT':'FROM FILE',x,row(162),m?33:28,i?C:G,'center')
+  big(buildName(y),x,row(214),m?51:42,W,'center',371)
+  body(officePaint(y),x,260,S,378,'center')
+  big('$'+y.cash,x,row(311),m?48:43,W,'center',371)
+  body(y.cleared.filter(Boolean).length+' / 18 jobs',x,363,W,382,'center')
+  body(y.rack.flat().filter(Boolean).length+' / 28 parts',x,413,W,382,'center')
   body(officeRecord(y),x,466,S,382,'center')
  })
  body(previous?'Restore progress from before your last import?':'Importing replaces your current progress.',450,549,W,805,'center')

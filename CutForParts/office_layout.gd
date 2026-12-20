@@ -104,14 +104,20 @@ static func _compare(ui,o) -> void:
 		for row in d.rack: parts+=row.count(true)
 		_frame(ui,Rect2(x-206,191,412,328))
 		var tag:String=("PREVIOUS" if o.undo else "FROM FILE") if i else "CURRENT"
-		ui.text(x,239,tag,24,ui.AQUA if i else ui.GOLD,ui.TITLE,1)
-		ui.text(x,300,fighter,42,ui.SNOW,ui.TITLE,1,374)
-		ui.text(x,354,"$%d"%d.cash,40,ui.SNOW,ui.TITLE,1,370)
-		ui.text(x,409,"%d / 18 jobs     ·     %d / 28 parts"%[d.cleared.count(true),parts],21,ui.SNOW,ui.UI,1,378)
+		ui.text(x,230,tag,24,ui.AQUA if i else ui.GOLD,ui.TITLE,1)
+		ui.text(x,281,fighter,41,ui.SNOW,ui.TITLE,1,373)
+		var builds:=0
+		for bay in d.builds:
+			if bay.has("fit"): builds+=1
+		var coat:String=ui.pit_view.roster.enamel.coats[d.paint].name
+		var note:String=coat+"   /   "+str(builds)+(" build" if builds==1 else " builds")
+		ui.text(x,323,note,20,ui.FOG,ui.UI,1,378)
+		ui.text(x,377,"$%d"%d.cash,40,ui.SNOW,ui.TITLE,1,370)
+		ui.text(x,428,"%d / 18 jobs     ·     %d / 28 parts"%[d.cleared.count(true),parts],21,ui.SNOW,ui.UI,1,378)
 		var cups:int=d.cups[0]+d.cups[1]+d.cups[2]
 		var detail:String="%s   /   Bout %d"%[ui.pit_view.pit.cups[d.tier].name,d.bout+1] if d.tier>=0 else ("1 cup won" if cups==1 else "%d cups won"%cups)
 		if d.pending>=0: detail="Unclaimed relic"
-		ui.text(x,468,detail,23,ui.FOG,ui.UI,1,376)
+		ui.text(x,481,detail,23,ui.FOG,ui.UI,1,376)
 	ui.text(680,569,"This replaces your progress. You can undo it in Options.",22,ui.SNOW,ui.UI,1,856)
 	_button(ui,509,"KEEP CURRENT",ui.AQUA)
 	_button(ui,510,"REPLACE SAVE")
