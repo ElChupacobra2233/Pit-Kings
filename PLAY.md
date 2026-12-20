@@ -1,0 +1,27 @@
+# Cut for Parts · Pit Kings
+
+Extract the whole zip. Start CutForParts.exe on Windows or CutForParts.x86_64 on Linux. The desktop build is unsigned. For the offline browser edition, open the downloaded HTML in a JavaScript-enabled browser. Keep it in the same location for access to its local save.
+
+## Take Ratchet’s claw
+
+1. Open the Pit Garage with G. You can win the first tournament with your starter. Pick Scrapyard with Q. In the browser open Tournaments first with Enter.
+2. Aim at Tin Lizzy's arm with T, a shoulder button on the native controller, or a click on the arm. Jab stops Smash, Guard parries Jab and Smash breaks Guard. The starter can shear the arm with **1, 3, 2**. Complete the fight with **4, 1, 2**. The first spare is yours.
+3. Enter bout two. Target Ratchet’s green claw with T twice or click it. **3, 1** breaks it cleanly. Use **4, 1, 3, 4** to finish. Patch repairs your first Viper claw for free.
+4. Defeat Iron Ox to collect $1,200. Return to the garage, choose Claw and fit Viper. Try it on the next rival. S opens Spares. Select a spare with the arrows. R repairs, S sells and Escape goes back. Your permanent collection is safe.
+5. Take the purse to the yard. Try the $750 conveyor at Expand, hunt Crownjaw in the Night Market or start the Iron Valley campaign. On your first job, cut joint 4 and immediately pull left.
+
+## Controls
+
+| Action | Key |
+| --- | --- |
+| Walk and enter | WASD or arrows, E |
+| Garage, Night Market, campaign, Overdrive | G, N, C, O |
+| Aim in a bout | T or click a part |
+| Jab, Smash, Guard, Overdrive | 1, 2, 3, 4 |
+| Pause a fight | Escape |
+| Mute | M |
+| Change motion in the yard | F2 |
+| Cut and pull a falling part | 1–6, then A or D |
+| Flip a bumper | Q or E |
+
+Progress saves locally. Reopening an unfinished fight starts that bout again. A completed knockout is already banked. If a saving warning appears, keep the game open and check storage access and other running copies before quitting.
