@@ -38,11 +38,6 @@ def aqua(color):
     return r < 160 and g > 210 and b > 190
 
 
-def green(color):
-    r, g, b = color
-    return r > 170 and g > 212 and b < 165
-
-
 def shade(color, expected, tolerance=8):
     return all(abs(a - b) <= tolerance for a, b in zip(color, expected))
 
@@ -115,7 +110,8 @@ class Game:
         # Flat UI fills in 1360 x 800 design units. Wait for rendered transitions.
         p = self.pixel
         if name == "lot":
-            return gold(p(833, 43)) and green(p(50, 749))
+            # First Light changes the emphasis of Journal and Overdrive.
+            return gold(p(286, 734)) and aqua(p(752, 736))
         if name == "radio":
             return gold(p(935, 694)) and gold(p(1260, 682))
         if name == "journal":
@@ -135,6 +131,10 @@ class Game:
             return gold(p(1173, 47)) and shade(p(51, 170), (23, 51, 73))
         if name == "first":
             return gold(p(153, 469)) and gold(p(95, 469)) and shade(p(37, 320), (20, 45, 62), 4)
+        if name == "pull":
+            return gold(p(640, 395)) and gold(p(791, 435)) and gold(p(63, 557))
+        if name == "manual":
+            return gold(p(722, 589)) and shade(p(397, 333), (16, 36, 56), 4)
         if name == "motor":
             return aqua(p(246, 438)) and shade(p(37, 320), (19, 57, 69), 4) and gold(p(127, 469))
         if name == "one-cut":
@@ -443,6 +443,10 @@ def main():
                 )
                 if g.opts["case"] == "menus":
                     g.benchmark()
+                elif g.opts["case"] == "tutorial":
+                    import tutorial
+
+                    tutorial.run(g)
                 else:
                     import workshop
 
