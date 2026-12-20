@@ -129,6 +129,7 @@ if [ "$mode" = web ]; then
   node tests/profiles.cjs --web
   node tests/builds.cjs --web
   node tests/tape.cjs --web
+  node tests/sponsors.cjs --web
   exit 0
 fi
 
@@ -142,7 +143,7 @@ godot_check() {
   fi
 }
 godot_check import --path CutForParts --import
-for suite in parity overdrive battle market pit garage sever trade profiles builds tape; do
+for suite in parity overdrive battle market pit garage sever trade profiles builds tape sponsors; do
   node "tests/$suite.cjs"
 done
 godot_check music --path CutForParts --script ../tests/music.gd

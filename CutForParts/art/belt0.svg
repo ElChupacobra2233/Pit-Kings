@@ -1,0 +1,284 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240">
+<defs>
+<linearGradient id="belt0hide" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#60443e"/><stop offset="25%" stop-color="#372931"/><stop offset="50%" stop-color="#241d27"/><stop offset="75%" stop-color="#171626"/><stop offset="100%" stop-color="#392331"/></linearGradient>
+<linearGradient id="belt0gun" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#8198b0"/><stop offset="25%" stop-color="#445572"/><stop offset="50%" stop-color="#1a2c48"/><stop offset="75%" stop-color="#111930"/><stop offset="100%" stop-color="#304055"/></linearGradient>
+<linearGradient id="belt0silver" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#f5ffff"/><stop offset="18%" stop-color="#adcee4"/><stop offset="42%" stop-color="#6b91aa"/><stop offset="46%" stop-color="#3e5973"/><stop offset="77%" stop-color="#6685a3"/><stop offset="100%" stop-color="#c9edff"/></linearGradient>
+<linearGradient id="belt0gold" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff9c2"/><stop offset="20%" stop-color="#ffd961"/><stop offset="45%" stop-color="#ffac24"/><stop offset="48%" stop-color="#cf6918"/><stop offset="72%" stop-color="#fcaa26"/><stop offset="100%" stop-color="#ffe78a"/></linearGradient>
+<linearGradient id="belt0sun" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffc4"/><stop offset="33%" stop-color="#ffdd42"/><stop offset="67%" stop-color="#ffac11"/><stop offset="100%" stop-color="#ea5b0b"/></linearGradient>
+<linearGradient id="belt0bronze" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe485"/><stop offset="25%" stop-color="#f69c36"/><stop offset="50%" stop-color="#a6491d"/><stop offset="75%" stop-color="#632630"/><stop offset="100%" stop-color="#9e4521"/></linearGradient>
+<linearGradient id="belt0iron" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fffacc"/><stop offset="25%" stop-color="#e2f6f4"/><stop offset="45%" stop-color="#90b3c8"/><stop offset="49%" stop-color="#60849d"/><stop offset="100%" stop-color="#adcee6"/></linearGradient>
+<radialGradient id="belt0forge"><stop offset="0%" stop-color="#201729"/><stop offset="33%" stop-color="#40202b"/><stop offset="67%" stop-color="#823b21"/><stop offset="100%" stop-color="#3c2028"/></radialGradient>
+<radialGradient id="belt0lamp"><stop offset="0%" stop-color="#f5ffff"/><stop offset="33%" stop-color="#49ffff"/><stop offset="67%" stop-color="#04c5f5"/><stop offset="100%" stop-color="#0a6cbe"/></radialGradient>
+</defs>
+<g transform="translate(300 117)" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 5)">
+<path d="M-294-24Q-291-36-277-37L-203-49Q-154-68-85-71H85Q154-68 203-49L277-37Q291-36 294-24V31Q291 43 277 44L202 55Q137 75 80 77H-80Q-137 75-202 55L-277 44Q-291 43-294 31Z" fill="#070e20" stroke="#070e20" stroke-width="7"/>
+</g>
+<path d="M-294-24Q-291-36-277-37L-203-49Q-154-68-85-71H85Q154-68 203-49L277-37Q291-36 294-24V31Q291 43 277 44L202 55Q137 75 80 77H-80Q-137 75-202 55L-277 44Q-291 43-294 31Z" fill="url(#belt0hide)" stroke="#070e20" stroke-width="7"/>
+<path d="M-294 5V-24Q-291-36-277-37L-203-49Q-154-68-85-71" fill="none" stroke="#a37447" stroke-width="3"/>
+<path d="M-292 22V31Q-291 41-277 44L-202 55Q-137 75-80 77" fill="none" stroke="#cb6f22" stroke-width="3"/>
+<path d="M-276-28L-204-40L-134-59M-276 35L-202 46L-135 64" fill="none" stroke="#070e20" stroke-width="5"/>
+<path d="M-276 -28l5-.8M-276 35l5 .8M-265 -29.83l5-.8M-265 36.68l5 .8M-254 -31.66l5-.8M-254 38.36l5 .8M-243 -33.49l5-.8M-243 40.04l5 .8M-232 -35.32l5-.8M-232 41.72l5 .8M-221 -37.15l5-.8M-221 43.4l5 .8M-210 -38.98l5-.8M-210 45.08l5 .8" fill="none" stroke="#a37447" stroke-width="2.6"/>
+<circle cx="-275" cy="-10" r="7" fill="#070e20"/>
+<circle cx="-275" cy="-10.6" r="4.7" fill="url(#belt0silver)"/>
+<path d="M-277 -12h3" fill="none" stroke="#f5ffff" stroke-width="1.8"/>
+<circle cx="-275" cy="17" r="7" fill="#070e20"/>
+<circle cx="-275" cy="16.4" r="4.7" fill="url(#belt0silver)"/>
+<path d="M-277 15h3" fill="none" stroke="#f5ffff" stroke-width="1.8"/>
+<circle cx="-251" cy="-10" r="7" fill="#070e20"/>
+<circle cx="-251" cy="-10.6" r="4.7" fill="url(#belt0silver)"/>
+<path d="M-253 -12h3" fill="none" stroke="#f5ffff" stroke-width="1.8"/>
+<circle cx="-251" cy="17" r="7" fill="#070e20"/>
+<circle cx="-251" cy="16.4" r="4.7" fill="url(#belt0silver)"/>
+<path d="M-253 15h3" fill="none" stroke="#f5ffff" stroke-width="1.8"/>
+<path d="M-236-40L-215-44L-201-35V43L-215 51L-236 48L-241 40V-31Z" fill="url(#belt0gun)" stroke="#070e20" stroke-width="4"/>
+<path d="M-239-31L-235-39L-218-42M-235-32V13" fill="none" stroke="#a37447" stroke-width="3"/>
+<path d="M-231-19V26" fill="none" stroke="#070e20" stroke-width="8"/>
+<path d="M-231-13V19" fill="none" stroke="#cb6f22" stroke-width="4"/>
+<g transform="translate(-184 2)">
+<g transform="translate(0 5)">
+<path d="M-46-22L0-49L46-22V25L0 50L-46 25Z" fill="#152238" stroke="#070e20" stroke-width="5"/>
+</g>
+<path d="M-46-22L0-49L46-22V25L0 50L-46 25Z" fill="url(#belt0bronze)" stroke="#070e20" stroke-width="5"/>
+<path d="M-44 12V-21L0-47L28-31" fill="none" stroke="#fff6ad" stroke-width="3.4"/>
+<path d="M-36-17L0-38L36-17V20L0 39L-36 20Z" fill="url(#belt0sun)" stroke="#070e20" stroke-width="3.5"/>
+<circle cx="0" cy="0" r="27" fill="url(#belt0gun)" stroke="#070e20" stroke-width="4"/>
+<circle cx="0" cy="0" r="20" fill="#070e20" stroke="url(#belt0silver)" stroke-width="2.5"/>
+<circle cx="0" cy="0" r="15.5" fill="url(#belt0lamp)"/>
+<circle cx="-5" cy="-6" r="4.2" fill="#f5ffff"/>
+<path d="M-12 10Q0 21 12 10" fill="none" stroke="#07b6df" stroke-width="2"/>
+<g transform="translate(0 -40)">
+<circle cx="0" cy="1" r="6.3" fill="#070e20"/>
+<path d="M0 -5L4.33 -2.5L4.33 2.5L0 5L-4.33 2.5L-4.33 -2.5Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="2.1" fill="#070e20"/>
+</g>
+<g transform="translate(0 41)">
+<circle cx="0" cy="1" r="6.3" fill="#070e20"/>
+<path d="M0 -5L4.33 -2.5L4.33 2.5L0 5L-4.33 2.5L-4.33 -2.5Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="2.1" fill="#070e20"/>
+</g>
+</g>
+<g transform="scale(-1 1)">
+<path d="M-294 5V-24Q-291-36-277-37L-203-49Q-154-68-85-71" fill="none" stroke="#a37447" stroke-width="3"/>
+<path d="M-292 22V31Q-291 41-277 44L-202 55Q-137 75-80 77" fill="none" stroke="#cb6f22" stroke-width="3"/>
+<path d="M-276-28L-204-40L-134-59M-276 35L-202 46L-135 64" fill="none" stroke="#070e20" stroke-width="5"/>
+<path d="M-276 -28l5-.8M-276 35l5 .8M-265 -29.83l5-.8M-265 36.68l5 .8M-254 -31.66l5-.8M-254 38.36l5 .8M-243 -33.49l5-.8M-243 40.04l5 .8M-232 -35.32l5-.8M-232 41.72l5 .8M-221 -37.15l5-.8M-221 43.4l5 .8M-210 -38.98l5-.8M-210 45.08l5 .8" fill="none" stroke="#a37447" stroke-width="2.6"/>
+<circle cx="-275" cy="-10" r="7" fill="#070e20"/>
+<circle cx="-275" cy="-10.6" r="4.7" fill="url(#belt0silver)"/>
+<path d="M-277 -12h3" fill="none" stroke="#f5ffff" stroke-width="1.8"/>
+<circle cx="-275" cy="17" r="7" fill="#070e20"/>
+<circle cx="-275" cy="16.4" r="4.7" fill="url(#belt0silver)"/>
+<path d="M-277 15h3" fill="none" stroke="#f5ffff" stroke-width="1.8"/>
+<circle cx="-251" cy="-10" r="7" fill="#070e20"/>
+<circle cx="-251" cy="-10.6" r="4.7" fill="url(#belt0silver)"/>
+<path d="M-253 -12h3" fill="none" stroke="#f5ffff" stroke-width="1.8"/>
+<circle cx="-251" cy="17" r="7" fill="#070e20"/>
+<circle cx="-251" cy="16.4" r="4.7" fill="url(#belt0silver)"/>
+<path d="M-253 15h3" fill="none" stroke="#f5ffff" stroke-width="1.8"/>
+<path d="M-236-40L-215-44L-201-35V43L-215 51L-236 48L-241 40V-31Z" fill="url(#belt0gun)" stroke="#070e20" stroke-width="4"/>
+<path d="M-239-31L-235-39L-218-42M-235-32V13" fill="none" stroke="#a37447" stroke-width="3"/>
+<path d="M-231-19V26" fill="none" stroke="#070e20" stroke-width="8"/>
+<path d="M-231-13V19" fill="none" stroke="#cb6f22" stroke-width="4"/>
+<g transform="translate(-184 2)">
+<g transform="translate(0 5)">
+<path d="M-46-22L0-49L46-22V25L0 50L-46 25Z" fill="#152238" stroke="#070e20" stroke-width="5"/>
+</g>
+<path d="M-46-22L0-49L46-22V25L0 50L-46 25Z" fill="url(#belt0bronze)" stroke="#070e20" stroke-width="5"/>
+<path d="M-44 12V-21L0-47L28-31" fill="none" stroke="#fff6ad" stroke-width="3.4"/>
+<path d="M-36-17L0-38L36-17V20L0 39L-36 20Z" fill="url(#belt0sun)" stroke="#070e20" stroke-width="3.5"/>
+<circle cx="0" cy="0" r="27" fill="url(#belt0gun)" stroke="#070e20" stroke-width="4"/>
+<circle cx="0" cy="0" r="20" fill="#070e20" stroke="url(#belt0silver)" stroke-width="2.5"/>
+<circle cx="0" cy="0" r="15.5" fill="url(#belt0lamp)"/>
+<circle cx="-5" cy="-6" r="4.2" fill="#f5ffff"/>
+<path d="M-12 10Q0 21 12 10" fill="none" stroke="#07b6df" stroke-width="2"/>
+<g transform="translate(0 -40)">
+<circle cx="0" cy="1" r="6.3" fill="#070e20"/>
+<path d="M0 -5L4.33 -2.5L4.33 2.5L0 5L-4.33 2.5L-4.33 -2.5Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="2.1" fill="#070e20"/>
+</g>
+<g transform="translate(0 41)">
+<circle cx="0" cy="1" r="6.3" fill="#070e20"/>
+<path d="M0 -5L4.33 -2.5L4.33 2.5L0 5L-4.33 2.5L-4.33 -2.5Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="2.1" fill="#070e20"/>
+</g>
+</g>
+</g>
+<path d="M-157-50L-134-69L-78-78V82L-136 77L-157 55L-149 22V-20Z" fill="url(#belt0bronze)" stroke="#070e20" stroke-width="5"/>
+<path d="M-153-44L-133-61L-87-67V67L-132 66L-153 50L-144 22V-19Z" fill="url(#belt0sun)" stroke="#070e20" stroke-width="3.5"/>
+<path d="M-148-44L-131-58L-96-61" fill="none" stroke="#fff6ad" stroke-width="3.4"/>
+<path d="M-145-15h8l-14 30h-8Z" fill="#070e20"/>
+<path d="M-131-15h8l-14 30h-8Z" fill="#070e20"/>
+<path d="M-117-15h8l-14 30h-8Z" fill="#070e20"/>
+<path d="M-103-15h8l-14 30h-8Z" fill="#070e20"/>
+<path d="M-151-24H-95V-14H-146ZM-148 16H-92V26H-153Z" fill="url(#belt0gun)" stroke="#070e20" stroke-width="3"/>
+<g transform="translate(-132 -40)">
+<circle cx="0" cy="1" r="9" fill="#070e20"/>
+<path d="M0 -7.7L6.67 -3.85L6.67 3.85L0 7.7L-6.67 3.85L-6.67 -3.85Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="3.234" fill="#070e20"/>
+</g>
+<g transform="translate(-132 45)">
+<circle cx="0" cy="1" r="9" fill="#070e20"/>
+<path d="M0 -7.7L6.67 -3.85L6.67 3.85L0 7.7L-6.67 3.85L-6.67 -3.85Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="3.234" fill="#070e20"/>
+</g>
+<g transform="scale(-1 1)">
+<path d="M-157-50L-134-69L-78-78V82L-136 77L-157 55L-149 22V-20Z" fill="url(#belt0bronze)" stroke="#070e20" stroke-width="5"/>
+<path d="M-153-44L-133-61L-87-67V67L-132 66L-153 50L-144 22V-19Z" fill="url(#belt0sun)" stroke="#070e20" stroke-width="3.5"/>
+<path d="M-148-44L-131-58L-96-61" fill="none" stroke="#fff6ad" stroke-width="3.4"/>
+<path d="M-145-15h8l-14 30h-8Z" fill="#070e20"/>
+<path d="M-131-15h8l-14 30h-8Z" fill="#070e20"/>
+<path d="M-117-15h8l-14 30h-8Z" fill="#070e20"/>
+<path d="M-103-15h8l-14 30h-8Z" fill="#070e20"/>
+<path d="M-151-24H-95V-14H-146ZM-148 16H-92V26H-153Z" fill="url(#belt0gun)" stroke="#070e20" stroke-width="3"/>
+<g transform="translate(-132 -40)">
+<circle cx="0" cy="1" r="9" fill="#070e20"/>
+<path d="M0 -7.7L6.67 -3.85L6.67 3.85L0 7.7L-6.67 3.85L-6.67 -3.85Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="3.234" fill="#070e20"/>
+</g>
+<g transform="translate(-132 45)">
+<circle cx="0" cy="1" r="9" fill="#070e20"/>
+<path d="M0 -7.7L6.67 -3.85L6.67 3.85L0 7.7L-6.67 3.85L-6.67 -3.85Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="3.234" fill="#070e20"/>
+</g>
+</g>
+<g transform="translate(0 7)">
+<path d="M-25.11 -93.69L-15.17 -95.81L-13.53 -110.17L13.53 -110.17L15.17 -95.81L25.11 -93.69L34.76 -90.56L43.37 -102.18L66.8 -88.65L61.04 -75.38L68.59 -68.59L75.38 -61.04L88.65 -66.8L102.18 -43.37L90.56 -34.76L93.69 -25.11L95.81 -15.17L110.17 -13.53L110.17 13.53L95.81 15.17L93.69 25.11L90.56 34.76L102.18 43.37L88.65 66.8L75.38 61.04L68.59 68.59L61.04 75.38L66.8 88.65L43.37 102.18L34.76 90.56L25.11 93.69L15.17 95.81L13.53 110.17L-13.53 110.17L-15.17 95.81L-25.11 93.69L-34.76 90.56L-43.37 102.18L-66.8 88.65L-61.04 75.38L-68.59 68.59L-75.38 61.04L-88.65 66.8L-102.18 43.37L-90.56 34.76L-93.69 25.11L-95.81 15.17L-110.17 13.53L-110.17 -13.53L-95.81 -15.17L-93.69 -25.11L-90.56 -34.76L-102.18 -43.37L-88.65 -66.8L-75.38 -61.04L-68.59 -68.59L-61.04 -75.38L-66.8 -88.65L-43.37 -102.18L-34.76 -90.56Z" fill="url(#belt0gun)" stroke="#070e20" stroke-width="7"/>
+</g>
+<path d="M-25.11 -93.69L-15.17 -95.81L-13.53 -110.17L13.53 -110.17L15.17 -95.81L25.11 -93.69L34.76 -90.56L43.37 -102.18L66.8 -88.65L61.04 -75.38L68.59 -68.59L75.38 -61.04L88.65 -66.8L102.18 -43.37L90.56 -34.76L93.69 -25.11L95.81 -15.17L110.17 -13.53L110.17 13.53L95.81 15.17L93.69 25.11L90.56 34.76L102.18 43.37L88.65 66.8L75.38 61.04L68.59 68.59L61.04 75.38L66.8 88.65L43.37 102.18L34.76 90.56L25.11 93.69L15.17 95.81L13.53 110.17L-13.53 110.17L-15.17 95.81L-25.11 93.69L-34.76 90.56L-43.37 102.18L-66.8 88.65L-61.04 75.38L-68.59 68.59L-75.38 61.04L-88.65 66.8L-102.18 43.37L-90.56 34.76L-93.69 25.11L-95.81 15.17L-110.17 13.53L-110.17 -13.53L-95.81 -15.17L-93.69 -25.11L-90.56 -34.76L-102.18 -43.37L-88.65 -66.8L-75.38 -61.04L-68.59 -68.59L-61.04 -75.38L-66.8 -88.65L-43.37 -102.18L-34.76 -90.56Z" fill="url(#belt0bronze)" stroke="#070e20" stroke-width="6"/>
+<g transform="rotate(0)">
+<path d="M-13-110H13L8-104H-8Z" fill="#fff6ad"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#83401e"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(30)">
+<path d="M-13-110H13L8-104H-8Z" fill="#fff6ad"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#83401e"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(60)">
+<path d="M-13-110H13L8-104H-8Z" fill="#fff6ad"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#83401e"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(90)">
+<path d="M-13-110H13L8-104H-8Z" fill="#fff6ad"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#83401e"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(120)">
+<path d="M-13-110H13L8-104H-8Z" fill="#f3a147"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#83401e"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(150)">
+<path d="M-13-110H13L8-104H-8Z" fill="#f3a147"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#83401e"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(180)">
+<path d="M-13-110H13L8-104H-8Z" fill="#f3a147"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#83401e"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(210)">
+<path d="M-13-110H13L8-104H-8Z" fill="#f3a147"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#ffb844"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(240)">
+<path d="M-13-110H13L8-104H-8Z" fill="#f3a147"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#ffb844"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(270)">
+<path d="M-13-110H13L8-104H-8Z" fill="#fff6ad"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#ffb844"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(300)">
+<path d="M-13-110H13L8-104H-8Z" fill="#fff6ad"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#ffb844"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<g transform="rotate(330)">
+<path d="M-13-110H13L8-104H-8Z" fill="#fff6ad"/>
+<path d="M-13-110L-8-104L-10-92L-15-95Z" fill="#ffb844"/>
+<path d="M-9-101H8" fill="none" stroke="#070e20" stroke-width="3"/>
+</g>
+<circle cx="0" cy="0" r="94" fill="url(#belt0gold)" stroke="#070e20" stroke-width="5"/>
+<path d="M-90-11A91 91 0 0 1 56-72" fill="none" stroke="#fff6ad" stroke-width="4"/>
+<circle cx="0" cy="0" r="79" fill="url(#belt0forge)" stroke="#070e20" stroke-width="6"/>
+<g transform="rotate(0)">
+<g transform="translate(0 -87)">
+<circle cx="0" cy="1" r="7.5" fill="#070e20"/>
+<path d="M0 -6.2L5.37 -3.1L5.37 3.1L0 6.2L-5.37 3.1L-5.37 -3.1Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="2.604" fill="#070e20"/>
+</g>
+</g>
+<g transform="rotate(60)">
+<g transform="translate(0 -87)">
+<circle cx="0" cy="1" r="7.5" fill="#070e20"/>
+<path d="M0 -6.2L5.37 -3.1L5.37 3.1L0 6.2L-5.37 3.1L-5.37 -3.1Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="2.604" fill="#070e20"/>
+</g>
+</g>
+<g transform="rotate(120)">
+<g transform="translate(0 -87)">
+<circle cx="0" cy="1" r="7.5" fill="#070e20"/>
+<path d="M0 -6.2L5.37 -3.1L5.37 3.1L0 6.2L-5.37 3.1L-5.37 -3.1Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="2.604" fill="#070e20"/>
+</g>
+</g>
+<g transform="rotate(180)">
+<g transform="translate(0 -87)">
+<circle cx="0" cy="1" r="7.5" fill="#070e20"/>
+<path d="M0 -6.2L5.37 -3.1L5.37 3.1L0 6.2L-5.37 3.1L-5.37 -3.1Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="2.604" fill="#070e20"/>
+</g>
+</g>
+<g transform="rotate(240)">
+<g transform="translate(0 -87)">
+<circle cx="0" cy="1" r="7.5" fill="#070e20"/>
+<path d="M0 -6.2L5.37 -3.1L5.37 3.1L0 6.2L-5.37 3.1L-5.37 -3.1Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="2.604" fill="#070e20"/>
+</g>
+</g>
+<g transform="rotate(300)">
+<g transform="translate(0 -87)">
+<circle cx="0" cy="1" r="7.5" fill="#070e20"/>
+<path d="M0 -6.2L5.37 -3.1L5.37 3.1L0 6.2L-5.37 3.1L-5.37 -3.1Z" fill="url(#belt0silver)"/>
+<circle cx="0" cy="0.5" r="2.604" fill="#070e20"/>
+</g>
+</g>
+<path d="M-70 5A70 70 0 0 1 1-70M70-7A70 70 0 0 1 0 70" fill="none" stroke="#f29024" stroke-width="3"/>
+<path d="M-52-13L-32-11M-45-38L-28-24M-23-48L-13-30M52 13L32 11M45 38L28 24M23 48L13 30" fill="none" stroke="#ffb023" stroke-width="4"/>
+<g transform="rotate(43)">
+<g transform="translate(3 4)">
+<path d="M-12-12C-34-21-37-52-16-66V-39L0-30L16-39V-66C37-52 34-21 12-12L15 26Q34 48 14 65Q0 75-14 65Q-34 48-15 26Z" fill="url(#belt0bronze)" stroke="#070e20" stroke-width="10"/>
+</g>
+<path d="M-12-12C-34-21-37-52-16-66V-39L0-30L16-39V-66C37-52 34-21 12-12L15 26Q34 48 14 65Q0 75-14 65Q-34 48-15 26Z" fill="url(#belt0iron)" stroke="#070e20" stroke-width="5"/>
+<path d="M-16-66V-39L0-30L16-39V-66L21-59V-35L0-21L-21-35V-60Z" fill="#f5ffff"/>
+<path d="M-25-48Q-30-26-9-14L-12 28Q-24 39-17 54" fill="none" stroke="#f5ffff" stroke-width="4"/>
+<path d="M28-47Q31-28 8-14L11 28Q23 43 15 54" fill="none" stroke="#496789" stroke-width="4"/>
+<path d="M-6-8L0-12L6-8V24L0 29L-6 24Z" fill="#152238"/>
+<path d="M-3-6L0-8L3-6V22L0 24L-3 22Z" fill="url(#belt0sun)"/>
+<path d="M0 34L12 41V55L0 62L-12 55V41Z" fill="#070e20" stroke="#f5ffff" stroke-width="2.4"/>
+<path d="M-9 44L0 39L9 44" fill="none" stroke="#536783" stroke-width="3"/>
+</g>
+<g transform="translate(-63 -63)">
+<g transform="scale(1.1)">
+<path d="M0-13Q1-3 3-2L11 0Q3 1 2 3L0 13Q-1 3-3 2L-11 0Q-3-1-2-3Z" fill="#f5ffff"/>
+</g>
+</g>
+<g transform="translate(51 -22)">
+<g transform="scale(0.7)">
+<path d="M0-13Q1-3 3-2L11 0Q3 1 2 3L0 13Q-1 3-3 2L-11 0Q-3-1-2-3Z" fill="#f5ffff"/>
+</g>
+</g>
+<g transform="translate(-151 -52)">
+<g transform="scale(0.6)">
+<path d="M0-13Q1-3 3-2L11 0Q3 1 2 3L0 13Q-1 3-3 2L-11 0Q-3-1-2-3Z" fill="#f5ffff"/>
+</g>
+</g>
+</g>
+</svg>
