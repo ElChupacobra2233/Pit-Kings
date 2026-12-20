@@ -81,7 +81,7 @@ func run():
 	key(KEY_S)
 	click(381)
 	check(y.builds[0].callsign=="COLD SNAP","Confirmed overwrite")
-	# Explicitly exercise packed SVG access even when the display is headless.
+	# Exercise all fighter plates even when the display is headless.
 	var enamel=view.roster.enamel
 	for family in 7:
 		for part in ["arm","leg","head","motor","claw"]:

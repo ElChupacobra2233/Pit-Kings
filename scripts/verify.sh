@@ -159,6 +159,8 @@ godot_check controls --path CutForParts --script ../tests/yard_controls.gd
 cat controls.log
 godot_check roster --path CutForParts --script ../tests/roster.gd
 cat roster.log
+godot_check paint --path CutForParts --script ../tests/paint_pack.gd
+cat paint.log
 godot_check film --path CutForParts --script ../tests/film_ui.gd
 cat film.log
 godot_check belts --path CutForParts --script ../tests/belts_ui.gd
@@ -168,6 +170,8 @@ test -s build/CutForParts.pck
 godot_check launch --main-pack "$work/build/CutForParts.pck" --quit-after 5
 godot_check packed_roster --main-pack "$work/build/CutForParts.pck" --script "$work/tests/roster.gd"
 cat packed_roster.log
+godot_check packed_paint --main-pack "$work/build/CutForParts.pck" --script "$work/tests/paint_pack.gd"
+cat packed_paint.log
 godot_check packed_film --main-pack "$work/build/CutForParts.pck" --script "$work/tests/film_ui.gd"
 cat packed_film.log
 godot_check packed_belts --main-pack "$work/build/CutForParts.pck" --script "$work/tests/belts_ui.gd"
