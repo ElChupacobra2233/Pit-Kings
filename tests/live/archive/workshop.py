@@ -125,8 +125,40 @@ def idle(g):
     g.wait(lambda: tip() == base, "restored header")
 
 
+def overlays(g):
+    g.gesture("f", "workshop", "line")
+    before = g.state()
+    g.check(before["line"]["stage"] == 2 and before["line"]["stock"] == [20, 20], "Airlift ready")
+    for key, point, mode in (
+        ("t", (975, 386), "balance"),  # Balance overlaps the $3,200 Restore button.
+        ("t", (554, 484), "project"),  # Finish Airlift overlaps the head switch.
+        ("x", (645, 277), "project"),  # Viper head overlaps the claw switch.
+        ("x", (1084, 386), "project"),  # Stormbell motor overlaps Restore.
+    ):
+        g.gesture(key, lambda: not g.see("workshop"), "open-selector")
+        g.shot("selector")
+        g.gesture(point, double=True)
+        g.wait(lambda: g.see("workshop") or g.state()["line"] != before["line"], "closed selector")
+        g.idle("settle-double-click", 0.7)
+        g.shot("selection")
+        after = g.state()
+        g.check(after["cash"] == before["cash"] and after["line"] == before["line"], f"No click through at {point}")
+        g.check(after["foreman"]["mode"] == mode and g.see("workshop"), f"Priority remains {mode}")
+    # An explicit repair still works after closing the selector.
+    g.gesture("y", lambda: g.state()["line"]["stage"] == 3, "manual-restoration")
+    g.gesture("y")
+    g.gesture("Return", "lot", "return-yard")
+    final = g.state()
+    g.check(final["cash"] == 100 and final["line"]["stock"] == [0, 0], "Explicit repair spent exactly once")
+    g.close()
+    g.launch()
+    g.check(g.state() == final, "Retained the deliberate purchase across restart")
+
+
 def run(g):
     g.launch()
+    if g.opts["case"] == "overlays":
+        return overlays(g)
     g.shot("initial")
     y = g.state()
     g.check(

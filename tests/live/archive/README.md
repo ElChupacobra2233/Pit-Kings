@@ -17,6 +17,7 @@ Each case gets a fresh temporary X server, session bus, HOME, Downloads and XDG 
 - **menus** starts with a new yard. It checks Journal, Options, radio, garage and builds with keys, resizes through 960 × 540 and 1024 × 768, clicks Journal after each resize, then tries four rapid I → O sequences. The final yard must survive a restart unchanged. The default size is 1190 × 700. Use `--rounds` for 1–30 menu repetitions.
 - **workshop** targets 0.12. It generates a minimal legacy yard with one cup and $1,460. The game migrates the profile. The test presses F, clicks the conveyor purchase, adjusts both gates, replays First Light five times with 4 → A → 1 → 3 and sells the duplicate coils. The first unclaimed receipt must survive a restart. Pressing S twice or reopening the line must never grant a second reward.
 - With 2 plates, 8 windings and $2,710, the workshop test exports through the file picker. It selects the Viper motor, changes a gate, reverses it with Space and presses Enter to fabricate. Fitting the motor should leave 0 plates, 1 winding and $2,560. The script then imports, restarts and uses Undo. The test compares the complete yard before and after these operations and checks that the export and legacy file stay intact.
+- **overlays** starts with the final Foreman repair affordable. Double-clicking a priority or blueprint over the press or a gate must leave the wallet, materials and manual routes alone. An explicit repair still spends once and survives restart.
 
 ## Reading the reports
 

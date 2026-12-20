@@ -60,7 +60,7 @@ def extract(source, dest):
         return binary
 
 
-def migrated_fixture(data):
+def migrated_fixture(data, case):
     # Test the game's own upgrade path. An intentionally partial v5 yard has
     # First Light and the first cup cleared. All actual material gains happen in play.
     data.mkdir(parents=True)
@@ -76,6 +76,9 @@ def migrated_fixture(data):
         fit=[0, 0, 0, 3],
         rack=[[], [], [], [False, False, False, True]],
     )
+    if case == "overlays":
+        # Seed an affordable Airlift so an unintended purchase is observable.
+        yard.update(cash=3300, expansion=3, line={"stock": [20, 20], "stage": 2, "gates": [0, 1]})
     source = data / "scrapyard5.cfg"
     source.write_text("[iron]\nyard=" + json.dumps(yard) + "\njob=1\nsilent=true\nreduced=true\n")
     return source
@@ -104,8 +107,8 @@ def run(args, case):
             env[key] = str(root / folder)
         (root / "home/Downloads").mkdir()
         (root / "config/user-dirs.dirs").write_text('XDG_DOWNLOAD_DIR="$HOME/Downloads"\n')
-        if case == "workshop":
-            source = migrated_fixture(root / "data" / PROFILE_DIR)
+        if case in ("workshop", "overlays"):
+            source = migrated_fixture(root / "data" / PROFILE_DIR, case)
             previous = source.read_bytes()
         settings = {
             "archive": args.archive.name,
@@ -138,7 +141,7 @@ def run(args, case):
         if rc:
             print((out / "session.log").read_text(errors="replace")[-2000:], file=sys.stderr)
             return 1
-        if case == "workshop" and previous != source.read_bytes():
+        if case in ("workshop", "overlays") and previous != source.read_bytes():
             raise RuntimeError("The game changed the legacy profile")
     return 0
 
@@ -147,7 +150,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="Trusted Pit Kings Linux release ZIP")
     parser.add_argument("out", type=Path, help="New report directory")
-    parser.add_argument("--case", choices=("all", "menus", "workshop"), default="all")
+    parser.add_argument("--case", choices=("all", "menus", "workshop", "overlays"), default="all")
     parser.add_argument("--shots", action="store_true", help="Capture PNGs with ImageMagick")
     parser.add_argument("--size", choices=("1190x700", "960x540"), default="1190x700")
     parser.add_argument("--rounds", type=int, default=2, help="Menu repetitions, from 1 to 30")
@@ -166,7 +169,7 @@ def main():
         print("SKIP missing", ", ".join(missing or ["Linux"]))
         return 77
     args.out.mkdir(mode=0o700, parents=True)
-    for case in ("menus", "workshop") if args.case == "all" else (args.case,):
+    for case in ("menus", "workshop", "overlays") if args.case == "all" else (args.case,):
         if run(args, case):
             return 1
     return 0
