@@ -199,7 +199,10 @@ function streetDraw(){
   if(rollReady())rollDock()
  }
  if(!storageOK||saveRecovered&&clock<9){
-  rect(w/2-350,dy+120,700,50,K,R,2,8);label(storageOK?'Recovered a previous save.':'Saving is off. Keep this session open.',w/2,dy+145,26,W,'center')
+  // On narrow screens use the stats strip above the crew and radio controls.
+  const y=mobile?241:dy+145,bw=mobile?906:696,bh=mobile?64:50
+  rect((w-bw)/2,y-bh/2,bw,bh,K,R,2,8)
+  label(storageOK?'Recovered a previous save.':storageWarning(),w/2,y,mobile?34:26,W,'center','Ui',bw-18)
  }
  if(clock-buildAt<2.0&&yard.expansion){
   ctx.save();ctx.globalAlpha=cap((2-(clock-buildAt))*2.1,0,1)

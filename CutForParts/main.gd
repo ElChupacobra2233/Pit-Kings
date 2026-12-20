@@ -16,7 +16,8 @@ const BG := preload("res://art/foundry.png")
 const SIZES := {"arm":Vector2(138,146),"claw":Vector2(122,137),"head":Vector2(190,141),
 	"body":Vector2(254,176),"frame":Vector2(210,140),"motor":Vector2(128,118)}
 const TYPES := ["claw","arm","head","motor","arm","claw"]
-var profile_path := "user://scrapyard6.cfg"
+const SAVE_PATH := "user://scrapyard7.cfg"
+var profile_path := SAVE_PATH
 var pit_profile_path := "user://scrapyard5.cfg"
 var previous_profile_path := "user://scrapyard4.cfg"
 var overdrive_profile_path := "user://scrapyard3.cfg"
@@ -183,8 +184,9 @@ func _ready() -> void:
 		var player := AudioStreamPlayer.new()
 		add_child(player)
 		voices.append(player)
+	var v6_path := "user://scrapyard6.cfg" if profile_path==SAVE_PATH else profile_path+".v6"
 	profile = profile_store.read(profile_path, [pit_profile_path, previous_profile_path,
-		overdrive_profile_path, legacy_profile_path])
+		overdrive_profile_path, legacy_profile_path], v6_path)
 	pit_view.film.restore(profile)
 	save_recovered = profile_store.recovered
 	storage_ok = not profile_store.blocked
@@ -256,7 +258,7 @@ func load_art(key:String) -> void:
 	if ResourceLoader.exists(path): sprites[key] = load(path)
 
 func profile_snapshot() -> ConfigFile:
-	profile.set_value("iron","version",profile_store.VERSION)
+	profile_store.stamp(profile)
 	profile.set_value("iron","yard",yard.dump())
 	profile.set_value("iron","silent",muted)
 	profile.set_value("iron","reduced",reduced)
@@ -1876,6 +1878,7 @@ func _draw() -> void:
 	draw_scene()
 	if screen!="office" and (not storage_ok or (save_recovered and t<9)):
 		var message:="Recovered a previous save." if storage_ok else "Saving unavailable. Keep this session open."
+		if profile_store.newer: message=profile_store.warning()
 		var ink:=AQUA if storage_ok else RED
 		# Keep the recovery notice above the modal title and payout.
 		var y := 14 if screen in ["manual","choice","result"] else 106

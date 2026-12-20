@@ -6,6 +6,8 @@ const Yard = preload("res://yard.gd")
 const Tape = preload("res://tape.gd")
 const Sponsors = preload("res://sponsors.gd")
 const LastFreight = preload("res://last_freight.gd")
+# Raise this before introducing values older games might erase.
+const READER := 1
 const MAX_BYTES := 65536
 const SUFFIX := ".pitking.json"
 
@@ -33,7 +35,7 @@ static func _integers(data) -> bool:
     return true
 
 static func _profile(p: Dictionary) -> Dictionary:
-    if not p.get("version") is int or p.version!=6: return {}
+    if not p.get("version") is int or not p.version in [6,7]: return {}
     if not p.get("job") is int or p.job<0 or p.job>=18: return {}
     if not p.get("muted") is bool or (p.get("reduced")!=null and not p.reduced is bool): return {}
     if not p.get("banked") is int or p.banked<0 or p.banked>Yard.MAX_SERIAL: return {}
@@ -57,8 +59,11 @@ static func _profile(p: Dictionary) -> Dictionary:
         if n>Yard.MAX_SERIAL: return {}
     var sponsors := Sponsors.new()
     sponsors.restore(y,p.get("stamps"))
-    var out := {"version":6,"job":p.job,"muted":p.muted,"reduced":p.get("reduced"),
+    var out := {"version":p.version,"job":p.job,"muted":p.muted,"reduced":p.get("reduced"),
         "banked":p.banked,"best":p.best,"discovery":p.discovery,"yard":yard,"stamps":sponsors.dump()}
+    if p.has("reader"):
+        if p.version!=7 or not p.reader is int or p.reader<1 or p.reader>READER: return {}
+        out.reader=p.reader
     if p.has("lastFreight"):
         var series := LastFreight.new()
         series.load_profile(y,p.lastFreight)
@@ -101,6 +106,7 @@ static func encode(cfg: ConfigFile) -> String:
         "job":cfg.get_value("iron","job",0),"muted":cfg.get_value("iron","silent",false),
         "banked":cfg.get_value("receipt","score",0),"best":cfg.get_value("receipt","best",false),
         "discovery":cfg.get_value("receipt","discovery",false)}
+    if cfg.has_section_key("iron","reader"): p.reader=cfg.get_value("iron","reader")
     if cfg.has_section_key("iron","reduced"): p.reduced = cfg.get_value("iron","reduced")
     if cfg.has_section_key("championships","stamps"): p.stamps = cfg.get_value("championships","stamps")
     if cfg.has_section_key("film","last"): p.lastBout = cfg.get_value("film","last")
@@ -141,7 +147,8 @@ static func decode(text) -> ConfigFile:
     var p := _profile(data)
     if p.is_empty(): return null
     var cfg := ConfigFile.new()
-    cfg.set_value("iron","version",6)
+    cfg.set_value("iron","version",p.version)
+    if p.has("reader"): cfg.set_value("iron","reader",p.reader)
     cfg.set_value("iron","job",p.job)
     cfg.set_value("iron","silent",p.muted)
     if p.reduced!=null: cfg.set_value("iron","reduced",p.reduced)

@@ -7,6 +7,8 @@ const TransferRail=typeof module!=='undefined'?require('./lastfreight.js'):typeo
 const transferJobs=typeof ORDERS==='undefined'?require('../CutForParts/orders.json'):ORDERS
 
 class SaveTransfer{
+ // Raise this before introducing values older games might erase.
+ static READER=1
  static MAX_BYTES=65536
  static SUFFIX='.pitking.json'
 
@@ -26,7 +28,7 @@ class SaveTransfer{
   return SaveTransfer._json({format:'pit-kings',transfer:1,adler32:b*65536+a,profile})
  }
  static _profile(p){
-  if(p?.version!==6||!Number.isInteger(p.job)||p.job<0||p.job>=18||
+  if(![6,7].includes(p?.version)||!Number.isInteger(p.job)||p.job<0||p.job>=18||
      typeof p.muted!=='boolean'||(p.reduced!=null&&typeof p.reduced!=='boolean')||
      !Number.isSafeInteger(p.banked)||p.banked<0||typeof p.best!=='boolean'||typeof p.discovery!=='boolean')return null
   if(!p.yard||typeof p.yard!=='object'||Array.isArray(p.yard))return null
@@ -44,8 +46,12 @@ class SaveTransfer{
   }
   const sponsors=new TransferSponsors()
   sponsors.restore(y,p.stamps)
-  const out={version:6,job:p.job,muted:p.muted,reduced:p.reduced??null,banked:p.banked,
+  const out={version:p.version,job:p.job,muted:p.muted,reduced:p.reduced??null,banked:p.banked,
    best:p.best,discovery:p.discovery,yard,stamps:sponsors.dump()}
+  if(Object.hasOwn(p,'reader')){
+   if(p.version!==7||!Number.isInteger(p.reader)||p.reader<1||p.reader>SaveTransfer.READER)return null
+   out.reader=p.reader
+  }
   if(Object.hasOwn(p,'lastFreight')){
    if(!TransferRail)return null
    const series=new TransferRail()

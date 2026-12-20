@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const {spawnSync}=require('node:child_process')
 const Rig=require('../web/rig.js'),Yard=require('../web/yard.js')
-const main='cut_iron_06',backup='cut_iron_06_bak'
+const main='cut_iron_07',backup='cut_iron_07_bak'
 const sources=['overdrive','game'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')
 const code=sources.slice(0,sources.lastIndexOf('boot().catch'))
 const records={},fail={}
@@ -37,7 +37,7 @@ records.cut_iron_05=original
 let run=launch(true)
 assert(run('storageOK&&!saveRecovered&&muted&&reduced&&motionPreference===null'))
 assert(run('yard.cash===862&&career===12&&yard.bout===1&&yard.tier===0&&yard.fit.join()==="3,0,1,0"'))
-assert.equal(JSON.parse(records[main]).version,6)
+assert.equal(JSON.parse(records[main]).version,7)
 assert.equal(records[backup],records[main])
 assert(run('setReduced(false)'))
 run=launch(true)
@@ -108,11 +108,15 @@ assert(!launch()('storageOK||save()'))
 assert.equal(records[main],'{')
 assert.equal(records[backup],'bad')
 records.cut_iron_04=JSON.stringify({version:4,job:1,yard:{cash:39,unlocked:1}})
+assert(!launch()('storageOK||save()'),'Bad current files cannot roll back to v4')
+assert.equal(records[main],'{')
+assert.equal(records[backup],'bad')
+delete records[main];delete records[backup]
 run=launch()
-assert(run('saveRecovered&&storageOK&&yard.cash===39&&career===1'))
+assert(run('!saveRecovered&&storageOK&&yard.cash===39&&career===1'))
 assert.equal(JSON.parse(records[main]).yard.cash,39)
 assert.equal(JSON.parse(records[backup]).yard.cash,39)
-console.log('Browser v6 migration, motion, backup rotation, corrupt data, stale tabs and failed writes passed.')
+console.log('Browser v7 migration, motion, backup rotation, corrupt data, stale tabs and failed writes passed.')
 
 if(!process.argv.includes('--web')){
  const native=spawnSync('godot',['--headless','--path','CutForParts','--script','../tests/profiles.gd'],

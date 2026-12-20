@@ -96,11 +96,20 @@ async function exercise(browser,url,device){
   }
  },pad)
  async function useProfile(yard,legacy=true){
-  const p={yard:yard.dump(),job:17,banked:0,best:false,discovery:false,version:6,muted:true}
+  const p={yard:yard.dump(),job:17,banked:0,best:false,discovery:false,version:legacy?6:7,muted:true}
   if(legacy)delete p.yard.dispatch
-  await page.evaluate(profile=>localStorage.setItem(profileKey,JSON.stringify(profile)),p)
+  await page.evaluate(profile=>{
+   if(profile.version===6){
+    for(const key of [profileKey,backupKey,priorKey,migrationKey])localStorage.removeItem(key)
+    localStorage.setItem(legacyKey,JSON.stringify(profile))
+   }else localStorage.setItem(profileKey,JSON.stringify(profile))
+  },p)
   await page.reload();await wait('started')
   await check("street&&!shape&&!saveRecovered&&storageOK&&yard.cash==="+yard.cash)
+  if(legacy){
+   assert.equal(await read('localStorage.getItem(legacyKey)'),JSON.stringify(p))
+   await check("JSON.parse(localStorage.getItem(profileKey)).version===7&&localStorage.getItem(migrationKey)==='6'")
+  }
  }
  await page.goto(url);await wait('started')
  await keys('r');await check("street&&!shape&&!buttons.some(b=>b.id==='roll')")

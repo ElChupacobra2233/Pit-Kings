@@ -23,7 +23,28 @@ function readFilm(data){
 const firstCompletion=()=>!campaignReplay&&yard.complete()
 // A current snapshot must preserve its saved state under normal loading.
 // Incomplete profiles must not silently reset a wallet or duplicate a receipt.
-const profileKey='cut_iron_06',backupKey=profileKey+'_bak'
+const profileVersion=7,profileKey='cut_iron_07',backupKey=profileKey+'_bak'
+const priorKey=profileKey+'_before_import',migrationKey=profileKey+'_migrated'
+const legacyKey='cut_iron_06'
+const profileReader=typeof SaveTransfer==='undefined'?1:SaveTransfer.READER
+function stampProfile(o){
+ if(o.version>profileVersion||o.reader>profileReader)return o
+ o.version=profileVersion
+ if(profileReader>1)o.reader=profileReader
+ return o
+}
+// Optional fields omitted by a stock loadout must also be listed here.
+const yardFields=new Set(Object.keys(yard.dump()))
+const bayFields=new Set(['fit','callsign','paint'])
+function foreignYard(data){
+ const extra=(row,fields)=>row&&typeof row==='object'&&!Array.isArray(row)&&Object.keys(row).some(k=>!fields.has(k))
+ return extra(data,yardFields)||Array.isArray(data?.builds)&&data.builds.some(b=>extra(b,bayFields))
+}
+let migration=null,newerSave=false,temporarySave=false
+function storageWarning(){
+ if(!newerSave)return 'Saving unavailable. Keep this session open.'
+ return 'Newer save protected. '+(temporarySave?'Temporary game only.':saveRecovered?'Backup open read-only.':'Autosave is off.')
+}
 let observedSave=null,saveBlocked=false,saveRecovered=false
 function sameProfileValue(saved,clean){
  if(Array.isArray(clean))return Array.isArray(saved)&&saved.length===clean.length&&
@@ -32,14 +53,15 @@ function sameProfileValue(saved,clean){
   Object.keys(clean).every(k=>sameProfileValue(saved[k],clean[k]))
  return saved===clean
 }
-function decodeProfile(raw,version=6){
+function decodeProfile(raw,version=profileVersion){
  if(raw==null)return null
  let o
  try{o=JSON.parse(raw)}catch{return null}
  if(!o||!o.yard||!Number.isSafeInteger(o.yard.cash)||o.yard.cash<0)return null
  if(o.job!=null&&(!Number.isInteger(o.job)||o.job<0||o.job>=18))return null
  if(version<6)return o.version==null||o.version===version?o:null
- if(o.version!==6||!Number.isInteger(o.job)||o.job>o.yard.unlocked)return null
+ if(o.version!==version||!Number.isInteger(o.job)||o.job>o.yard.unlocked||foreignYard(o.yard))return null
+ if(o.reader!==undefined&&(!Number.isInteger(o.reader)||o.reader<1||o.reader>profileReader))return null
  if(o.campaignReplay!==undefined&&typeof o.campaignReplay!=='boolean')return null
  if(typeof o.muted!=='boolean'||(o.reduced!=null&&typeof o.reduced!=='boolean'))return null
  if(!Number.isSafeInteger(o.banked)||o.banked<0||typeof o.best!=='boolean'||typeof o.discovery!=='boolean')return null
@@ -58,23 +80,85 @@ function decodeProfile(raw,version=6){
  }
  return o
 }
+// Never treat a save from a later game as corrupt. This applies to all
+// three files and is checked again just before an autosave or replacement.
+function slot(key,version){
+ const copies=[key,key+'_bak',key+'_before_import'].map(k=>localStorage.getItem(k)??null)
+ for(const [i,raw] of copies.entries()){
+  if(raw===null)continue
+  let value
+  try{value=JSON.parse(raw)}catch{
+   // A cut-off snapshot may still have a legible version prefix.
+   const n=Number(raw.match(/"version"\s*:\s*(\d+)/)?.[1])
+   const prefix={version:n,reader:Number(raw.match(/"reader"\s*:\s*(\d+)/)?.[1])}
+   value=i===2?{profile:prefix}:prefix
+  }
+  const p=i===2?value?.profile:value
+  // Later builds can add Yard fields without moving the storage key.
+  if(p?.version>version||p?.reader>profileReader||i===2&&value?.transfer>1||foreignYard(p?.yard)){
+   newerSave=saveBlocked=true;storageOK=false
+  }
+ }
+ return copies
+}
 function readProfile(){
- saveRecovered=false;saveBlocked=false;storageOK=true
+ saveRecovered=saveBlocked=newerSave=temporarySave=false;storageOK=true;migration=null
  let skipped=false
  try{
-  for(const key of [profileKey,backupKey,'cut_iron_05','cut_iron_04','cut_iron_03','cut_iron_02']){
+  const copies=slot(profileKey,profileVersion)
+  observedSave=copies[0]
+  if(copies.some(v=>v!==null)||localStorage.getItem(migrationKey)!=null){
+   const main=decodeProfile(copies[0]),backup=decodeProfile(copies[1])
+   if(main)return main
+   if(backup){saveRecovered=true;return backup}
+   temporarySave=newerSave
+   // Do not roll back to a different career when both v7 files are bad.
+   saveBlocked=true;storageOK=false;return null
+  }
+  const old=slot(legacyKey,6)
+  if(old.some(v=>v!==null)){
+   const main=decodeProfile(old[0],6),backup=decodeProfile(old[1],6)
+   if(!main&&!backup){saveBlocked=true;storageOK=false;temporarySave=newerSave;return null}
+   saveRecovered=!main
+   if(saveBlocked)return main||backup
+   migration={old,backup:main&&backup&&old[0]!==old[1]?JSON.stringify(stampProfile(backup)):null,
+    undo:old[2]&&typeof SaveTransfer!=='undefined'&&SaveTransfer.decode(old[2])?old[2]:null}
+   return stampProfile(main||backup)
+  }
+  for(const key of ['cut_iron_05','cut_iron_04','cut_iron_03','cut_iron_02']){
    const raw=localStorage.getItem(key)??null
-   if(key===profileKey)observedSave=raw
    if(raw===null)continue
-   const profile=decodeProfile(raw,key===backupKey?6:Number(key.slice(-2)))
-   if(profile){saveRecovered=skipped||key===backupKey;return profile}
+   const profile=decodeProfile(raw,Number(key.slice(-2)))
+   if(profile){saveRecovered=skipped;return profile}
    skipped=true
   }
  }catch{skipped=true}
- // An unavailable store or an unreadable set of saves is not a fresh start.
- // Keep the game playable in memory and preserve all existing copies.
  saveBlocked=skipped;storageOK=!skipped
  return skipped?null:{}
+}
+// Migrate only into empty slots. If a write fails, remove only bytes this
+// attempt wrote. A stale tab must never replace the source or a newer copy.
+function promoteProfile(next){
+ const source=slot(legacyKey,6)
+ if(saveBlocked||source.some((v,i)=>v!==migration.old[i]))return false
+ const writes=[[profileKey,next],[backupKey,migration.backup||next]]
+ if(migration.undo)writes.push([priorKey,migration.undo])
+ writes.push([migrationKey,'6'])
+ const created=[]
+ try{
+  for(const [k,v] of writes){
+   if(localStorage.getItem(k)!=null)return false
+   localStorage.setItem(k,v)
+   created.push([k,v])
+   if(localStorage.getItem(k)!==v)return false
+  }
+  migration=null;observedSave=next
+  return true
+ }finally{
+  if(migration)for(const [k,v] of created.reverse()){
+   try{if(localStorage.getItem(k)===v)localStorage.removeItem(k)}catch{}
+  }
+ }
 }
 function loadState(){
  const o=readProfile()
@@ -87,7 +171,7 @@ function applyProfile(o){
  reduced=motionPreference??motionQuery.matches
  yard.restore(o.yard||{})
  sponsors?.restore(yard,o.stamps)
- railSeries?.load_profile(yard,o.version===6?o.lastFreight:null)
+ railSeries?.load_profile(yard,o.version===profileVersion?o.lastFreight:null)
  equipped=[...yard.levels]
  career=cap(o.job|0,0,yard.unlocked)
  g.reset(career,...equipped);over=false;shape='';settled='';street=true;paused=true;yardFocus='';halt()
@@ -105,19 +189,18 @@ function applyProfile(o){
  return true
 }
 function profileSnapshot(job=saveIndex()){
- const o={version:6,muted,reduced:motionPreference,job,banked,discovery,best,yard:yard.dump()}
+ const o={version:profileVersion,muted,reduced:motionPreference,job,banked,discovery,best,yard:yard.dump()}
  if(sponsors)o.stamps=sponsors.dump()
  const rail=railSeries?.snapshot(yard)
  if(rail)o.lastFreight=rail
  if(lastBout.v)o.lastBout=lastBout
  if(pinnedBout.v)o.pinnedBout=pinnedBout
  if(yard.pending>=0){o.campaignReplay=campaignReplay;o.caught=g.caught.slice()}
- return o
+ return stampProfile(o)
 }
 function save(job=saveIndex()){
  return writeProfile(profileSnapshot(job))
 }
-const priorKey=profileKey+'_before_import'
 function beforeImport(){
  try{return localStorage.getItem(priorKey)}catch{return null}
 }
@@ -127,11 +210,17 @@ function writeProfile(snapshot,prior=''){
  if(saveBlocked)return false
  try{
   const next=JSON.stringify(snapshot)
-  primary=localStorage.getItem(profileKey)??null
-  const backup=localStorage.getItem(backupKey)
+  const copies=slot(profileKey,profileVersion)
+  primary=copies[0]
+  const backup=copies[1]
   // Avoid overwriting progress from another tab. Rotate only distinct,
   // verified primary snapshots so a reload never replaces a good backup.
-  if(primary!==observedSave||!decodeProfile(next))return false
+  if(saveBlocked||primary!==observedSave||!decodeProfile(next))return false
+  if(migration){
+   if(prior||copies.some(v=>v!==null))return false
+   storageOK=promoteProfile(next)
+   return storageOK
+  }
   const keep=primary!==next&&decodeProfile(primary)?primary:decodeProfile(backup)?backup:next
   if(backup!==keep){
    localStorage.setItem(backupKey,keep)
@@ -801,7 +890,7 @@ function yardScreen(){
  big('$'+yard.cash,663,61,48,G,'right',270)
  button('back',697,29,172,66,'BACK',B,33)
  ;['work','town','jobs'].forEach((a,i)=>button(a,31+282*i,119,272,66,(mobile?'':['Y   ','T   ','J   '][i])+['GEAR','TOWN  '+yard.count()+'/6','JOBS  '+yard.cleared.filter(Boolean).length+'/18'][i],tab===a?C:B,33))
- const msg=clock<noticeEnd?notice:!storageOK?'Saving unavailable. Keep this game open.':''
+ const msg=clock<noticeEnd?notice:!storageOK?storageWarning():''
  if(tab==='work'){
   for(let i=0;i<3;i++){
    let y=209+i*158,k=yard.gear[i],cost=yard.cost(i),lvl=yard.levels[i]
@@ -991,7 +1080,7 @@ function draw(){
  if(shape!=='office'&&(!storageOK||saveRecovered&&clock<9)&&(shape||!street)){
   const y=mobile?126:108
   rect(w/2-345,y,690,44,K,storageOK?C:R,2,6)
-  label(storageOK?'Recovered a previous save.':'Saving unavailable. Keep this session open.',w/2,y+22,mobile?29:21,W,'center','Ui',665)
+  label(storageOK?'Recovered a previous save.':storageWarning(),w/2,y+22,mobile?29:21,W,'center','Ui',665)
  }
  pad.draw()
 }

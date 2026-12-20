@@ -56,7 +56,7 @@ class Game:
         self.x = display.Display()
         self.x.intern_atom("WM_DELETE_WINDOW")
         self.x.sync()
-        self.profile = Path(os.environ["XDG_DATA_HOME"]) / "godot/app_userdata/Cut for Parts/scrapyard6.cfg"
+        self.profile = Path(os.environ["XDG_DATA_HOME"]) / "godot/app_userdata/Cut for Parts/scrapyard7.cfg"
         self.backup = self.profile.with_suffix(".cfg.before-import")
         self.directory = Path.home() / "Downloads" if args.mode == "windowed" else Path.home()
         self.index = 0
@@ -177,7 +177,7 @@ class Game:
             self.screen(screen, label or control)
 
     def yard(self):
-        # The v6 ConfigFile stores a JSON-compatible yard dictionary.
+        # The v7 ConfigFile stores a JSON-compatible yard dictionary.
         return json.JSONDecoder().raw_decode(self.profile.read_text().partition("\nyard=")[2])[0]
 
     def has_build(self):

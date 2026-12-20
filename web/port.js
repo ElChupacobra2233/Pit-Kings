@@ -13,6 +13,7 @@ function cancelCopy(){
  }
 }
 function hasPrevious(){
+ if(newerSave)return false
  if(previousAvailable===null)previousAvailable=!!SaveTransfer.decode(beforeImport())
  return previousAvailable
 }
@@ -41,6 +42,7 @@ function exportCopy(){
  }
 }
 function reviewCopy(text,source){
+ if(newerSave)return
  if(!canTransfer()||office.pending)return
  const next=SaveTransfer.decode(text)
  if(!next){officeMessage('Invalid or incomplete save. Your game is unchanged.',true);return}
@@ -48,17 +50,19 @@ function reviewCopy(text,source){
  if(!current){officeMessage('Could not protect this save. Import canceled.',true);return}
  // Device preferences belong to this installation. A silent transfer should
  // never enable sound or motion on the receiving machine.
- next.muted=muted;next.reduced=motionPreference
+ stampProfile(next);next.muted=muted;next.reduced=motionPreference
  if(current===SaveTransfer.encode(next)){officeMessage('This save is already loaded.');return}
  portReview={text,current,source}
  officeConfirm(new Yard(next.yard),source)
 }
 function previewPrevious(){
+ if(newerSave)return
  if(!canTransfer()||office.pending)return
  cancelCopy()
  reviewCopy(beforeImport(),'previous')
 }
 function importCopy(){
+ if(newerSave)return
  if(!canTransfer()||office.pending)return
  cancelCopy()
  const serial=portSerial
@@ -84,6 +88,7 @@ function importCopy(){
 }
 function commitCopy(){
  if(!canTransfer()||!office.pending||!portReview)return
+ if(newerSave){cancelCopy();officeOptions();return}
  const review=portReview
  cancelCopy()
  const next=SaveTransfer.decode(review.text)
@@ -91,10 +96,10 @@ function commitCopy(){
     (review.source==='previous'&&beforeImport()!==review.text)){
   officeOptions();officeMessage('Save changed. Review it again before importing.',true);return
  }
- next.muted=muted;next.reduced=motionPreference
+ stampProfile(next);next.muted=muted;next.reduced=motionPreference
  // Use exactly the same stale-tab, backup and write checks as normal play.
  if(!writeProfile(next,review.current)){
-  officeOptions();officeMessage('Import canceled. Check storage and other open tabs.',true);return
+  officeOptions();officeMessage(newerSave?storageWarning():'Import canceled. Check storage and other open tabs.',true);return
  }
  previousAvailable=true
  officeOptions()

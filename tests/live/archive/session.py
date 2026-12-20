@@ -63,7 +63,7 @@ class Game:
         self.desktop = self.screen.screen().root
         self.atom = self.screen.intern_atom
         self.client_list = self.atom("_NET_CLIENT_LIST")
-        self.profile = root / "data" / PROFILE_DIR / "scrapyard6.cfg"
+        self.profile = root / "data" / PROFILE_DIR / "scrapyard7.cfg"
         self.directory = root / "home/Downloads"
         self.photos = out / "shots"
         if self.opts["shots"]:
@@ -359,7 +359,7 @@ class Game:
         self.timing("resize-" + expected, start, end)
 
     def state(self):
-        # Godot serializes this v6 ConfigFile field as a JSON-compatible dictionary.
+        # Godot serializes this v7 ConfigFile field as a JSON-compatible dictionary.
         text = self.profile.read_text()
         return json.JSONDecoder().raw_decode(text.partition("\nyard=")[2])[0]
 

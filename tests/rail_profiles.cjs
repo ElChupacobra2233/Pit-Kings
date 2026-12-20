@@ -11,7 +11,7 @@ const y=new Yard({seed:77,cash:215,expansion:3,line:{stage:3},route:1,viper_win:
  cups:[1,1,1],cleared:[true],unlocked:1,linked:true,seen:[true],best:[430],callsign:'TIN-7',paint:3,
  rack:Array.from({length:4},()=>Array(7).fill(true)),fit:[3,0,1,0]})
 const series=new Last(),valid=[],invalid=[],trace=[]
-const profile=(yard=y.dump())=>({version:6,muted:false,reduced:false,banked:0,discovery:false,best:false,
+const profile=(yard=y.dump())=>({version:7,muted:false,reduced:false,banked:0,discovery:false,best:false,
  job:0,stamps:Array(9).fill(true),yard,lastBout,pinnedBout})
 function round(p){
  const text=Transfer.encode(p)
@@ -92,7 +92,7 @@ for(const change of [
 ])bad(change)
 
 // Run the actual browser import, one-step undo, restart and v5 migration paths.
-const key='cut_iron_06',store={[key]:JSON.stringify(Transfer.decode(baseline))}
+const key='cut_iron_07',store={[key]:JSON.stringify(Transfer.decode(baseline))}
 function boot(){
  const ctx=vm.createContext({Rig,Yard,Pit,Tape,Sponsors,LastFreight:Last,SaveTransfer:Transfer,
   cap:(v,l,h)=>Math.max(l,Math.min(h,v)),room:{},titleCard:{},wire:complete,buildName:y=>y.callsign,lineAmount:String,coats:Array(6).fill({name:'Yellow'}),
@@ -123,7 +123,7 @@ store[key]=JSON.stringify(corrupt)
 run=boot()
 assert(run('railSeries.cleared===3&&!railSeries.reel().v&&yard.cash===215&&pinnedBout.v===1'))
 assert.deepEqual(Transfer.decode(run('copyBytes()')).lastFreight,{cleared:3,memory:result.memory})
-delete store[key];delete store[key+'_bak']
+delete store[key];delete store[key+'_bak'];delete store[key+'_before_import']
 store.cut_iron_05=JSON.stringify({...full,version:5})
 run=boot()
 assert(run('!railSeries.memory&&yard.cash===215&&!!copyBytes()'))

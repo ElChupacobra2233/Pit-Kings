@@ -109,7 +109,7 @@ function ticks(n){run('for(let i=0;i<'+n+';i++){g.step(1/120);consume()}')}
 function finalLanding(){
  run('for(let i=0;i<900&&g.cool===0;i++){g.step(1/120);consume()}')
  assert(run('g.cool>0&&g.cool<.02&&g.settled&&!g.done&&!over&&storageOK'))
- const stored=records.get('cut_iron_06')
+ const stored=records.get('cut_iron_07')
  assert.equal(JSON.stringify(JSON.parse(stored).yard),run('JSON.stringify(yard.dump())'))
  ticks(35)
  press('r','l','y','j','n','p','Escape')
@@ -119,7 +119,7 @@ function finalLanding(){
  context.document.hidden=false
  keys.visibilitychange()
  assert(run("!street&&!paused&&!shape&&!over&&g.settled&&!g.done&&!yard.finish(g)"))
- assert.equal(records.get('cut_iron_06'),stored)
+ assert.equal(records.get('cut_iron_07'),stored)
 }
 for(const mode of ['loss','win','wait']){
  run('yard.restore({seed:14958770,rank:9,levels:[2,2,2],expansion:3,mod:5,wins:Array(6).fill(1),built:Array(6).fill(true)});career=0')

@@ -16,6 +16,9 @@ static func controls(o) -> Dictionary:
 	var ids:Array=[509,510] if o.staged else ([505,506,507,508] if o.options else [504])
 	if not o.staged:
 		if o.options and o.previous: ids.append(511)
+		if o.store and o.store.newer:
+			ids.erase(508)
+			ids.erase(511)
 		ids.append_array([501,502,503])
 	var result:={}
 	for id in ids: result[id]=RECTS[id]
@@ -50,7 +53,7 @@ static func draw(ui,o) -> void:
 	if not note:
 		if not ui.storage_ok:
 			color=ui.RED
-			note="Saving unavailable. Export a copy before quitting."
+			note=ui.profile_store.warning() if ui.profile_store.newer else "Saving unavailable. Export a copy before quitting."
 		else: note="Progress saves on this computer." if o.options else "K or Y   Radio     /     F or X   Sorting line"
 		if ui.storage_ok and not o.options and ui.terminus.ready(ui.yard):
 			note+="     /     T or R3   Last Freight"
@@ -87,6 +90,14 @@ static func _options(ui,o) -> void:
 	_button(ui,505,"M    SOUND    /    "+("OFF" if ui.muted else "ON"))
 	_button(ui,506,"F2    MOTION    /    "+("LOW" if ui.reduced else "FULL"))
 	_frame(ui,Rect2(252,253,856,376))
+	if ui.profile_store.newer:
+		ui.text(281,316,"NEWER SAVE PROTECTED",43,ui.GOLD,ui.TITLE)
+		ui.text(282,362,"Open a newer build to resume your latest progress.",23,ui.SNOW)
+		ui.text(282,401,"Export copies only the yard open in this session.",23,ui.SNOW)
+		_button(ui,507,"EXPORT COPY",ui.GOLD)
+		ui.text(884,490,"IMPORT LOCKED",26,ui.FOG,ui.TITLE,1)
+		ui.text(680,580,"Autosave and Undo are disabled in this session.",20,ui.FOG,ui.UI,1)
+		return
 	ui.text(281,316,"PORTABLE SAVE",43,ui.AQUA,ui.TITLE)
 	ui.text(282,362,"Export a copy for another computer or browser.",23,ui.SNOW)
 	ui.text(282,401,"Import a file to compare it with your current game.",23,ui.SNOW)

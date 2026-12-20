@@ -48,7 +48,7 @@ func _initialize():
 	y.restore(cfg.get_value("iron","yard"))
 	check(y.bout==1 and y.tier==0 and y.fit[0]==3,"Preserve current bout")
 	cfg.set_value("iron","yard",y.dump())
-	cfg.set_value("iron","version",6)
+	cfg.set_value("iron","version",Store.VERSION)
 	for bad in [{"line":{"stock":[1,0],"gates":[0,1],"stage":0}},
 			{"line":{"stock":[0,0],"gates":[0,1],"stage":0,"claim":true}},
 			{"foreman":{"mode":"balance","slot":-1,"family":-1}},
@@ -86,7 +86,7 @@ func _initialize():
 	check(store.write(primary,cfg),"Advance primary")
 	check(not stale.write(primary,previous),"Reject stale session")
 	var invalid := ConfigFile.new()
-	invalid.set_value("iron","version",6)
+	invalid.set_value("iron","version",Store.VERSION)
 	invalid.set_value("iron","yard",{"cash":0})
 	check(not store.write(primary,invalid),"Reject incomplete current snapshot")
 	check(balance(store.read(primary,[]))==967,"Keep progress")
@@ -112,8 +112,8 @@ func _initialize():
 	check(store.blocked and not store.write(primary,previous),"Protect unreadable files")
 	check(FileAccess.get_file_as_string(backup)=="bad","Leave damaged backup intact")
 	cfg = store.read(primary,[legacy])
-	check(store.recovered and not store.blocked and balance(cfg)==862,"Fallback to legacy profile")
+	check(store.blocked and balance(cfg)==-1,"Bad current files cannot roll back to v5")
 	check(FileAccess.get_file_as_string(legacy)==original,"v5 unchanged after recovery")
 	for file in [primary,backup,legacy]: DirAccess.remove_absolute(file)
-	print("Godot v6 migration, corrupt files, stale sessions and failed writes. %d failures." % errors)
+	print("Godot v7 migration, corrupt files, stale sessions and failed writes. %d failures." % errors)
 	quit(1 if errors else 0)

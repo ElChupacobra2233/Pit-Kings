@@ -42,7 +42,7 @@ async function exercise(browser,url){
  assert(await read("office.pending.source==='file'&&yardFocus==='keepCopy'&&yard.cash===0"))
  await press('replaceCopy')
  // The receiving device owns sound and accessibility preferences.
- assert.deepEqual(await read('profileSnapshot()'),{...expected,muted:old.muted,reduced:old.reduced})
+ assert.deepEqual(await read('profileSnapshot()'),{...expected,version:old.version,muted:old.muted,reduced:old.reduced})
  assert(await read('muted&&reduced&&motionPreference===null'))
  await page.reload()
  await wait('started')

@@ -6,7 +6,7 @@ const Rig=require('../web/rig.js'),Yard=require('../web/yard.js'),Pit=require('.
 const Tape=require('../web/tape.js'),Sponsors=require('../web/sponsors.js')
 const S=require('../web/transfer.js')
 const valid=[],invalid=[],clone=o=>JSON.parse(JSON.stringify(o))
-const profile=y=>({version:6,job:0,muted:true,reduced:null,banked:0,best:false,discovery:false,yard:y.dump()})
+const profile=y=>({version:7,job:0,muted:true,reduced:null,banked:0,best:false,discovery:false,yard:y.dump()})
 function round(p){
  const before=clone(p),text=S.encode(p)
  assert(text&&Buffer.byteLength(text)<=S.MAX_BYTES)
@@ -139,7 +139,7 @@ function bad(p,change){
  invalid.push(S._wire(q))
 }
 for(const edit of [
- p=>p.version=5,p=>p.version=7,p=>p.version='6',p=>p.stamps={},p=>p.job=1,p=>p.job=.3,p=>p.muted=1,p=>p.reduced='false',
+ p=>p.version=5,p=>p.version=8,p=>p.version='6',p=>p.stamps={},p=>p.job=1,p=>p.job=.3,p=>p.muted=1,p=>p.reduced='false',
  p=>p.banked=-1,p=>p.discovery=0,p=>p.claim={amount:5000},p=>p.yard.recovery={fresh:true},
  p=>delete p.yard.cash,p=>p.yard.cash=Number.MAX_SAFE_INTEGER+1,p=>p.yard.cash=-4,
  p=>p.yard.rack[0][0]=false,p=>p.yard.fit[3]=6,p=>p.yard.builds[2]={forged:true},
@@ -169,7 +169,7 @@ console.log('Portable saves:',valid.length,'round trips,',invalid.length,'reject
 
 // The portable decoder stages a copy. It must neither touch the live profile
 // nor defeat the normal save path's stale-tab protection.
-const current='cut_iron_06',records={[current]:JSON.stringify(start)}
+const current='cut_iron_07',records={[current]:JSON.stringify(start)}
 const browser=vm.createContext({Rig,Yard,Tape,Sponsors,ORDERS:rig.jobs,wire:filled,
  cap:(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),
  localStorage:{getItem:k=>records[k]??null,setItem:(k,v)=>records[k]=v},

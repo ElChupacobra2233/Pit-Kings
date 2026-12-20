@@ -10,6 +10,7 @@ var options:=false
 var message:=""
 var warning:=false
 var previous:=false
+var store
 var staged:ConfigFile
 var wire:=""
 var prior:=""
@@ -33,6 +34,7 @@ func open(ui,settings:=false) -> void:
 	if ui.screen not in ["lot","office"] or ui.yard.pending>=0: return
 	_clear()
 	options=settings
+	store=ui.profile_store
 	previous=FileAccess.file_exists(ui.profile_path+".before-import")
 	ui.walking_site=-1
 	ui.destination=Vector2(-1,-1)
@@ -62,6 +64,7 @@ func _finish_picker(ui) -> void:
 	ui.queue_redraw()
 
 func browse(ui,writing:bool) -> void:
+	if not writing and ui.profile_store.newer: return
 	if not _valid_context(ui) or is_instance_valid(picker) or staged: return
 	picker=FileDialog.new()
 	picker.access=FileDialog.ACCESS_FILESYSTEM
@@ -133,6 +136,7 @@ func _read(path:String) -> String:
 	return text
 
 func preview_file(ui,path:String,previous_copy:=false) -> bool:
+	if ui.profile_store.newer: return false
 	if not _valid_context(ui) or staged: return false
 	var text:=_read(path)
 	var incoming:=Transfer.decode(text)
@@ -144,6 +148,7 @@ func preview_file(ui,path:String,previous_copy:=false) -> bool:
 		_display(ui,"Could not protect this save. Import canceled.",true)
 		return false
 	# Motion and audio stay with the device, including on Undo.
+	ui.profile_store.stamp(incoming)
 	incoming.set_value("iron","silent",ui.muted)
 	incoming.set_value("iron","reduced",ui.reduced)
 	if current==Transfer.encode(incoming):
@@ -159,18 +164,22 @@ func preview_file(ui,path:String,previous_copy:=false) -> bool:
 
 func confirm(ui) -> bool:
 	if not _valid_context(ui) or not staged: return false
+	if ui.profile_store.newer:
+		open(ui,true)
+		return false
 	var incoming:=Transfer.decode(wire)
 	if not incoming or _current(ui)!=prior or (undo and _read(ui.profile_path+".before-import")!=wire):
 		open(ui,true)
 		_display(ui,"The save changed. Review it again before importing.",true)
 		return false
+	ui.profile_store.stamp(incoming)
 	incoming.set_value("iron","silent",ui.muted)
 	incoming.set_value("iron","reduced",ui.reduced)
 	var ok:bool=ui.profile_store.write(ui.profile_path,incoming,prior)
 	if not ok:
 		open(ui,true)
 		ui.storage_ok=false
-		_display(ui,"Import canceled. Check storage and other open copies.",true)
+		if not ui.profile_store.newer: _display(ui,"Import canceled. Check storage and other open copies.",true)
 		return false
 	_clear()
 	ui.apply_import(incoming)

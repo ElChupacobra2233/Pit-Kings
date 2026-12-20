@@ -24,7 +24,7 @@ func native_export() -> String:
         check(p.act(3 if p.energy==3 and p.severed>=0 else (p.intent+2)%3) and t.record(p),"Native input")
     check(p.won and y.resolve_bout(p) and not y.resolve_bout(p),"One native settlement")
     var cfg := ConfigFile.new()
-    cfg.set_value("iron","version",6)
+    cfg.set_value("iron","version",Store.VERSION)
     cfg.set_value("iron","yard",y.dump())
     cfg.set_value("iron","silent",true)
     cfg.set_value("iron","reduced",true)
@@ -35,7 +35,7 @@ func native_export() -> String:
     check(not text.is_empty(),"Encode native")
     cfg.set_value("iron","version",5)
     check(Transfer.encode(cfg).is_empty(),"Migrate before exporting")
-    cfg.set_value("iron","version",6)
+    cfg.set_value("iron","version",Store.VERSION)
     cfg.set_value("iron","yard",y.dump().merged({"claim":999}))
     check(Transfer.encode(cfg).is_empty(),"No fabricated fields")
     return text

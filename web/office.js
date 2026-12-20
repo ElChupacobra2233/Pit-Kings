@@ -57,7 +57,7 @@ function officeAction(id){
    if(office.tab==='journal')followLead()
   }else if(id==='options'){
    officeOptions();fx('toggle')
-   ann('Options. M changes sound. F2 changes motion. Use arrows or Tab to choose Export, Import or a setting. Enter to confirm.')
+   ann(newerSave?storageWarning()+' Export copies this session only.':'Options. M changes sound. F2 changes motion. Use arrows or Tab to choose Export, Import or a setting. Enter to confirm.')
   }else{
    shape='';halt()
    if(id==='journal')openOffice()
@@ -138,6 +138,13 @@ function officeSettings({row,body,action}){
  action('motion',459,154,412,84,'MOTION   /   '+motion,B,'Motion '+motion)
  const top=undo?261:280
  rect(29,row(top),842,row(678-top),'#102941','#496986',3,10)
+ if(newerSave){
+  big('NEWER SAVE PROTECTED',65,row(339),m?52:46,G)
+  body('Open a newer build to resume your latest progress.',65,410)
+  body('Export copies only the yard open in this session.',65,460)
+  action('exportCopy',60,535,781,94,'EXPORT COPY',G)
+  return
+ }
  big('PORTABLE SAVE',65,row(undo?307:339),m?57:47,C)
  body('Export a copy before switching devices.',65,undo?365:410)
  body('Review an imported file before replacing your save.',65,undo?413:460)
@@ -201,7 +208,7 @@ function officeDraw(){
   action('back',692,34,179,78,m?'YARD':'BACK',B,'Return to yard')
   if(book)officeJournal(layout)
   else officeSettings(layout)
-  const note=!storageOK?'Autosave unavailable. Export a copy to keep progress.':saveRecovered&&clock<9?'Recovered a previous save.':
+  const note=!storageOK?(newerSave?storageWarning():'Autosave unavailable. Export a copy to keep progress.'):saveRecovered&&clock<9?'Recovered a previous save.':
    book?'Saved in this browser. Back up in Options.':'Autosave is on for this browser.'
   body(office.message||note,450,730,(office.message?office.warning:!storageOK)?R:S,809,'center')
  }

@@ -9,7 +9,7 @@ async function run(width,height){
  canvas.style={};canvas.addEventListener=(k,f)=>events[k]=f;canvas.focus=()=>{}
  canvas.getBoundingClientRect=()=>({left:0,top:0,width:Number.parseFloat(canvas.style.width),height:Number.parseFloat(canvas.style.height)})
  let screen={},store={},load={style:{}},raf
- function clearCurrentProfile(){delete store.cut_iron_06;delete store.cut_iron_06_bak}
+ function clearCurrentProfile(){delete store.cut_iron_07;delete store.cut_iron_07_bak}
  let env=vm.createContext({performance,Image:class extends Image {set src(v){super.src=Buffer.from(v.split(",")[1],"base64")}},console,atob,window:{devicePixelRatio:1,matchMedia:()=>({matches:false}),addEventListener:(k,f)=>wx[k]=f},document:{querySelector:()=>canvas,body:{clientWidth:W,clientHeight:H},getElementById:k=>k==='load'?load:screen,addEventListener:()=>{},fonts:{load:f=>Promise.resolve(f)}},getComputedStyle(){return {paddingLeft:'0px',paddingRight:'0px',paddingBottom:'0px',paddingTop:'0px'}},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},requestAnimationFrame:f=>raf=f})
  let script=file.split('<script>')[1].split('</script>')[0]
  vm.runInContext(script,env)
@@ -182,19 +182,19 @@ async function run(width,height){
  assert(check("yard.fit.join()==='4,6,6,6'&&yard.cash===9390"))
  // Restore a v5 profile with a locked tournament in progress. The next
  // distinct save becomes primary and the original import remains recoverable.
- const v5=JSON.parse(store.cut_iron_06)
- assert.equal(v5.version,6)
+ const v5=JSON.parse(store.cut_iron_07)
+ assert.equal(v5.version,7)
  v5.version=5;v5.yard.tier=2;v5.yard.bout=1
  delete v5.reduced;delete v5.yard.cup_bounties;delete v5.yard.spares;delete v5.yard.spare_serial
  clearCurrentProfile()
  store.cut_iron_05=JSON.stringify(v5)
  assert(check('loadState();save()&&storageOK&&yard.tier===2&&yard.bout===1&&!yard.spares.length'))
  assert(check('setReduced(true)&&reduced'))
- const kept=store.cut_iron_06_bak
- assert.equal(JSON.parse(kept).version,6)
- store.cut_iron_06='{"version":6,'
+ const kept=store.cut_iron_07_bak
+ assert.equal(JSON.parse(kept).version,7)
+ store.cut_iron_07='{"version":7,'
  assert(check('loadState();saveRecovered&&yard.cash===9390&&yard.tier===2&&yard.bout===1&&save()'))
- assert.equal(store.cut_iron_06_bak,kept)
+ assert.equal(store.cut_iron_07_bak,kept)
  assert.equal(store.cut_iron_05,JSON.stringify(v5))
  delete store.cut_iron_05
  clearCurrentProfile()
@@ -280,7 +280,7 @@ async function run(width,height){
  assert(!JSON.parse(store.cut_iron_03).yard.built)
  delete store.cut_iron_03;clearCurrentProfile()
  check("loadState();draw()")
- console.log('All six contracts, blocked core, defeat, unlock order, buying, effects, swapping, replay, v3 import and v6 save passed',width,height)
+ console.log('All six contracts, blocked core, defeat, unlock order, buying, effects, swapping, replay, v3 import and v7 save passed',width,height)
  // Definitions at real pointer locations, keyboard travel, two successful rolls,
  // workshop upgrades and expansion, then local profile restoration and migration.
  let walkSteps=(n)=>check("for(let i=0;i<"+n+";i++){clock+=1/30;if(street&&!shape)move(1/30)}draw()")
@@ -351,7 +351,7 @@ async function run(width,height){
   if(i===0){
     assert(check("buttons.some(b=>b.id==='home')"),'Return directly to the street')
     action('yard');stamp('shop');action('town');stamp('town');action('back')
-    assert.equal(JSON.parse(store.cut_iron_06).job,1)
+    assert.equal(JSON.parse(store.cut_iron_07).job,1)
   }
   action('next')
  }
