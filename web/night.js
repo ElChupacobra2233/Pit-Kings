@@ -62,30 +62,39 @@ function doors(){
   button('wing'+i,xx+(bw+13)*i,top,bw,mobile?87:61,title,wing===i?[G,C,pink][i]:B,mobile?40:32)
  })
 }
+function rematchOffer(i){
+ if(i<3)return 'Every fourth Overdrive run posts a double boss bounty.'
+ let amount=yard.contracts[i].bounty
+ if(yard.cup_bounties[i-3])return 'Win the rematch for an extra $'+amount+'.'
+ return 'Win '+pit.cups[i-3].name+' to add a $'+amount+' bounty.'
+}
 function contracts(){
  for(let k=0;k<3;k++){
   let i=wing*3+k,c=yard.contracts[i],d=yard.designs[i],open=yard.available(i),complete=yard.wins[i]>0,hot=focus==='duel'+i
   let color=tinted[i],x=mobile?26:80+k*404,y=mobile?282+333*k:197,bw=mobile?908:392,bh=mobile?314:500
-  let heading=yard.wanted===i?'2× BOUNTY':complete?'WINS  '+yard.wins[i]:wing?'DUEL  0'+(k+1):'HUNT  0'+(k+1)
+  let amount=yard.bounty(i),payout=amount?'+$'+amount:'NO BOUNTY'
+  let heading=yard.wanted===i?'2× BOUNTY':!complete?'FIRST WIN':amount?'CUP BOUNTY':'WINS  '+yard.wins[i]
+  let subtitle=wing&&(complete||yard.cup_bounties[k])?rematchOffer(i):c.tag
   let action=complete?'REMATCH':wing?'CHALLENGE':'HUNT'
+  if(wing&&complete)action+='   /   BOARD '+(1+yard.wins[i]%3)
   rect(x+1,y+7,bw,bh,'#06071ad9',null,0,13)
   rect(x,y,bw,bh,grad(y,y+bh,color+'42','#201634f4','#0a1328fa'),hot?W:open?color:'#807994',hot?4:2,12)
   if(mobile){
    portrait(i,x+147,y+155,i<3?255:222)
    neonTag(heading,x+289,y+20,211,27,color)
-   big('+$'+yard.bounty(i),x+873,y+39,37,G,'right')
+   big(payout,x+873,y+39,37,amount?G:S,'right',343)
    big(c.name.toUpperCase(),x+286,y+100,55,W,'left',590)
-   label(c.tag,x+289,y+154,28,S)
+   label(subtitle,x+289,y+154,28,S,'left','Ui',592)
    im('plan'+i,x+316,y+242,false,.48)
    big(d.name.toUpperCase(),x+369,y+239,30,aqua,'left',230)
    if(open)button('duel'+i,x+611,y+202,272,87,action,color,36)
    else big('BEAT '+yard.contracts[i-1].name.toUpperCase(),x+742,y+246,29,S,'center',276)
   }else{
    neonTag(heading,x+20,y+15,147,21,color)
-   big('+$'+yard.bounty(i),x+bw-22,y+31,32,G,'right')
+   big(payout,x+bw-22,y+31,30,amount?G:S,'right',185)
    portrait(i,x+196,y+161,i<3?250:182)
    big(c.name.toUpperCase(),x+196,y+288,46,W,'center',350)
-   label(c.tag,x+196,y+331,21,color,'center')
+   label(subtitle,x+196,y+331,21,color,'center','Ui',356)
    im('plan'+i,x+67,y+380,false,.32)
    big(d.name.toUpperCase(),x+104,y+379,26,aqua,'left',245)
    if(open)button('duel'+i,x+19,y+419,bw-38,61,action+'   ›',color,31)
@@ -96,7 +105,7 @@ function contracts(){
   }
   if(open)zone('duel'+i,x,y,bw,bh)
  }
- const info=wing?'Beat each owner’s final haul on the same machine.':'Cut both shields, catch the core and meet the quota.'
+ const info=wing?'Beat their haul to bank yours. Each win rotates the board. One cup bounty per rival.':yard.wins[0]?'Win to bank your haul. Every fourth Overdrive run posts a double boss bounty.':'Cut both shields, catch the core and meet the quota.'
  const bottom=mobile?1304:719
  rect(0,bottom,w,h-bottom,'#0c0b20e8')
  label(info,w/2,bottom+(mobile?35:22),mobile?29:22,W,'center','Ui',w-50)
@@ -220,13 +229,15 @@ function fightHUD(j){
  const i=g.battle,c=tinted[i],boss=titan()
  const shields=g.shields.filter(id=>g.parts[id].alive).map(id=>'#'+(id+1)).join(' + ')
  const status=boss?(locked()?'SHIELDS  '+shields:g.captured?'CORE SAVED':g.parts[g.core].alive?'CUT CORE  #'+(g.core+1):'CATCH CORE'):'BEAT  $'+g.ghost[2]
+ const bounty=contractPay?'+$'+contractPay+' BOUNTY':'NO BOUNTY'
  if(mobile){
-  big(j.name.toUpperCase()+'   /   '+(boss?j.trick.toUpperCase():'RIVAL  $'+showScore()+'    •    FUSE #'+(j.fuse+1)),29,146,35,c,'left',905)
+  big(j.name.toUpperCase()+'   /   '+(boss?j.trick.toUpperCase():'RIVAL  $'+showScore()+'    •    FUSE #'+(j.fuse+1)),29,146,35,c,'left',646)
+  big(bounty,932,146,30,contractPay?G:S,'right',241)
   big(status,28,210,49,W,'left',504);big('$'+g.score+' / $'+j.target,932,209,53,g.score>=j.target?C:G,'right',366)
   return
  }
- label(boss?'BOSS HUNT':'RIVAL DUEL',29,211,18,c)
- label('+$'+contractPay+' BOUNTY',365,211,17,G,'right')
+ label(boss?'BOSS HUNT':'RIVAL   /   BOARD '+j.board,29,211,18,c)
+ label(bounty,365,211,17,contractPay?G:S,'right')
  if(boss){
   big(j.name.toUpperCase(),28,256,52,W,'left',336)
   label('Break the shields, then catch core #'+(g.core+1)+'.',29,308,18,S,'left','Ui',337)
@@ -267,19 +278,27 @@ function battleResult(mid,line){
     dot(450+Math.cos(a)*r*1.55,235+Math.sin(a)*r*.63,1+n%4,[C,G,pink][n%3])
    }
   }
-  ctx.save();ctx.translate(450,218);if(!reduced)ctx.rotate(.04*Math.sin(clock*2))
-  im('plan'+i,0,0,false,1.34);ctx.restore()
-  mid(firstPlan?'BLUEPRINT RECOVERED':'CONTRACT COMPLETE',370,36,aqua)
-  mid(d.name.toUpperCase(),431,53,W)
-  line(d.detail,485,pink)
-  line('$'+g.score+' salvage   +   $'+contractPay+' bounty'+(yard.premium?'   +   $'+yard.premium+' gear':''),541,S,25)
-  mid('PAID  $'+yard.paid+'      /      WALLET  $'+yard.cash,598,37,G)
+  if(firstPlan){
+   ctx.save();ctx.translate(450,218);if(!reduced)ctx.rotate(.04*Math.sin(clock*2))
+   im('plan'+i,0,0,false,1.34);ctx.restore()
+   mid('BLUEPRINT RECOVERED',353,36,aqua)
+   mid(d.name.toUpperCase(),404,51,W)
+   line(d.detail,450,pink,25)
+  }else{
+   portrait(i,450,213,titan()?215:188)
+   mid(contractPay?'BOUNTY COLLECTED':'SALVAGE BANKED',353,36,aqua)
+   mid(titan()?'CORE SAVED':'WON BY $'+(g.score-g.ghost[2]),404,51,W)
+   line('Your haul   $'+g.score+'    /    '+(titan()?'Quota   $'+task().target:'Rival   $'+g.ghost[2]),450,pink,25)
+  }
+  line('$'+g.score+' salvage'+(contractPay?'   +   $'+contractPay+' bounty':'')+(yard.premium?'   +   $'+yard.premium+' gear':''),497,S,25)
+  mid('PAID  $'+yard.paid+'      /      WALLET  $'+yard.cash,548,37,G)
+  line((titan()?'':'Board '+(1+yard.wins[i]%3)+' next. ')+rematchOffer(i),592,C,24)
  }else{
   portrait(i,450,222,titan()?245:189)
   mid(titan()?(g.captured?'QUOTA MISSED':'CORE LOST'):'OUTSALVAGED',382,55,W)
   line(titan()?'Salvage   $'+g.score+' / $'+task().target:'You   $'+g.score+'       •       '+k.name+'   $'+g.ghost[2],454,G,32)
   line(titan()?'Save one cut for the core. '+task().trick:'Try cutting fuse #'+(task().fuse+1)+' first. '+task().trick,523,S,26)
-  line('Free rematch. Your wallet and streak are safe.',585,C,25)
+  line('Free retry. '+(contractPay?'The $'+contractPay+' bounty is still open.':'Your wallet and streak are safe.'),585,C,25)
  }
  button('night',30,671,267,85,'CONTRACTS',B,34)
  button('home',311,671,224,85,'YARD',B,34)

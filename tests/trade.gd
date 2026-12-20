@@ -58,6 +58,20 @@ func run(s: Array):
                 if not rig.cut(id): return false
                 for i in 700: rig.step(1.0/120.0)
             return y.finish(rig)
+        "duel":
+            var id := int(s[1])
+            var r = rigs[0]
+            if not r.battle_reset(id,0,0,0,y.wins[id]): return []
+            for side in s[2].flips:
+                if not r.toggle(int(side)): return []
+            for part in s[2].order:
+                if not r.cut(int(part)): return []
+                for tick in 36: r.step(1.0/120.0)
+            for tick in 800:
+                if r.done: break
+                r.step(1.0/120.0)
+            if not r.done: return []
+            return [y.finish(r),r.jobs[18].board,r.ghost,r.score,y.paid]
         "replay": return y.finish(rigs[int(s[1])])
         "grid": return check_prices()
     push_error("Unknown trade command")

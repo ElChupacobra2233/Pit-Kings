@@ -34,6 +34,7 @@ var paint := 0
 var builds: Array = []
 var fresh: Array = []
 var cups: Array = []
+var cup_bounties: Array = []
 var tier: int = -1
 var bout: int = 0
 var _trade: Dictionary
@@ -132,6 +133,10 @@ func restore(data: Dictionary) -> void:
     for i in 3:
         var count_won := maxi(0,_whole(_array_item(data.get("cups"),i)))
         cups.append(count_won if i==0 or cups[i-1]>0 else 0)
+    cup_bounties = []
+    for i in 3:
+        var offered = _array_item(data.get("cup_bounties"),i)
+        cup_bounties.append(cups[i]>0 and offered is bool and offered)
     retire()
     var saved_tier := _whole(data.get("tier"),-1)
     var saved_bout := _whole(data.get("bout"),-1)
@@ -145,7 +150,7 @@ func restore(data: Dictionary) -> void:
 func dump() -> Dictionary:
     return {"spares":spares.duplicate(true),"spare_serial":spare_serial,
         "callsign":callsign,"paint":paint,"builds":builds.duplicate(true),
-        "rack":rack.duplicate(true),"fit":fit.duplicate(),"cups":cups.duplicate(),"tier":tier,"bout":bout,
+        "rack":rack.duplicate(true),"fit":fit.duplicate(),"cups":cups.duplicate(),"cup_bounties":cup_bounties.duplicate(),"tier":tier,"bout":bout,
         "wins":wins.duplicate(),"built":built.duplicate(),"deal":deal,"mod":mod,"wanted":wanted,
         "seed":seed,"rank":rank,"high":high,"expansion":expansion,"spins":spins,"pots":pots,
         "unlocked":unlocked,"cash":cash,"pending":pending,"levels":levels.duplicate(),
@@ -235,6 +240,8 @@ func resolve_bout(pit) -> bool:
     else:
         cash += int(pit.cups[tier].prize)
         cups[tier] += 1
+        # Each cup sponsors one repeat win against its matching rival. No stacking.
+        cup_bounties[tier] = true
         retire()
     return true
 
@@ -361,7 +368,9 @@ func price(i: int) -> int:
 
 func bounty(i: int) -> int:
     if i < 0 or i > 5: return 0
-    return contracts[i].bounty * (2 if wanted == i else 1)
+    if i == wanted: return 2 * contracts[i].bounty
+    if wins[i] == 0 or (i >= 3 and cup_bounties[i-3]): return contracts[i].bounty
+    return 0
 
 func forge(i: int) -> bool:
     if pending != -1 or not available(i) or wins[i] <= 0: return false
@@ -395,6 +404,7 @@ func finish(rig) -> bool:
             cash += paid
         if id >= 0:
             if rig.won:
+                if id >= 3 and wins[id] > 0: cup_bounties[id-3] = false
                 wins[id] += 1
                 if wanted == id: wanted = -1
             return rig.won

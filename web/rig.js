@@ -36,9 +36,9 @@ const TITAN_BOARDS=[
   bars:[[338,490,.51,82],[696,521,.44,82]],launch:[-68,-126,-211,185,255,63]}
 ]
 const DUEL_SCRIPTS=[
- {name:'Mara Voss',seed:14,order:[1,3,5],trick:'She banks the motor early.'},
- {name:'Otis Pike',seed:8,order:[2,4,3],trick:'He saves a pulse for the motor.'},
- {name:'Vera Knox',seed:13,order:[1,2,0],trick:'She opens with a jackpot.'}
+ {name:'Mara Voss',seeds:[14, 828, 126],order:[1,3,5],trick:'She banks the motor early.'},
+ {name:'Otis Pike',seeds:[8, 23, 7350],order:[2,4,3],trick:'He saves a pulse for the motor.'},
+ {name:'Vera Knox',seeds:[13, 30609, 1186],order:[1,2,0],trick:'She opens with a jackpot.'}
 ]
 class Rig {
  constructor(){
@@ -73,8 +73,8 @@ class Rig {
    models,fuse,links,rate,prize,pegs,bars,launch}
   this.reset(18,laser,magnet,sorter)
  }
- battle_reset(index,laser=0,magnet=0,sorter=0){
-  if(!Number.isInteger(index)||index<0||index>5)return false
+ battle_reset(index,laser=0,magnet=0,sorter=0,clears=0){
+  if(!Number.isInteger(index)||index<0||index>5||!Number.isInteger(clears)||clears<0)return false
   if(index<3){
    const b=TITAN_BOARDS[index]
    this.jobs[18]={...b,battle:index,story:b.trick,goal:'Catch the core',needed:b.core===2?'Head':'Motor',
@@ -83,7 +83,8 @@ class Rig {
    // Play the owner's three inputs on the identical board with starter tools.
    // Capture the score after each drop, then rewind and equip the player's gear.
    const rival=DUEL_SCRIPTS[index-3],ghost=[]
-   this.rush_reset(rival.seed)
+   const board=clears%rival.seeds.length
+   this.rush_reset(rival.seeds[board])
    if(index!==3)this.toggle(index-4)
    for(let i=0;i<3;i++){
     this.cut(rival.order[i])
@@ -94,7 +95,7 @@ class Rig {
     ghost.push(this.score)
    }
    Object.assign(this.jobs[18],{battle:index,name:rival.name,story:rival.trick,trick:rival.trick,
-     goal:'Beat $'+ghost[2],ghost,target:ghost[2]+1})
+     board:board+1,goal:'Beat $'+ghost[2],ghost,target:ghost[2]+1})
   }
   this.reset(18,laser,magnet,sorter)
   return true

@@ -51,9 +51,9 @@ const TITAN_BOARDS := [
      "bars":[[338,490,.51,82],[696,521,.44,82]],"launch":[-68,-126,-211,185,255,63]}
 ]
 const DUEL_SCRIPTS := [
-    {"name":"Mara Voss","seed":14,"order":[1,3,5],"trick":"She banks the motor early."},
-    {"name":"Otis Pike","seed":8,"order":[2,4,3],"trick":"He saves a pulse for the motor."},
-    {"name":"Vera Knox","seed":13,"order":[1,2,0],"trick":"She opens with a jackpot."}
+    {"name":"Mara Voss","seeds":[14, 828, 126],"order":[1,3,5],"trick":"She banks the motor early."},
+    {"name":"Otis Pike","seeds":[8, 23, 7350],"order":[2,4,3],"trick":"He saves a pulse for the motor."},
+    {"name":"Vera Knox","seeds":[13, 30609, 1186],"order":[1,2,0],"trick":"She opens with a jackpot."}
 ]
 
 var jobs: Array = []
@@ -155,8 +155,8 @@ func rush_reset(seed_value: int, rank: int = 1, expansion: int = 0, laser: int =
     reset(18, laser, magnet, sorter)
 
 
-func battle_reset(index: int, laser: int = 0, magnet: int = 0, sorter: int = 0) -> bool:
-    if index < 0 or index > 5:
+func battle_reset(index: int, laser: int = 0, magnet: int = 0, sorter: int = 0, clears: int = 0) -> bool:
+    if index < 0 or index > 5 or clears < 0:
         return false
     if index < 3:
         var b: Dictionary = TITAN_BOARDS[index].duplicate(true)
@@ -173,7 +173,9 @@ func battle_reset(index: int, laser: int = 0, magnet: int = 0, sorter: int = 0) 
         # Play the owner's inputs with starter tools, then rewind the same layout.
         var rival: Dictionary = DUEL_SCRIPTS[index-3]
         var totals := []
-        rush_reset(rival.seed)
+        # Wins advance the board. A retry replays the same challenge.
+        var board: int = clears % rival.seeds.size()
+        rush_reset(rival.seeds[board])
         if index != 3:
             toggle(index-4)
         for i in 3:
@@ -185,7 +187,7 @@ func battle_reset(index: int, laser: int = 0, magnet: int = 0, sorter: int = 0) 
             totals.append(score)
         jobs[18].merge({
             "battle":index, "name":rival.name, "story":rival.trick, "trick":rival.trick,
-            "goal":"Beat $%d" % totals[2], "ghost":totals, "target":totals[2]+1
+            "board":board+1, "goal":"Beat $%d" % totals[2], "ghost":totals, "target":totals[2]+1
         }, true)
     reset(18, laser, magnet, sorter)
     return true

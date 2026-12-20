@@ -9,7 +9,7 @@ const data=require('../../CutForParts/pit.json')
 const p=new Pit()
 const fits=Array.from({length:7**4},(_,i)=>[1,7,49,343].map(div=>Math.floor(i/div)%7))
 const rivals=data.cups.flatMap(c=>c.bouts)
-const names=['Otis','Mara','Vera']
+const names=['Mara','Otis','Vera']
 const count=(items,test)=>items.filter(test).length
 const pct=(a,b)=>b?Math.round(a*1000/b)/10:null
 const tier=i=>Math.floor(i/3)
@@ -216,7 +216,7 @@ function verifyRoutes(summary){
   }
  }
  assert.equal(p.hp,5,'Recheck the documented five-HP finish')
- // A Power 18 fighter can meet Mara's deadline by holding the second burst.
+ // A Power 18 fighter can meet Otis's deadline by holding the second burst.
  start([3,0,1,0],5)
  assert(p.aim(3))
  for(const key of '2341124')assert(p.act(Number(key)-1))
@@ -238,7 +238,7 @@ if(process.argv.includes('--json'))console.log(JSON.stringify(summary,null,2))
 else{
  console.log('Stat triples:',summary.fleet.distinct,'   Non-dominated fits:',summary.fleet.frontier)
  console.log('Parts outclassed (head/motor/arm/claw):',summary.fleet.dominated.map(a=>a.length).join('/'))
- console.log('Pool             Fits  Main body/any    Otis   Mara   Vera  (planned)')
+ console.log('Pool             Fits  Main body/any    Mara   Otis   Vera  (planned)')
  for(const [name,{fits:n,cups}] of Object.entries(summary.thresholds)){
   console.log(name.padEnd(15),String(n).padStart(5),[cups[2].body,cups[2].normal].join('/').padStart(14),
    cups.map(c=>String(c.planned).padStart(6)).join(' '))
@@ -252,7 +252,7 @@ else{
  for(const [i,x] of summary.thresholds.Full.cups.entries()){
   console.log(data.cups[i].name.padEnd(17),[x.normal,x.hard,x.legal,x.simple,x.planned].map(n=>String(n).padStart(7)).join(' '))
  }
- console.log('Mara, Power 18 (simple/planned):',summary.power[18].simple+'/'+summary.power[18].planned)
+ console.log('Otis, Power 18 (simple/planned):',summary.power[18].simple+'/'+summary.power[18].planned)
  console.log('Fits meeting all three sponsor series:',summary.overlap)
  if(check)console.log('Starter, campaign, nine rematch routes and diversity checks passed.')
 }

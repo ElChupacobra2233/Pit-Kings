@@ -176,7 +176,7 @@ async function run(width,height){
  const v5=JSON.parse(store.cut_iron_06)
  assert.equal(v5.version,6)
  v5.version=5;v5.yard.tier=2;v5.yard.bout=1
- delete v5.reduced;delete v5.yard.spares;delete v5.yard.spare_serial
+ delete v5.reduced;delete v5.yard.cup_bounties;delete v5.yard.spares;delete v5.yard.spare_serial
  clearCurrentProfile()
  store.cut_iron_05=JSON.stringify(v5)
  assert(check('loadState();save()&&storageOK&&yard.tier===2&&yard.bout===1&&!yard.spares.length'))
@@ -251,7 +251,13 @@ async function run(width,height){
  stamp('built')
  action('back');pressed('n');action('duel0');assert(check('g.battle===0'))
  for(let j of duels[0].order){action('cut'+j);ticks(700)}
- fast(3);assert(check('yard.premium===250&&yard.paid===940&&yard.wins[0]===2'))
+ fast(3);assert(check('contractPay===0&&yard.premium===250&&yard.paid===640&&yard.wins[0]===2'))
+ action('night');action('wing1');stamp('rematches');action('duel3')
+ assert(check('task().board===2&&contractPay===0'))
+ pressed('e')
+ for(const id of [4,3,0]){action('cut'+id);ticks(700)}
+ fast(3);stamp('rematchWin')
+ assert(check('g.won&&yard.paid===960&&yard.wins[3]===2&&yard.rack[2][3]'))
  action('home')
  check('loadState();draw()');assert(check("yard.built.every(Boolean)&&yard.mod===5&&yard.wins[0]===2"))
  action('night');action('wing2');action('plan2');action('make');action('back');action('playrush')

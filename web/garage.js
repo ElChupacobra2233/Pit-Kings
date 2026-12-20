@@ -82,7 +82,7 @@ function ringTick(){
   ringPanel='result';fx(pit.won?(pit.bout===2?'champ':'win'):'miss')
   const loot=yard.recovery
   ann((pit.won?'Knockout! ':'Knocked out. ')+(loot.slot?prizeGrade(loot)+' '+prizeName(loot)+'. '+loot.condition+'% condition. '+prizeText(loot):'')+
-   (pit.won&&pit.bout===2?' Cup champion! Won $'+pit.cups[pit.cup].prize+'.':'')+(finishingTape?' H for the knockout replay.':'')+' Enter to continue.'+(yard.tier<0?' G to open the garage.':' L for the yard.'))
+   (pit.won&&pit.bout===2?' Cup champion! Won $'+pit.cups[pit.cup].prize+'. '+rematchPrize(pit):'')+(finishingTape?' H for the knockout replay.':'')+' Enter to continue.'+(yard.tier<0?' G to open the garage.':' L for the yard.'))
  }
 }
 function pitAction(id){
@@ -720,6 +720,10 @@ function aimStrip(n,running){
   if(!running&&!p.done)zone(id,x,top,bw,bh)
  }
 }
+function rematchPrize(p){
+ let rival=yard.contracts[p.cup+3]
+ return 'Night Market   /   $'+rival.bounty+' bounty for one rematch win over '+rival.name+'.'
+}
 function cupFinish(p){
  return p.bout===2?'Cup champion   +$'+p.cups[p.cup].prize:'Next opponent   /   '+p.cups[p.cup].bouts[p.bout+1].name
 }
@@ -829,9 +833,10 @@ function ringOverlay(){
   rect(px+19,row(355),pw-38,2,'#476383')
   label(prizeText(loot),px+pw/2,row(387),m?30:23,W,'center','Ui',pw-24)
  }
- big(p.won?(champ?'WINNINGS    +$'+slot.prize:p.enemy.name.toUpperCase()+' DEFEATED'):p.enemy.name.toUpperCase()+' WINS',mid,row(457),m?51:42,col,'center',bw-78)
+ big(p.won?(champ?'WINNINGS    +$'+slot.prize:p.enemy.name.toUpperCase()+' DEFEATED'):p.enemy.name.toUpperCase()+' WINS',mid,row(champ?447:457),m?51:42,col,'center',bw-78)
  const extra=champ?'Trophies   '+yard.cups[p.cup]+'      •      Wallet   $'+yard.cash+(p.cup<2?'      •      '+p.cups[p.cup+1].name+' open':'      •      Pit King'):p.won?'Full repair   /   Next opponent   '+slot.bouts[p.bout+1].name:p.severed>0?'No loot this time. Win to keep the part.':'Try stronger parts. You keep your robot and cash.'
- label(extra,mid,row(511),m?32:26,W,'center','Ui',bw-64)
+ if(champ)label(rematchPrize(p),mid,row(488),m?30:24,C,'center','Ui',bw-64)
+ label(extra,mid,row(champ?524:511),m?32:26,W,'center','Ui',bw-64)
  const gutter=finishingTape?508:330
  button(yard.tier>=0?'home':'garage',x+24,row(553),finishingTape?213:293,buttonHeight,yard.tier>=0?'L   YARD':'G   GARAGE',B,m?38:33)
  if(finishingTape)button('highlight',x+250,row(553),245,buttonHeight,'H   KO REPLAY',B,m?38:33)

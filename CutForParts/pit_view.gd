@@ -796,6 +796,8 @@ func draw_overlay() -> void:
 			title="CUP CHAMPION" if final else "BOUT WON"
 			first="%s knocked out %s in %d turns."%[callsign(),pit.enemy.name,pit.turn]
 			if final:
+				var rival:Dictionary=yard.contracts[pit.cup+3]
+				first="Night Market   /   $%d bounty for one rematch win over %s."%[rival.bounty,rival.name]
 				second="+$%d   banked     /     Wallet   $%d"%[cup.prize,yard.cash]
 				right="REPLAY CUP"
 				c=GOLD

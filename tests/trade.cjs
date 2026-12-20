@@ -64,6 +64,18 @@ function run(op,...args){
    assert(r.won)
    return y.finish(r)
   }
+  case 'duel':{
+   const r=rigs[0]
+   assert(r.battle_reset(a,0,0,0,y.wins[a]))
+   for(const side of b.flips)assert(r.toggle(side))
+   for(const id of b.order){
+    assert(r.cut(id))
+    for(let t=0;t<36;t++)r.step(1/120)
+   }
+   for(let t=0;t<800&&!r.done;t++)r.step(1/120)
+   assert(r.done)
+   return [y.finish(r),r.jobs[18].board,r.ghost,r.score,y.paid]
+  }
   case 'replay':return y.finish(rigs[a])
   case 'grid':return checkPrices()
   default:return y[op](...args)
@@ -183,10 +195,56 @@ reload()
 
 // A previously paid shift may not settle after another one or after restoring.
 reset()
-assert(step('boss',0)&&step('boss',1)&&!step('replay',0)&&y.cash===1380)
+assert(step('boss',0)&&step('boss',1)&&!step('replay',0)&&y.cash===1080)
 reload()
-assert(!step('replay',0)&&!step('replay',1)&&step('boss',0)&&y.cash===2070)
+assert(!step('replay',0)&&!step('replay',1)&&step('boss',0)&&y.cash===1470)
 assert.equal(step('grid').length,1400)
+
+// A cup before the first duel banks one future rematch. Losing, reloading
+// or winning the cup again may neither consume nor stack that offer.
+const owners=require('./duels.json').slice(3)
+const splits=[[95,295,355],[150,245,445],[360,510,570]]
+const boards=[
+ [{flips:[1],order:[4,3,0]},{flips:[],order:[0,3,2]},{flips:[0,1],order:[1,3,2]}],
+ [{flips:[0],order:[2,3,1]},{flips:[0,1],order:[5,3,2]},{flips:[],order:[1,3,2]}]
+]
+reset({rack,fit:[4,6,6,6]})
+for(let i=0;i<3;i++)for(let repeat=0;repeat<2;repeat++){
+ assert(step('enter',i))
+ for(let j=0;j<3;j++)win(1)
+ assert(y.cup_bounties[i])
+}
+const locked=y.dump()
+assert(!step('duel',5,owners[2])[0]&&!rigs[0].settled)
+assert.deepEqual(y.dump(),locked)
+for(let i=0;i<3;i++){
+ const id=i+3,offer=[250,450,750][i]
+ assert.deepEqual(step('duel',id,owners[i]),[true,1,splits[i],710,710+offer])
+ reload()
+ assert.equal(y.bounty(id),offer)
+ const money=y.cash
+ assert(!step('duel',id,owners[i])[0])
+ reload()
+ assert(y.cash===money&&y.wins[id]===1&&y.bounty(id)===offer)
+ assert.deepEqual(step('duel',id,boards[0][i]),[true,2,splits[i],710,710+offer])
+ reload()
+ assert(!step('replay',0)&&y.cash===money+710+offer&&y.bounty(id)===0)
+}
+
+// Each new board has a starter route. The old winning route fails, a loss
+// leaves that board in place, and all 16 standard modules can be collected.
+reset()
+for(let round=0;round<4;round++)for(let i=0;i<3;i++){
+ const board=round%3,id=i+3,score=board===2&&i===0?675:710
+ const order=board?boards[board-1][i]:owners[i]
+ if(board)assert(!step('duel',id,owners[i])[0])
+ const paid=score+(round===0?[250,450,750][i]:0)
+ assert.deepEqual(step('duel',id,order),[true,board+1,splits[i],score,paid])
+ if(board)assert.equal(y.fresh.length,1)
+ reload()
+}
+assert(y.rack.every(row=>row.slice(0,4).every(Boolean)))
+console.log('Cup bounties, retry boards, owner routes, save/reload and all standard parts passed.')
 
 if(!process.argv.includes('--web')){
  const native=spawnSync('godot',['--headless','--path','CutForParts','--script','../tests/trade.gd',

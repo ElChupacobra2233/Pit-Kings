@@ -388,7 +388,19 @@ func night_market():
 	tick(500)
 	check(m.screen=="result" and m.rig.won and not m.night_first and m.yard.wins[0]==2,"Rematch rewards")
 	click(m.NIGHT_RETRY.get_center())
-	check(m.screen=="play" and m.rig.battle==0,"Rematch button")
+	check(m.screen=="play" and m.rig.battle==0 and m.night_bounty==0,"Rematch button")
+	press(KEY_N)
+	press(KEY_2)
+	click(m.hunt_rect(3).get_center())
+	check(m.order.board==2 and m.night_bounty==0,"Second board pays full salvage")
+	await play_route({"order":[4,3,0],"pulse":[],"flips":[1]},true)
+	tick(500)
+	check(m.rig.won and m.night_bank==710 and m.yard.fresh==[[2,3]],"Collect Viper arm on board two")
+	await reload_game()
+	press(KEY_N)
+	press(KEY_2)
+	click(m.hunt_rect(3).get_center())
+	check(m.order.board==3 and m.yard.wins[3]==2 and m.yard.rack[2][3],"Persist board and new part")
 
 func exchange(winning:bool):
 	var view=m.pit_view
@@ -496,12 +508,14 @@ func pit_kings():
 			check(cash==m.yard.cash,"Final prize paid once")
 	await reload_game()
 	check(m.yard.cups==[1,1,1] and m.yard.cash==cash and m.yard.tier==-1,"Trophies persisted")
+	check(m.yard.cup_bounties==[true,true,true],"One rematch bounty per cup")
 
 func profile_migration():
 	# Preserve a v5 profile with all trophies and a locked build in progress.
 	var data:Dictionary=m.yard.dump()
 	data.erase("spares")
 	data.erase("spare_serial")
+	data.erase("cup_bounties")
 	data.tier=2
 	data.bout=1
 	var previous:=ConfigFile.new()

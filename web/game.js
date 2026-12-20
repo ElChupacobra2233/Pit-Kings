@@ -47,7 +47,7 @@ function decodeProfile(raw,version=6){
   'rack','fit','cups','tier','bout','spares','spare_serial']){
   if(!sameProfileValue(o.yard[key],clean[key]))return null
  }
- for(const key of ['callsign','paint','builds']){
+ for(const key of ['callsign','paint','builds','cup_bounties']){
   if(key in o.yard&&!sameProfileValue(o.yard[key],clean[key]))return null
  }
  return o
@@ -167,11 +167,13 @@ function go(n,id=-1){
  unsealed=-50
  if(n===18&&id>=0){
   contractPay=yard.bounty(id);firstPlan=!yard.wins[id]
-  g.battle_reset(id,...equipped)
+  g.battle_reset(id,...equipped,yard.wins[id])
  }else if(n===18){rollRank=yard.rank;g.rush_reset(yard.seed,yard.rank,yard.expansion,...equipped)}
  else{career=n;g.reset(n,...equipped)}
  halt();street=false;shape='';settled='';paused=false;over=false;focus='';best=false;tip='';floaters=[];sparks=[];arcs=[];lasers=[]
- closeAt=0;burstAt=-99;acc=0;shove=0;save();ann(task().goal);fx(titan()?'roar':'toggle');syncMusic()
+ closeAt=0;burstAt=-99;acc=0;shove=0;save()
+ ann(task().goal+(inFight()?(contractPay?'. Bounty $'+contractPay:'. No bounty. Win to keep your haul.'):''))
+ fx(titan()?'roar':'toggle');syncMusic()
 }
 function rect(x,y,w,h,c,stroke=null,lw=1,r=0){
  ctx.beginPath();if(!r)ctx.rect(x,y,w,h);else if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)
@@ -701,7 +703,10 @@ function consume(){
     yard.finish(g);over=true;clockAt=clock;focus=''
     closeAt=Math.max(clock+.27,burstAt+2.08)
     if(inFight()&&g.won&&firstPlan)fx('plan')
-    save();ann(g.won?'Salvage paid $'+yard.paid:'Missed quota');continue
+    save()
+    const result=g.won?'Salvage paid $'+yard.paid:'Missed quota'
+    ann(result+(inFight()?'. '+(g.won?rematchOffer(g.battle):'Free retry.'):''))
+    continue
    }
    best=g.score>yard.best[g.job]
    discovery=!yard.seen[task().relic];banked=g.score

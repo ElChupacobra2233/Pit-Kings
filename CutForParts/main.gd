@@ -1614,7 +1614,7 @@ func begin_fight(i:int) -> void:
 	if yard.pending>=0 or i<0 or i>5 or not yard.available(i): return
 	active_levels=yard.loadout()
 	night_level=yard.mod
-	rig.battle_reset(i,active_levels[0],active_levels[1],active_levels[2])
+	rig.battle_reset(i,active_levels[0],active_levels[1],active_levels[2],yard.wins[i])
 	order=rig.jobs[18]
 	night_tab=0 if i<3 else 1
 	night_first=false
@@ -1687,8 +1687,15 @@ func night_summary() -> String:
 	if night_tab==2: return "Blueprints are permanent. One prototype can power your Overdrive and Night Market runs."
 	if night_tab==0:
 		if yard.wanted>=0: return "Double bounty on %s until you beat it or finish another Overdrive run."%yard.contracts[yard.wanted].name
-		return "Cut the two armor locks, then rescue the core. Win to claim the blueprint and cash bounty."
-	return "Race the other owners on matching machines. Your final haul must beat theirs."
+		if has_print(0): return "Every win pays salvage and gear bonuses. Every fourth Overdrive run posts a double boss bounty."
+		return "Cut both armor locks and catch the core. The first win pays a bounty and unlocks a blueprint."
+	return "Beat the owner’s haul. Each win banks your salvage and rotates the board. One rematch bounty per rival at a time."
+
+func rematch_offer(i:int) -> String:
+	if i<3: return "Every fourth Overdrive run posts a double boss bounty."
+	var amount:int=yard.contracts[i].bounty
+	if yard.cup_bounties[i-3]: return "Win the rematch for an extra $%d."%amount
+	return "Win %s to add a $%d bounty."%[pit_view.pit.cups[i-3].name,amount]
 
 func draw_night() -> void:
 	box(0,0,1360,800,INK)
@@ -1739,8 +1746,12 @@ func hunt_card(i:int) -> void:
 	plate(r.grow(-3),Color("#14132cfa"),14)
 	if menu_key==210+i: draw_rect(r.grow(3),SNOW,false,3)
 	text(x+21,229,item.tag.to_upper(),19,c,TITLE,0,201)
-	var bounty:String="2X BOUNTY   $%d"%yard.bounty(i) if yard.wanted==i else "+$%d"%yard.bounty(i)
-	text(x+363,231,bounty,22 if yard.wanted==i else 24,GOLD,TITLE,2,140)
+	var amount:int=yard.bounty(i)
+	var bounty:="NO BOUNTY"
+	if amount>0:
+		var kind:="2X" if yard.wanted==i else "CUP" if has_print(i) else "FIRST WIN"
+		bounty="%s   +$%d"%[kind,amount]
+	text(x+363,231,bounty,22,GOLD if amount else FOG,TITLE,2,140)
 	for radius in [99,94,88]:
 		draw_circle(Vector2(center,337),radius,Color(c,.09),true,-1,true)
 	for side in [-1,1]:
@@ -1756,6 +1767,7 @@ func hunt_card(i:int) -> void:
 	text(center,462,item.name.to_upper(),40,SNOW,TITLE,1,342)
 	text(center,495,challenge.tip,17,c,UI,1,342)
 	var subline:String="Core + $%d salvage"%challenge.target if boss else item.quote
+	if not boss and (has_print(i) or yard.cup_bounties[i-3]): subline=rematch_offer(i)
 	text(center,523,subline,16,FOG,UI,1,344)
 	plate(Rect2(x+19,539,346,57),Color("#1c2745"))
 	icon("plan%d"%i,Vector2(x+52,568),46)
@@ -1763,6 +1775,7 @@ func hunt_card(i:int) -> void:
 	text(x+89,586,yard.designs[i].name.to_upper(),22,SNOW,TITLE,0,223)
 	if yard.wins[i]>0: text(x+350,579,"%d W"%yard.wins[i],20,AQUA,TITLE,2,49)
 	var action:String=("REMATCH" if has_print(i) else ("HUNT BOSS" if boss else "CHALLENGE"))
+	if not boss and has_print(i): action+="    /    BOARD %d OF 3"%(1+yard.wins[i]%3)
 	if not opened: action="BEAT %s FIRST"%yard.contracts[i-1].name.to_upper()
 	plate(Rect2(x+19,611,346,56),c.lightened(.23) if hot else c if opened else STEEL)
 	text(center,648,action,25,INK if opened else FOG,TITLE,1,325)
@@ -1799,8 +1812,8 @@ func plan_card(i:int) -> void:
 func fight_panel() -> void:
 	var i:int=rig.battle
 	var c:Color=FOE_TINT[i]
-	text(28,165,"BOSS HUNT" if boss_match() else "RIVAL YARD",19,c,TITLE)
-	text(370,165,"BOUNTY   +$%d"%night_bounty,19,GOLD,TITLE,2)
+	text(28,165,"BOSS HUNT" if boss_match() else "RIVAL   /   BOARD %d"%order.board,19,c,TITLE)
+	text(370,165,"BOUNTY   +$%d"%night_bounty if night_bounty else "NO BOUNTY",19,GOLD if night_bounty else FOG,TITLE,2)
 	text(28,209,yard.contracts[i].name.to_upper(),37,SNOW,TITLE,0,343)
 	if boss_match():
 		var clue: String="Cut armor %d and %d. Catch core %d."%[rig.shields[0]+1,rig.shields[1]+1,rig.core+1]
@@ -1868,19 +1881,31 @@ func fight_result() -> void:
 	plate(Rect2(318,55,724,630),Color("#101b32"),19)
 	text(680,107,"NIGHT MARKET    /    "+yard.contracts[i].name.to_upper(),25,FOE_TINT[i],TITLE,1)
 	if rig.won:
-		text(680,174,"BLUEPRINT RECOVERED" if night_first else "BOUNTY COLLECTED",49,GOLD,TITLE,1)
+		var outcome:="BOUNTY COLLECTED" if night_bounty else "SALVAGE BANKED"
+		text(680,174,"BLUEPRINT RECOVERED" if night_first else outcome,49,GOLD,TITLE,1)
 		var width:=177.0+sin(elapsed*9)*exp(-elapsed*3)*36
 		for k in 16:
 			var a:=k*TAU/16+t*.3
 			var pos:=Vector2(680,283)+Vector2(cos(a)*150,sin(a)*90)
 			diamond(pos,4+sin(a*3+t*3)*2,GOLD)
-		icon("plan%d"%i,Vector2(680,283),width)
-		text(680,421,reward.name.to_upper(),40,SNOW,TITLE,1)
-		text(680,456,reward.detail,21,FOG,UI,1)
-		var report:String="$%d salvage    +    $%d bounty"%[rig.score,night_bounty]
+		if night_first:
+			icon("plan%d"%i,Vector2(680,283),width)
+			text(680,421,reward.name.to_upper(),40,SNOW,TITLE,1)
+			text(680,456,reward.detail,21,FOG,UI,1)
+		else:
+			if boss_match(): draw_texture_rect(sprites["boss%d_head"%i],Rect2(569,200,222,165),false)
+			else: icon("rival%d"%(i-3),Vector2(680,283),166)
+			var margin:String="CORE SAVED" if boss_match() else "WON BY $%d"%(rig.score-rig.ghost[2])
+			var target:String="Quota   $%d"%order.target if boss_match() else "Rival   $%d"%rig.ghost[2]
+			text(680,421,margin,40,SNOW,TITLE,1)
+			text(680,456,"Your haul   $%d     /     "%rig.score+target,21,FOG,UI,1)
+		var report:String="$%d salvage"%rig.score
+		if night_bounty: report+="    +    $%d bounty"%night_bounty
 		if night_premium>0: report+="    +    $%d prototype"%night_premium
-		text(680,515,report,19,FOG,UI,1,633)
-		text(680,561,"+$%d BANKED     /     WALLET   $%d"%[night_bank,yard.cash],32,c,TITLE,1)
+		text(680,500,report,19,FOG,UI,1,633)
+		text(680,541,"+$%d BANKED     /     WALLET   $%d"%[night_bank,yard.cash],32,c,TITLE,1)
+		var next_board:String="" if boss_match() else "Board %d next. "%(1+yard.wins[i]%3)
+		text(680,580,next_board+rematch_offer(i),18,AQUA,UI,1,643)
 	else:
 		text(680,190,"CORE ESCAPED" if boss_match() and not rig.captured else "SHORT HAUL",60,RED,TITLE,1)
 		if boss_match():
@@ -1890,7 +1915,8 @@ func fight_result() -> void:
 		text(680,449,"$%d  /  $%d"%[rig.score,order.target],48,SNOW,TITLE,1)
 		var retry_tip:String="Cut the armor first, then steer the core into a side bin." if boss_match() else "Cut the green fuse first and catch the three linked pieces."
 		text(680,505,retry_tip,19,FOG,UI,1,640)
-		text(680,556,"Free rematch. Your cash and streak are safe.",18,AQUA,UI,1)
+		var retry:String="The $%d bounty is still open."%night_bounty if night_bounty else "Your cash and streak are safe."
+		text(680,556,"Free retry. "+retry,18,AQUA,UI,1)
 	button(NIGHT_RETRY,"REMATCH" if rig.won else "HOW TO PLAY",209,STEEL,SNOW,24)
 	button(NIGHT_ACTION,"BLACK MARKET" if rig.won else "TRY AGAIN",40,NIGHT_PINK if rig.won else GOLD,INK,26)
 	button(NIGHT_OFFICE,"VIEW CONTRACTS",200,STEEL,SNOW,23)

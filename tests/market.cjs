@@ -46,14 +46,19 @@ assert.deepEqual(y.loadout(),[0,1,0])
 assert(y.forge(0));assert.equal(y.mod,-1)
 assert(y.forge(0));assert.equal(y.cash,purse+690)
 const restored=new Yard(y.dump());assert.deepEqual(restored.dump(),y.dump())
-crown(restored);assert.equal(restored.paid,690)
+crown(restored);assert.equal(restored.paid,390)
+const posted=new Yard({wins:[1],wanted:0})
+crown(posted,false)
+assert.equal(posted.bounty(0),600)
+crown(posted);assert.equal(posted.paid,990)
+crown(posted);assert.equal(posted.paid,390)
 const rich=new Yard({wins:[1,1,1,1,1,1],cash:10000})
 const poor=new Yard({wins:[1]});assert(!poor.forge(0));assert.equal(poor.cash,0)
 for(const [k,bonus] of [[0,1,0],[0,0,1],[1,0,0],[0,0,0],[0,1,1],[0,0,0]].entries()){
  assert(rich.forge(k));assert.deepEqual(rich.loadout(),bonus)
  if(k===3||k===5){
   crown(rich);assert.equal(rich.premium,k===3?100:250)
-  assert.equal(rich.paid,690+rich.premium)
+  assert.equal(rich.paid,390+rich.premium)
   crown(rich,false);assert.equal(rich.paid,0);assert.equal(rich.premium,0)
  }
 }

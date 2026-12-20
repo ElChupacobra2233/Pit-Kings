@@ -45,6 +45,7 @@ class Yard{
   this.builds=vector('builds',3,b=>this._preset(b))
   this.cups=vector('cups',3,n=>Number.isSafeInteger(n)&&n>0?n:0)
   for(let i=1;i<3;i++)if(!this.cups[i-1])this.cups[i]=0
+  this.cup_bounties=this.cups.map((n,i)=>n>0&&Array.isArray(data.cup_bounties)&&data.cup_bounties[i]===true)
   this.retire()
   if(this.cup_open(data.tier)&&[0,1,2].includes(data.bout)){
    this.tier=data.tier;this.bout=data.bout
@@ -58,7 +59,7 @@ class Yard{
   const {wanted,mod,deal}=this
   return {spares:this.spares.map(p=>({...p})),spare_serial:this.spare_serial,
    callsign:this.callsign,paint:this.paint,builds:this.builds.map(b=>b.fit?{...b,fit:[...b.fit]}:{}),
-   rack:this.rack.map(row=>row.slice()),fit:[...this.fit],cups:[...this.cups],tier:this.tier,bout:this.bout,
+   rack:this.rack.map(row=>row.slice()),fit:[...this.fit],cups:[...this.cups],cup_bounties:[...this.cup_bounties],tier:this.tier,bout:this.bout,
    wins:[...this.wins],built:[...this.built],wanted,mod,deal,rank,high,seed,expansion,spins,pots,cash,unlocked,pending,levels:[...levels],cleared:[...cleared],best:[...best],installed:[...installed],seen:[...seen]}
  }
  mount(slot,family){
@@ -124,6 +125,8 @@ class Yard{
   else{
    this.cash+=pit.cups[this.tier].prize
    this.cups[this.tier]++
+   // A cup sponsors one rematch win. Further cups cannot stack the bounty.
+   this.cup_bounties[this.tier]=true
    this.retire()
   }
   return true
@@ -217,7 +220,11 @@ class Yard{
  }
  available(i){return Number.isInteger(i)&&i>=0&&i<6&&(i%3===0||this.wins[i-1]>0)}
  price(i){return this.designs[i]?.price*(this.deal===i ? .75 : 1)||0}
- bounty(i){return (this.contracts[i]?.bounty||0)*(this.wanted===i?2:1)}
+ bounty(i){
+  if(!Number.isInteger(i)||i<0||i>=this.contracts.length)return 0
+  if(this.wanted===i)return 2*this.contracts[i].bounty
+  return this.wins[i]===0||(i>=3&&this.cup_bounties[i-3])?this.contracts[i].bounty:0
+ }
  forge(i){
   if(this.pending!==-1||!this.wins[i]||!this.available(i))return false
   if(!this.built[i]){
@@ -246,7 +253,11 @@ class Yard{
     this.cash+=this.paid
    }
    if(id>=0){
-    if(r.won){this.wins[id]++;if(this.wanted===id)this.wanted=-1}
+    if(r.won){
+     if(id>=3&&this.wins[id]>0)this.cup_bounties[id-3]=false
+     this.wins[id]++
+     if(this.wanted===id)this.wanted=-1
+    }
     return r.won
    }
    this.spins++;if(r.jackpot)this.pots++
