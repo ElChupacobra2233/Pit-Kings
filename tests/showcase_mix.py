@@ -1,4 +1,4 @@
-"""Score native captures with Scrap Circuit and the exact queued game cues."""
+"""Score native captures with the original music and exact queued game cues."""
 import argparse
 import json
 from math import gcd
@@ -40,7 +40,11 @@ def score(audio):
 
 def mix(audio, edit):
     freight = edit.get("freight", False)
-    if freight:
+    roll_call = edit.get("roll_call", False)
+    if roll_call:
+        # Window Lights is exactly twelve bars. Keep its complete train pass.
+        music = read(audio / "platform.wav")
+    elif freight:
         # Let the radio, coupler and answering horn carry the reveal.
         # Bring back the arena at bar seven, in time for the pit broadcast.
         bar = int(1.6 * RATE)
@@ -59,6 +63,12 @@ def mix(audio, edit):
     names = [row[1] for row in events]
     required = ("radio", "hatch", "freight", "champ", "sever", "crash") if freight else (
         "jackpot", "sever", "champ", "weld", "sell", "crash")
+    if roll_call:
+        required = ("train", "roll0", "win", "roll5", "homesix", "radio")
+        assert [names.count(cue) for cue in ("cut", "pulse", "bank", "homesix")] == [9, 3, 9, 1]
+        assert [(f, key) for f, key, _, _ in events if key in required] == [
+            (0, "train"), (150, "roll0"), (425, "win"), (525, "roll5"),
+            (675, "homesix"), (675, "roll5"), (762, "radio")]
     for cue in required:
         assert cue in names, f"No {cue} event in native capture"
 
@@ -68,6 +78,10 @@ def mix(audio, edit):
     # Several bank tones can coincide with the chain bonus on the same tick.
     # Leave the strongest transients for the heavy hit and the flying joint.
     trim = {"bell": -3.5, "bank": -3, "jackpot": -1.5, "sever": 1}
+    if roll_call:
+        pans.update(train=-.14, roll0=.18, roll5=.17, radio=.22)
+        trim.update(train=-5, sell=-8, toggle=-3, roll0=5, roll5=3, radio=4,
+                    win=-2, homesix=1.5, cut=-3.5, pulse=-3, hit=0, bank=-4.5)
     cues = {name: read(audio / f"{name}.wav") for name in set(names)}
     effects = np.zeros((len(music), 2))
     duck = np.ones(len(music))
@@ -84,6 +98,17 @@ def mix(audio, edit):
         end = min(len(music), start + len(clip))
         cue = clip[:end-start] * 10 ** ((db + 4 + trim.get(name, 0)) / 20)
         pan = pans.get(name, 0)
+        if roll_call:
+            if name in ("pulse", "bank"):
+                pan = -.17 if frame < 350 or 600 <= frame < 665 else .23
+            if name == "roll5" and frame == 675:
+                cue *= .49  # Leave room for the six-note homecoming.
+            if name in ("roll0", "roll5", "win", "homesix", "radio"):
+                # Make space before the first transient, release after the phrase.
+                a, b = start - RATE // 16, end + RATE // 3
+                curve = np.interp(np.arange(a, b), [a, start, end - RATE // 12, b],
+                                  [1, .55, .55, 1])
+                duck[a:b] = np.minimum(duck[a:b], curve)
         effects[start:end] += cue[:, None] * np.sqrt([1-pan, 1+pan])
         if name in ("jackpot", "champ", "sever", "crash", "smash", "weld"):
             length = min(end-start, RATE)

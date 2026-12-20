@@ -4,7 +4,7 @@
 # Movie capture also needs FFmpeg with libx264, ffprobe, NumPy and SciPy.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-usage='Usage: bash scripts/showcase.sh [--freight] [output.mp4 | --check | --stills directory]'
+usage='Usage: bash scripts/showcase.sh [--freight | --roll-call] [output.mp4 [--stills directory] | --check | --stills directory]'
 variant=()
 frames=1248
 default_output=Pit-Kings.mp4
@@ -13,14 +13,22 @@ if [[ ${1:-} == --freight ]]; then
   frames=1632
   default_output=Return-to-Sender.mp4
   shift
+elif [[ ${1:-} == --roll-call ]]; then
+  variant=(--roll-call)
+  frames=900
+  default_output=Roll-Call.mp4
+  shift
 fi
 mode=movie
+stills=
 output=${1:-"$root/build/$default_output"}
 case "$output" in
   --check) mode=check ;;
-  --stills) mode=stills; output=${2:?"$usage"} ;;
+  --stills) mode=stills; stills=${2:?"$usage"} ;;
   --help|-h) echo "$usage"; exit 0 ;;
-  *.mp4) ;;
+  *.mp4)
+    if [[ ${2:-} == --stills ]]; then stills=${3:?"$usage"}; fi
+    ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac
 case "$(godot --version)" in
@@ -47,7 +55,7 @@ import sys
 src, dst = map(Path, sys.argv[1:])
 copytree(src / "CutForParts", dst / "CutForParts", ignore=ignore_patterns(".godot"))
 PY
-cp "$root/tests/showcase.gd" "$work/"
+cp "$root/tests/showcase.gd" "$root/tests/routes.json" "$work/"
 project="$work/CutForParts"
 if ! godot --headless --path "$project" --import > "$work/import.log" 2>&1 || grep -Eq 'SCRIPT ERROR|ERROR:' "$work/import.log"; then
   cat "$work/import.log" >&2
@@ -67,21 +75,22 @@ if command -v xvfb-run >/dev/null; then
   display=(xvfb-run -a -n 96 -s '-screen 0 1920x1080x24')
   export LP_NUM_THREADS=2
 fi
-capture="--capture=$work"
-if [[ $mode == stills ]]; then
+capture=()
+if [[ $mode == movie ]]; then capture+=("--capture=$work"); fi
+if [[ -n $stills ]]; then
   mkdir "$work/stills"
-  capture="--stills=$work/stills"
+  capture+=("--stills=$work/stills")
 fi
 "${display[@]}" godot --path "$project" --resolution 1836x1080 --audio-driver Dummy \
-  --fixed-fps 30 --script ../showcase.gd -- "${variant[@]}" "$capture" 2>&1 | tee "$work/capture.log"
+  --fixed-fps 30 --script ../showcase.gd -- "${variant[@]}" "${capture[@]}" 2>&1 | tee "$work/capture.log"
 check_run "$work/capture.log"
-if [[ $mode == stills ]]; then
+if [[ -n $stills ]]; then
   images=("$work/stills/"*.png)
   [[ ${#images[@]} == 18 ]]
-  mkdir -p "$output"
-  cp "${images[@]}" "$output/"
-  printf 'Captured 18 native PNGs in %s\n' "$output"
-  exit 0
+  mkdir -p "$stills"
+  cp "${images[@]}" "$stills/"
+  printf 'Captured 18 native PNGs in %s\n' "$stills"
+  if [[ $mode == stills ]]; then exit 0; fi
 fi
 python3 "$root/tests/showcase_mix.py" "$project/audio" "$work/events.json" "$work/mix.wav"
 ffmpeg -loglevel error -y -i "$work/picture.mp4" -i "$work/mix.wav" -c:v copy \

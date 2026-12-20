@@ -21,6 +21,18 @@ const FREIGHT_STILLS := {
 	984: "13-Porter", 1070: "14-Decision", 1170: "15-Relay", 1256: "16-Tesla",
 	1383: "17-Refund", 1575: "18-Knockout"
 }
+# Window Lights. Twelve bars in 3/4 at 72 BPM, 25 frames to the beat.
+const ROLL_STILLS := {
+	5: "01-Night-Train", 70: "02-Signal", 137: "03-Empty-Cars",
+	180: "04-Lamp-Gang", 257: "05-First-Light", 276: "06-Arm",
+	293: "07-Pulse", 317: "08-Salvage", 342: "09-Motor",
+	362: "10-All-Clear", 390: "11-Turbine", 420: "12-Banked",
+	471: "13-Night-Rate", 563: "14-Boiler-Choir", 627: "15-Stacks",
+	672: "16-Both-Bins", 727: "17-Hold-Order", 833: "18-Car-Seven"
+}
+var roll_call := false
+var routes: Array
+var images := STILLS
 var freight:=false
 var duration:=104*BEAT
 
@@ -40,6 +52,11 @@ func _initialize():
 		if arg=="--freight":
 			freight=true
 			duration=136*BEAT
+			images=FREIGHT_STILLS
+		if arg=="--roll-call":
+			roll_call=true
+			duration=36*25
+			images=ROLL_STILLS
 		if arg.begins_with("--capture="): out = arg.trim_prefix("--capture=")
 		if arg.begins_with("--stills="): stills = arg.trim_prefix("--stills=")
 	run.call_deferred()
@@ -100,11 +117,13 @@ func skip(ticks: int):
 	voice = game.sound_id
 
 func take(beat: float, ticks := 4):
-	check(frame < beat * BEAT, "Non-increasing edit point")
-	while frame < beat * BEAT:
+	await take_to(roundi(beat * BEAT), ticks)
+
+func take_to(limit: int, ticks := 4):
+	check(frame < limit, "Non-increasing edit point")
+	while frame < limit:
 		advance(ticks)
 		var record := not encoder.is_empty()
-		var images:=FREIGHT_STILLS if freight else STILLS
 		var still := not stills.is_empty() and images.has(frame)
 		if record: sounds()
 		if record or still:
@@ -147,7 +166,7 @@ func run():
 	game.set_process(false)
 	game.set_process_input(false) # Script sends real events directly to _input.
 	pit = game.pit_view.pit
-	game.yard.seed = 49 # Signal Ox. No inventory, currency or equipment edits.
+	if not roll_call: game.yard.seed = 49 # Signal Ox. No inventory, currency or equipment edits.
 	game.rng.seed = 77423
 	await process_frame
 	if not out.is_empty():
@@ -155,7 +174,8 @@ func run():
 		voice = game.sound_id
 		start_encoder()
 
-	if freight: await return_to_sender()
+	if roll_call: await window_lights()
+	elif freight: await return_to_sender()
 	else: await payback()
 	await finish()
 
@@ -287,6 +307,103 @@ func return_to_sender():
 	await take(136)
 	check(pit.won and pit.hp==69 and pit.condition==90,"Clean final")
 	check(game.yard.cash==4660 and game.yard.cups[1]==1,"One broadcast prize")
+
+# Play the standard route through a job omitted from this edit.
+# Only the ordinary keyboard controls can spend, restore or earn a stop.
+func haul(n: int):
+	check(game.screen=="play" and game.rig.job==n, "Expected order %d" % (n+1))
+	var moves: Dictionary = routes[n]
+	var pulse: Array = moves.pulse
+	skip(97)
+	for side in moves.flips: key(KEY_Q if side==0 else KEY_E)
+	for j in moves.order.size():
+		key(KEY_1+int(moves.order[j]))
+		if not pulse.is_empty() and j==pulse[0]:
+			advance(int(pulse[1]))
+			key(KEY_A if pulse[2]<0 else KEY_D)
+		skip(780)
+	check(game.screen=="choice" and game.rig.won and game.rig.settled, "Won order %d" % (n+1))
+
+func next_stop():
+	key(KEY_S)
+	skip(46)
+	key(KEY_ENTER)
+
+func catch_three(job: int, limit: int, commands: Array):
+	check(game.screen=="play" and game.rig.job==job, "Expected filmed job %d" % (job+1))
+	for command in commands:
+		check(command[0]>=frame, "Command out of order")
+		if command[0]>frame: await take_to(command[0])
+		key(command[1])
+	await take_to(limit)
+	check(game.rig.won and game.rig.score==455 and game.rig.caught.size()==3, "Three live catches")
+	advance(180) # Cut from the last landing past the wait for the sale prompt.
+	check(game.rig.settled and game.screen=="choice", "Pay once")
+
+func window_lights():
+	var path: String = get_script().resource_path.get_base_dir().path_join("routes.json")
+	routes = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var y = game.yard
+	check(game.screen=="lot" and y.cash==0 and y.count()==0, "Start a new yard")
+	for n in 18:
+		key(KEY_C)
+		haul(n)
+		key(KEY_S if y.installed[y.pending] else KEY_I)
+		if n<17: key(KEY_L)
+	check(game.screen=="ending" and y.complete() and y.cash==10640, "Restored Iron Valley")
+	await take_to(125)
+	button(804,false)
+	await take_to(150)
+	button(804)
+	check(game.screen=="roll" and game.roll.crew==0 and y.crews_home()==0, "Nell's distress call")
+	await take_to(250)
+
+	# Pull three pieces left together, then reverse the magnet on the third stop.
+	key(KEY_ENTER)
+	await catch_three(0,350,[[254,KEY_E],[258,KEY_3],[272,KEY_5],[284,KEY_4],[285,KEY_A]])
+	next_stop()
+	haul(9)
+	next_stop()
+	key(KEY_Q)
+	key(KEY_E)
+	skip(97)
+	await catch_three(16,425,[[350,KEY_4],[356,KEY_3],[361,KEY_5],[377,KEY_D]])
+	key(KEY_S)
+	check(game.screen=="result" and game.roll.receipt.returned and y.crews_home()==1, "Nell's slip")
+	await take_to(525)
+	key(KEY_ENTER)
+
+	# Every stop between the first slip and the last call is still played.
+	for i in range(1,5):
+		key(KEY_ENTER)
+		key(KEY_ENTER)
+		for job in y.manifests[i].jobs:
+			haul(job)
+			next_stop()
+		check(game.screen=="roll" and y.crews_home()==i+1, "Homecoming %d" % (i+1))
+	skip(46)
+	key(KEY_ENTER)
+	check(game.roll.crew==5, "Boiler Choir on the line")
+	await take_to(600)
+	key(KEY_ENTER)
+	for job in [5,11]:
+		haul(job)
+		next_stop()
+	key(KEY_Q)
+	key(KEY_E)
+	skip(97)
+	await catch_three(14,675,[[600,KEY_4],[612,KEY_3],[617,KEY_5],[659,KEY_A]])
+	key(KEY_S)
+	advance(46)
+	key(KEY_ENTER)
+	check(game.screen=="roll" and y.crews_home()==6 and game.roll.crew==5, "One dark seal")
+	check(y.cash==23155 and y.levels==[0,0,0] and y.expansion==0, "36 earned hauls, starter gear")
+	await take_to(750)
+	button(836,false)
+	await take_to(762)
+	button(836)
+	check(game.screen=="roll" and game.roll.crew==6 and y.dispatch.active==-1, "Porter's clue")
+	await take_to(duration)
 
 func payback():
 	pointer(Vector2(480, 608), true)
@@ -434,7 +551,7 @@ func finish():
 		while OS.is_process_running(encoder.pid): await process_frame
 		check(OS.get_process_exit_code(encoder.pid) == 0, "FFmpeg encoding failed")
 		var file := FileAccess.open(out.path_join("events.json"), FileAccess.WRITE)
-		file.store_string(JSON.stringify({"frames":frame, "fps":FPS, "events":events, "freight":freight}))
+		file.store_string(JSON.stringify({"frames":frame, "fps":FPS, "events":events, "freight":freight, "roll_call":roll_call}))
 		file.close()
 	for ext in ["", ".bak"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.profile_path+ext))
