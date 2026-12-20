@@ -11,7 +11,7 @@ function railFight(i){
  halt()
  const q=pit.cue()
  fx(q.hot?'lf'+q.kind:'bell')
- ann('Last Freight. '+pit.enemy.name+'. '+railCall(q)+' T changes target. Keys 1 to 4 strike. Escape pauses.'+relayIntro())
+ ann('Last Freight. '+pit.enemy.name+'. '+railCall(q)+' '+fightHints()+' Escape pauses.'+relayIntro())
  return true
 }
 function railWatch(){
@@ -173,7 +173,7 @@ function railMove(i,running){
  rect(x,y,bw,bh,fill,on?W:'#304664',2,11)
  const top=y+bh*.245,z=m?39:31
  rect(x+13,top-z/2,z,z,ink,null,0,5)
- big(String(i+1),x+13+z/2,top,m?32:25,fill,'center')
+ big(fightTag(i),x+13+z/2,top,m?32:25,fill,'center',z-3)
  big(pit.moves[i].toUpperCase(),x+z+24,top,m?44:35,ink,'left',bw*.48)
  if(on){
   const tx=x+bw*.68
@@ -227,7 +227,7 @@ function railOverlay(x,y,bw,bh){
   wrap(tactic,mid,row(249),bw-84,m?35:29,m?47:37,W)
   rect(x+31,row(330),bw-62,row(455)-row(330),'#162f4b',null,0,7)
   big('JAB  ›  SMASH       SMASH  ›  GUARD       GUARD  ›  JAB',mid,row(364),m?36:30,G,'center',bw-87)
-  const tip=pad.active?'LB / RB to aim.':m?'Tap a target.':'T switches targets.'
+  const tip=pad.active?keymap.live.ring.slice(4).join(' / ')+' to aim.':m?'Tap a target.':fightTag(4)+' switches targets.'
   label('Counters add two charges. '+tip,mid,row(417),m?30:24,S,'center','Ui',bw-80)
   label('Leaving now resets this fight. No entry fee.',mid,row(505),m?33:25,W,'center','Ui',bw-58)
  }else{

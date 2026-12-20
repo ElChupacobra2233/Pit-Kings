@@ -95,14 +95,14 @@ func draw(v) -> void:
 	v.label(699,151,"%d / %d   IN STOCK"%[yard.spares.size(),yard.capacity],21,PALE,2)
 	v.label(1071,151,"$%d"%yard.cash,34,GOLD,2,390)
 	ui.box(285,170,788,2,LINE)
-	ui.button(BACK,"BACK",351,LINE,WHITE,23)
+	ui.button(BACK,ui.prompt("BACK","B    BACK"),351,LINE,WHITE,23)
 	if not serial:
 		var more:bool=not yard.spares.is_empty()
 		ui.cog(Vector2(680,310),86,MINT if sold else LINE,.46)
 		v.label(680,321,"$" if sold else "?",37,WHITE,1)
 		v.label(680,461,"SOLD   +$%d"%sold if sold else "NO SPARES YET",45,GOLD,1)
 		v.detail(680,508,buyer+" took the spare. Your fitted parts are safe." if sold else "Tear off a part you already own, then win the bout.",22,WHITE,1,757)
-		if more: ui.button(REPAIR,"N   NEXT SPARE",356,MINT,DARK,24)
+		if more: ui.button(REPAIR,ui.prompt("N   NEXT SPARE","NEXT SPARE"),356,MINT,DARK,24)
 		return
 	var item:Dictionary
 	var row:=0
@@ -114,8 +114,8 @@ func draw(v) -> void:
 	var q:Dictionary=yard.quote(serial)
 	var ink:Color=COLORS[item.rarity]
 	if yard.spares.size()>1:
-		ui.button(PREV,"<",352,LINE,WHITE,28)
-		ui.button(NEXT,">",353,LINE,WHITE,28)
+		ui.button(PREV,ui.prompt("<","LB"),352,LINE,WHITE,25)
+		ui.button(NEXT,ui.prompt(">","RB"),353,LINE,WHITE,25)
 	v.label(453,229,"PART   %02d / %02d"%[row+1,yard.spares.size()],24,PALE,1)
 	v.frame(Rect2(286,265,332,302),LINE,PANEL)
 	for r in [84,108,128]:
@@ -143,8 +143,8 @@ func draw(v) -> void:
 		v.label(1073,451,"$%d"%q.restored,25,WHITE,2)
 		v.detail(651,493,"Extra profit after fee",20,PALE)
 		v.label(1073,493,"+$%d"%(q.restored-q.cost-q.price),25,MINT,2)
-		ui.button(REPAIR,"R    REPAIR  $%d"%q.cost,354,MINT if yard.cash>=q.cost else LINE,DARK if yard.cash>=q.cost else WHITE,23)
+		ui.button(REPAIR,ui.prompt("R    REPAIR  $%d","REPAIR  $%d")%q.cost,354,MINT if yard.cash>=q.cost else LINE,DARK if yard.cash>=q.cost else WHITE,23)
 	else:
 		v.label(651,457,"FULLY RESTORED",28,MINT)
 	v.detail(651,551,message if message else "Only the spare leaves your garage.",17,GOLD if message else PALE,0,424)
-	ui.button(SELL,"S    SELL  +$%d"%q.price,355,GOLD,DARK,25)
+	ui.button(SELL,ui.prompt("S    SELL  +$%d","SELL  +$%d")%q.price,355,GOLD,DARK,25)

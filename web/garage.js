@@ -1,6 +1,15 @@
 // Pit Kings. Salvage is kept in Yard. A fight resolves only when the player
 // chooses a move. The presentation replays that turn before accepting another.
 let pit=new Pit()
+function fightTag(i){
+ const row=typeof keymap==='undefined'?null:keymap.live
+ if(row&&usingPad()&&row.ring[i]!==-1)return row.ring[i===4?5:i]
+ return row?row.fight[i]:'1234T'[i]
+}
+function fightHints(){
+ if(typeof keymap!=='undefined'&&usingPad())return keymap.live.ring.slice(4).join(' or ')+' to aim. Left and right select a move. A strikes.'
+ return fightTag(4)+' cycles body, arm and claw. '+[0,1,2,3].map(i=>fightTag(i)+' '+pit.moves[i]).join(', ')+'.'
+}
 const slots=['HEAD','MOTOR','ARM','CLAW']
 const familyInk=['#fec040','#ff894b','#8adfff','#a3f54c','#ffce57','#5ae4ff','#ff7758']
 const cupInk=['#ffbc46','#6ff5ed','#ff83bf']
@@ -49,7 +58,7 @@ function openRing(){
  beginRecording()
  shape='arena';ringPanel='';turnAt=-10;ringSound=0;focus=''
  save();fx('bell')
- ann('Bout '+(pit.bout+1)+' against '+pit.enemy.name+'. Incoming '+pit.moves[pit.intent]+'. T cycles body, arm and claw. 1 Jab, 2 Smash, 3 Guard, 4 Overdrive.'+
+ ann('Bout '+(pit.bout+1)+' against '+pit.enemy.name+'. Incoming '+pit.moves[pit.intent]+'. '+fightHints()+
   (broadcastFinal()?' Broadcast final. A 90% or better cut adds 10% to the purse.':'')+relayIntro())
 }
 function aimAt(slot){
@@ -766,7 +775,7 @@ function aimStrip(n,running){
  }
  if(!mob){
   rect(486,581,36,31,'#11283c','#61859a',2,5)
-  big('T',504,596,25,W,'center')
+  big(fightTag(4),504,596,25,W,'center',32)
   big('AIM',504,630,20,S,'center')
  }
  for(let slot=1;slot<=3;slot++){
@@ -852,7 +861,7 @@ function arenaDraw(){
   rect(bx,btop,bw,bh,can?(focus===id?W:c):'#19304a',can?W:'#304664',2,11)
   let fg=can?K:S
   rect(bx+15,btop+16,mob?43:32,mob?42:32,fg,null,0,6)
-  big(i+1+'',bx+(mob?36:31),btop+(mob?36:31),mob?33:24,can?c:K,'center')
+  big(fightTag(i),bx+(mob?36:31),btop+(mob?36:31),mob?33:24,can?c:K,'center',mob?38:29)
   big(titles[i],bx+bw/2+9,btop+bh*.345,mob?53:40,fg,'center',bw-(mob?128:91))
   const forecast=can&&p.rules===2?relayMove(i,bx+bw-(mob?37:29),btop+(mob?38:33)):''
   label(forecast||fns[i],bx+bw/2,btop+bh*.747,mob?33:24,fg,'center','Ui',bw-17)

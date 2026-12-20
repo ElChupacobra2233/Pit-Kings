@@ -211,6 +211,7 @@ func activate(ui,id:int) -> void:
 		509: open(ui,true)
 		510: confirm(ui)
 		511: preview_file(ui,ui.profile_path+".before-import",true)
+		512: ui.controls.open(ui)
 	ui.queue_redraw()
 
 func input(ui,e:InputEvent) -> bool:
@@ -225,7 +226,7 @@ func input(ui,e:InputEvent) -> bool:
 			JOY_BUTTON_LEFT_SHOULDER: k=KEY_I
 			JOY_BUTTON_Y: k=KEY_K
 			JOY_BUTTON_RIGHT_STICK: k=KEY_T
-			JOY_BUTTON_X: k=KEY_F
+			JOY_BUTTON_X: k=KEY_C if options else KEY_F
 			JOY_BUTTON_RIGHT_SHOULDER: k=KEY_O
 			JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP: k=KEY_LEFT
 			JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN: k=KEY_RIGHT
@@ -236,16 +237,18 @@ func input(ui,e:InputEvent) -> bool:
 		ui.advance_menu(-1 if back else 1)
 	elif k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
 		var fallback:=509 if staged else (505 if options else 504)
-		activate(ui,ui.menu_key if ui.menu_key>=0 else fallback)
+		if ui.menu_key==512 and e is InputEventJoypadButton: ui.controls.open(ui,true)
+		else: activate(ui,ui.menu_key if ui.menu_key>=0 else fallback)
 	elif not staged:
-		if k==KEY_F and not options:
+		if k==KEY_C and options: ui.controls.open(ui,e is InputEventJoypadButton)
+		elif k==KEY_F and not options:
 			leave(ui)
 			ui.workshop.open(ui)
 			ui.workshop.pad=e is InputEventJoypadButton
 		elif k==KEY_T and not options and ui.terminus.ready(ui.yard):
 			leave(ui)
 			ui.terminus.open(ui,-1,e is InputEventJoypadButton)
-		elif k==KEY_K and not options:
+		elif k==KEY_K and (not options or e is InputEventJoypadButton):
 			leave(ui)
 			ui.freight.open(ui)
 		elif k==KEY_I: open(ui)

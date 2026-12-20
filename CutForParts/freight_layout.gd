@@ -17,7 +17,7 @@ static func dock(ui,f) -> void:
 	ui.plate(r,ui.SNOW if ui.active(600) else col)
 	ui.plate(r.grow(-2),ui.STEEL if ui.active(600) else PANEL)
 	ui.icon("porter" if done else "dealer",p+Vector2(39,38),65)
-	ui.text(p.x+85,p.y+28,"K    /    "+("PORTER 7" if done else "PATCH"),21,col,ui.TITLE)
+	ui.text(p.x+85,p.y+28,ui.prompt("K    /    ","L3  ›  Y    /    ")+("PORTER 7" if done else "PATCH"),21,col,ui.TITLE)
 	ui.text(p.x+85,p.y+61,f.data[step].title,27,ui.SNOW,ui.TITLE,0,201)
 	for i in 6:
 		var a:=float(i%3)/2 if ui.reduced else .5+.5*cos(ui.t*5.5+i*1.4)
@@ -71,13 +71,13 @@ static func _cinema(ui,f) -> void:
 	ui.text(680,668,f.data.captions[caption],26,ui.SNOW,ui.UI,1,1120)
 	ui.box(498,696,364,4,ui.STEEL)
 	ui.box(498,696,364*clampf(f.time/(f.HATCH+f.TRAVEL),0,1),4,ui.GOLD)
-	ui.button(f.SKIP,"ENTER    SKIP",602,ui.STEEL,ui.SNOW,24)
+	ui.button(f.SKIP,ui.prompt("ENTER    SKIP","A    SKIP"),602,ui.STEEL,ui.SNOW,24)
 
 static func draw(ui,f) -> void:
 	_scene(ui,f)
 	ui.box(0,0,1360,115,Color("#030e1c9e"))
-	ui.button(f.LEAVE,"ESC    YARD",601,ui.STEEL,ui.SNOW,26)
-	ui.button(f.SOUND,"M   OFF" if ui.muted else "M   ON",22,ui.STEEL,ui.SNOW,22)
+	ui.button(f.LEAVE,ui.prompt("ESC    YARD","B    YARD"),601,ui.STEEL,ui.SNOW,26)
+	ui.button(f.SOUND,ui.prompt("M   ","")+("OFF" if ui.muted else "ON"),22,ui.STEEL,ui.SNOW,22)
 	if f.page=="reveal":
 		_cinema(ui,f)
 		return
@@ -106,7 +106,7 @@ static func draw(ui,f) -> void:
 	ui.text(235,622,who+"    /    "+("ON AIR" if routed else card.title),28,accent,ui.TITLE,0,limit)
 	ui.text(235,663,card.a,26,ui.SNOW,ui.UI,0,limit)
 	ui.text(235,697,card.b,26,ui.SNOW,ui.UI,0,limit)
-	ui.text(235,740,card.hint,20,accent,ui.UI,0,limit)
+	ui.text(235,740,ui.bindings.hint(f.page,card.hint,ui.pad_mode),20,accent,ui.UI,0,limit)
 	if choice:
 		for i in 2:
 			var b:Rect2=f.LEFT if i==0 else f.RIGHT
@@ -116,11 +116,11 @@ static func draw(ui,f) -> void:
 			ui.text(b.get_center().x,661,f.data.routes[i][0],29,fg,ui.TITLE,1,219)
 			ui.text(b.get_center().x,706,f.data.routes[i][1],19,fg,ui.UI,1,210)
 	elif routed:
-		ui.button(f.CHANGE,"C    CHANGE LINE",605,ui.STEEL,ui.SNOW,21)
-		ui.button(f.SHOW,"R    REPLAY",606,ui.STEEL,ui.SNOW,21)
-		ui.button(f.RELAY,card.action,602,accent,ui.INK,32)
+		ui.button(f.CHANGE,ui.prompt("C    CHANGE LINE","X    CHANGE LINE"),605,ui.STEEL,ui.SNOW,21)
+		ui.button(f.SHOW,ui.prompt("R    REPLAY","Y    REPLAY"),606,ui.STEEL,ui.SNOW,21)
+		ui.button(f.RELAY,ui.prompt("","A   ")+card.action,602,accent,ui.INK,32)
 	else:
 		ui.text(922,631,"LIFT CHECK",20,ui.FOG,ui.TITLE)
 		var steps:=[ui.yard.cleared[0],ui.yard.rack[3][3],ui.yard.viper_win,ui.yard.expansion>0]
 		for i in 4: ui.box(1063+56*i,617,49,12,ui.AQUA if steps[i] else EDGE)
-		ui.button(f.FOLLOW,"ENTER    "+card.action,602,accent,ui.INK,27)
+		ui.button(f.FOLLOW,ui.prompt("ENTER    ","A    ")+card.action,602,accent,ui.INK,27)

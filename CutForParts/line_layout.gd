@@ -22,7 +22,7 @@ static func dock(ui,f) -> void:
 	var r:Rect2=f.DOCK
 	var y=ui.yard
 	frame(ui,r,ui.SNOW if ui.active(700) else RIM,ui.STEEL if ui.active(700) else DARK)
-	ui.text(496,669,"F    SORTING LINE",25,ui.GOLD,ui.TITLE,0,147)
+	ui.text(496,669,ui.prompt("F    SORTING LINE","L3  ›  X    LINE"),25,ui.GOLD,ui.TITLE,0,147)
 	for i in 2:
 		var x:=684+i*108
 		ui.icon(ICON[i],Vector2(x,658),48)
@@ -50,6 +50,7 @@ static func status(ui,f) -> String:
 		return message
 	if y.foreman.mode!="off": return "Predicted routes. Moving a gate turns auto off."
 	if y.line.stock.has(y.line_cap()): return "Full bin. Spend stock before the next shift."
+	if ui.pad_mode: return "Up or down picks a gate. Left or right routes it."
 	return "Set the gates, then win a shift to fill your bins."
 
 static func header(ui,f) -> void:
@@ -60,8 +61,8 @@ static func header(ui,f) -> void:
 	ui.box(380,31,2,44,RIM)
 	ui.text(405,60,status(ui,f),21,ui.GOLD if f.tip_time>0 else ui.FOG,ui.UI,0,458)
 	ui.text(1041,67,"$%d"%ui.yard.cash,44,ui.GOLD,ui.TITLE,2,162)
-	ui.button(f.MUTE,"M" if not ui.muted else "OFF",22,ui.STEEL,ui.SNOW,23)
-	ui.button(f.BACK,("B" if f.pad else "ESC")+("    YARD" if f.page=="workshop" else "    BACK"),701,ui.STEEL,ui.SNOW,23)
+	ui.button(f.MUTE,ui.prompt("M","ON") if not ui.muted else "OFF",22,ui.STEEL,ui.SNOW,23)
+	ui.button(f.BACK,("B" if ui.pad_mode else "ESC")+("    YARD" if f.page=="workshop" else "    BACK"),701,ui.STEEL,ui.SNOW,23)
 
 static func gate(ui,f,which:int,bin:int) -> void:
 	var y:=280+which*162
@@ -93,7 +94,7 @@ static func gate(ui,f,which:int,bin:int) -> void:
 	ui.plate(r.grow(-3),ui.STEEL if highlighted else HULL)
 	ui.plate(Rect2(349,y-25,40,50),RIM)
 	ui.plate(Rect2(351,y-23,36,46),DARK)
-	ui.text(369,y+12,"A" if f.pad and f.focus==which else str(which+1),32,ui.SNOW,ui.TITLE,1)
+	ui.text(369,y+12,"A" if ui.pad_mode and f.focus==which else str(which+1),32,ui.SNOW,ui.TITLE,1)
 	ui.icon("robot_head" if which else "robot_claw",Vector2(437,y),76)
 	ui.text(485,y-1,"HEADS" if which else "CLAWS",32,ui.SNOW,ui.TITLE)
 	ui.text(485,y+30,BIN[bin],24,COLOR[bin],ui.TITLE,0,120)
@@ -153,8 +154,8 @@ static func card(ui,f,is_part:bool) -> void:
 	var center:=Vector2(1033,257)
 	if is_part:
 		ui.button(Rect2(962,118,230,52),"X    BLUEPRINTS",712,ui.STEEL,tint,26)
-		ui.button(Rect2(1206,118,52,52),"<",710,ui.STEEL,ui.SNOW,32)
-		ui.button(Rect2(1266,118,52,52),">",711,ui.STEEL,ui.SNOW,32)
+		ui.button(Rect2(1206,118,52,52),ui.prompt("<","LB"),710,ui.STEEL,ui.SNOW,24 if ui.pad_mode else 32)
+		ui.button(Rect2(1266,118,52,52),ui.prompt(">","RB"),711,ui.STEEL,ui.SNOW,24 if ui.pad_mode else 32)
 		ui.draw_circle(center,70,DARK,true,-1,true)
 		ui.draw_arc(center,69,0,TAU,64,RIM,3,true)
 		ui.pit_view.part_thumb(f.slot(),f.family(),center,119)
@@ -175,8 +176,8 @@ static func card(ui,f,is_part:bool) -> void:
 	var label:="ALL PARTS BUILT" if is_part else "FOREMAN RESTORED"
 	var ready:bool=not complete and q.ready
 	if not complete:
-		var key:String="A" if f.pad else "ENTER"
-		if f.pad and f.focus in [0,1,2]: key=""
+		var key:String="A" if ui.pad_mode else "ENTER"
+		if ui.pad_mode and f.focus in [0,1,2]: key=""
 		if not is_part: key="Y"
 		label=("" if key.is_empty() else key+"    ")+("FABRICATE" if is_part else "RESTORE")+"    $%d"%q.cost
 		if q.reason=="owned": label="IN THE GARAGE"
@@ -200,8 +201,8 @@ static func receipt(ui,f) -> void:
 		words=[[],["“That’s my back sorted.","Now, about my back pay.”"],["“I can run those gates for you.”","Use Auto Setup on the line."],["“Lift’s clear. I’ve got the yard.”","Foreman Tin is back on shift."]][stage]
 	for i in 2: ui.text(605,378+32*i,words[i],23,ui.SNOW if i==0 else ui.FOG,ui.UI,0,429)
 	ui.text(605,477,"−%d PLATES     −%d WINDINGS     −$%d"%[q.plate,q.winding,q.cost],24,color,ui.TITLE,0,420)
-	ui.button(f.DISMISS,("B" if f.pad else "ESC")+"    BACK TO LINE",714)
-	ui.button(f.CONFIRM,("A" if f.pad else "ENTER")+("    YARD" if q.project else "    OPEN GARAGE"),715,color,ui.INK,24)
+	ui.button(f.DISMISS,("B" if ui.pad_mode else "ESC")+"    BACK TO LINE",714)
+	ui.button(f.CONFIRM,("A" if ui.pad_mode else "ENTER")+("    YARD" if q.project else "    OPEN GARAGE"),715,color,ui.INK,24)
 
 static func catalogue(ui,f) -> void:
 	frame(ui,Rect2(46,105,1268,671))
@@ -254,7 +255,7 @@ static func draw(ui,f) -> void:
 		gate(ui,f,i,bins[i])
 		bin_draw(ui,f,i)
 	if f.automatic:
-		ui.button(f.AUTO,("LS" if f.pad else "T")+"    "+priority_name(ui,f),713,DARK,ui.AQUA,24)
+		ui.button(f.AUTO,("L3" if ui.pad_mode else "T")+"    "+priority_name(ui,f),713,DARK,ui.AQUA,24)
 	card(ui,f,false)
 	card(ui,f,true)
 	if f.page!="workshop":

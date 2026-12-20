@@ -123,6 +123,7 @@ console.log('Web checks passed. Bundle syntax, '+count+' assets, 18 jobs, 6 cont
 JS
 node tests/yard_controls.cjs
 node tests/music.cjs
+node tests/bindings.cjs
 if [ "$mode" = web ]; then
   node tests/sever.cjs --web
   node tests/trade.cjs --web
@@ -168,6 +169,10 @@ godot_check controls --path CutForParts --script ../tests/yard_controls.gd
 cat controls.log
 godot_check first_light --path CutForParts --script ../tests/first_light.gd
 cat first_light.log
+godot_check bindings --path CutForParts --script ../tests/controls_ui.gd
+cat bindings.log
+godot_check pad_prompts --path CutForParts --script ../tests/pad_prompts.gd
+cat pad_prompts.log
 godot_check shop_input --path CutForParts --script ../tests/shop_input.gd
 cat shop_input.log
 godot_check roster --path CutForParts --script ../tests/roster.gd
@@ -199,6 +204,10 @@ godot_check packed_roster --main-pack "$work/build/CutForParts.pck" --script "$w
 cat packed_roster.log
 godot_check packed_intro --main-pack "$work/build/CutForParts.pck" --script "$work/tests/first_light.gd"
 cat packed_intro.log
+godot_check packed_bindings --main-pack "$work/build/CutForParts.pck" --script "$work/tests/controls_ui.gd"
+cat packed_bindings.log
+godot_check packed_pad_prompts --main-pack "$work/build/CutForParts.pck" --script "$work/tests/pad_prompts.gd"
+cat packed_pad_prompts.log
 godot_check packed_paint --main-pack "$work/build/CutForParts.pck" --script "$work/tests/paint_pack.gd"
 cat packed_paint.log
 godot_check packed_film --main-pack "$work/build/CutForParts.pck" --script "$work/tests/film_ui.gd"

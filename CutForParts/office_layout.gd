@@ -6,14 +6,14 @@ const EDGE:=Color("#3c5976")
 const RECTS:={
 	501:Rect2(252,62,314,68),502:Rect2(580,62,306,68),503:Rect2(900,62,208,68),
 	504:Rect2(280,391,800,80),
-	505:Rect2(252,158,420,69),506:Rect2(688,158,420,69),
+	505:Rect2(252,158,276,69),512:Rect2(542,158,276,69),506:Rect2(832,158,276,69),
 	507:Rect2(280,439,392,82),508:Rect2(688,439,392,82),
 	509:Rect2(252,617,420,85),510:Rect2(688,617,420,85),
 	511:Rect2(280,541,800,57)
 }
 
 static func controls(o) -> Dictionary:
-	var ids:Array=[509,510] if o.staged else ([505,506,507,508] if o.options else [504])
+	var ids:Array=[509,510] if o.staged else ([505,512,506,507,508] if o.options else [504])
 	if not o.staged:
 		if o.options and o.previous: ids.append(511)
 		if o.store and o.store.newer:
@@ -43,9 +43,9 @@ static func draw(ui,o) -> void:
 	if o.staged:
 		_compare(ui,o)
 		return
-	_button(ui,501,"JOURNAL    /    I",ui.AQUA if not o.options else Color.TRANSPARENT)
-	_button(ui,502,"OPTIONS    /    O",ui.AQUA if o.options else Color.TRANSPARENT)
-	_button(ui,503,"ESC    BACK")
+	_button(ui,501,ui.prompt("JOURNAL    /    I","LB    /    JOURNAL"),ui.AQUA if not o.options else Color.TRANSPARENT)
+	_button(ui,502,ui.prompt("OPTIONS    /    O","RB    /    OPTIONS"),ui.AQUA if o.options else Color.TRANSPARENT)
+	_button(ui,503,ui.prompt("ESC    BACK","B    BACK"))
 	if o.options: _options(ui,o)
 	else: _journal(ui,o)
 	var note:String=o.message
@@ -54,11 +54,11 @@ static func draw(ui,o) -> void:
 		if not ui.storage_ok:
 			color=ui.RED
 			note=ui.profile_store.warning() if ui.profile_store.newer else "Saving unavailable. Export a copy before quitting."
-		else: note="Progress saves on this computer." if o.options else "K or Y   Radio     /     F or X   Sorting line"
+		else: note="Progress saves on this computer." if o.options else ui.prompt("K or Y   Radio     /     F or X   Sorting line","Y   Radio     /     X   Sorting line")
 		if ui.storage_ok and not o.options and ui.terminus.ready(ui.yard):
-			note+="     /     T or R3   Last Freight"
+			note+=ui.prompt("     /     T   Last Freight","     /     R3   Last Freight")
 	ui.text(680,697,note,21,color,ui.UI,1,830)
-	ui.text(680,743,"Tab or D-pad to choose    /    Enter or A to select",17,ui.FOG,ui.UI,1,877)
+	ui.text(680,743,ui.prompt("Tab or D-pad to choose    /    Enter or A to select","D-pad to choose    /    A to select"),19,ui.FOG,ui.UI,1,877)
 
 static func _journal(ui,o) -> void:
 	var card:Dictionary=o.journal.page(ui)
@@ -87,8 +87,9 @@ static func _journal(ui,o) -> void:
 		ui.text(x,622,"%d / %d"%[counts[i],[18,6,28,3][i]],45,ui.SNOW,ui.TITLE,1)
 
 static func _options(ui,o) -> void:
-	_button(ui,505,"M    SOUND    /    "+("OFF" if ui.muted else "ON"))
-	_button(ui,506,"F2    MOTION    /    "+("LOW" if ui.reduced else "FULL"))
+	_button(ui,505,ui.prompt("M    SOUND    /    ","SOUND    /    ")+("OFF" if ui.muted else "ON"),Color.TRANSPARENT,24)
+	_button(ui,512,ui.prompt("C   CONTROLS   /   PAD X","X    CONTROLS"),Color.TRANSPARENT,24)
+	_button(ui,506,ui.prompt("F2    MOTION    /    ","MOTION    /    ")+("LOW" if ui.reduced else "FULL"),Color.TRANSPARENT,24)
 	_frame(ui,Rect2(252,253,856,376))
 	if ui.profile_store.newer:
 		ui.text(281,316,"NEWER SAVE PROTECTED",43,ui.GOLD,ui.TITLE)
@@ -124,7 +125,7 @@ static func _sorting(ui,d:Dictionary,x:int) -> void:
 
 static func _compare(ui,o) -> void:
 	ui.text(680,112,"UNDO LAST IMPORT?" if o.undo else "REPLACE YOUR SAVE?",52,ui.SNOW,ui.TITLE,1)
-	ui.text(680,154,"Sound and motion settings stay on this computer.",20,ui.FOG,ui.UI,1)
+	ui.text(680,154,"Controls, sound and motion stay on this computer.",20,ui.FOG,ui.UI,1)
 	for i in 2:
 		var x:=458+i*444
 		var d:Dictionary=o.staged.get_value("iron","yard") if i else ui.yard.dump()

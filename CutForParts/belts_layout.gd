@@ -48,7 +48,7 @@ static func opening(v) -> void:
 		if v.belts.rules.belt(i): n+=1
 	var r:Rect2=v.belts.OPEN
 	v.frame(r,v.GOLD,v.STEEL,470)
-	v.label(r.position.x+19,55,"C    CHAMPIONSHIPS",22,v.SNOW)
+	v.label(r.position.x+19,55,v.ui.prompt("C    CHAMPIONSHIPS","VIEW   BELTS"),22,v.SNOW)
 	v.label(r.end.x-18,55,"%d / 3"%n,21,v.GOLD,2)
 
 static func checkmark(v,point:Vector2,earned:bool,col:Color) -> void:
@@ -67,9 +67,9 @@ static func board(v,b) -> void:
 	ui.box(0,0,1360,94,v.INK)
 	ui.box(0,92,1360,3,v.GOLD)
 	v.label(28,62,"CHAMPIONSHIPS",44,v.GOLD)
-	v.detail(378,56,"Three rival stamps earn a belt.",21,v.SNOW)
-	ui.button(BACK,"C    FIGHT ROOM",471,v.STEEL,v.SNOW,23)
-	ui.button(REFIT,"G    REFIT",472,v.STEEL,v.SNOW,23)
+	v.detail(378,56,ui.prompt("Three rival stamps earn a belt.","LB  RB   Cup    /    D-pad + A   Select"),21,v.SNOW)
+	ui.button(BACK,ui.prompt("C    FIGHT ROOM","B    FIGHT ROOM"),471,v.STEEL,v.SNOW,23)
+	ui.button(REFIT,ui.prompt("G    REFIT","Y    REFIT"),472,v.STEEL,v.SNOW,23)
 	for i in 3:
 		var rect:=tier_rect(i)
 		var center:=rect.get_center()
@@ -82,7 +82,7 @@ static func board(v,b) -> void:
 		v.frame(rect,tint if selected else v.FRAME,Color("#142f48") if selected else PANEL,474+i)
 		if selected: ui.box(l+12,115,401,4,tint)
 		ui.plate(Rect2(l+18,131,39,35),tint if selected else v.STEEL)
-		v.label(l+38,156,["Q","W","E"][i],20,v.INK if selected else v.SNOW,1)
+		v.label(l+38,156,ui.prompt(["Q","W","E"][i],str(i+1)),20,v.INK if selected else v.SNOW,1)
 		v.label(l+72,157,b.rules.BELTS[i].to_upper(),26,v.SNOW)
 		var state:String="EARNED" if n==3 else ("%d / 3"%n if unlocked else "LOCKED")
 		v.label(r-19,156,state,21,tint if unlocked else v.FOG,2)
@@ -129,8 +129,8 @@ static func board(v,b) -> void:
 		v.label(849,y+47,rival.name.to_upper(),29,v.SNOW,0,253)
 		v.label(1239,y+44,"STAMPED" if cleared else ("OPEN" if offer.open else "LOCKED"),18,col if cleared else v.FOG,2)
 		checkmark(v,Vector2(1269,y+37),cleared,col)
-	var caption:="ENTER    /    GARAGE"
-	if offer.eligible: caption="ENTER    /    "+("REMATCH" if offer.stamped else "CHALLENGE")+"    "+p.cups[b.tier].bouts[b.rival].name.to_upper()
+	var caption:String=ui.prompt("ENTER    /    GARAGE","A    /    GARAGE")
+	if offer.eligible: caption=ui.prompt("ENTER    /    ","A    /    ")+("REMATCH" if offer.stamped else "CHALLENGE")+"    "+p.cups[b.tier].bouts[b.rival].name.to_upper()
 	ui.button(PLAY,caption,473,col if offer.eligible else v.STEEL,v.INK if offer.eligible else v.SNOW,25)
 
 static func arena(v,b,busy:bool) -> void:
@@ -141,7 +141,7 @@ static func arena(v,b,busy:bool) -> void:
 	if not data.possible:
 		var explain:String=data.reason
 		if v.pit.done: explain+="   /   Try another run."
-		else: ui.button(b.RESET,"R    RETRY TRIAL",484,v.STEEL,v.SNOW,18)
+		else: ui.button(b.RESET,ui.prompt("R    RETRY TRIAL","X    RETRY TRIAL"),484,v.STEEL,v.SNOW,18)
 		v.detail(43,644,"Trial missed    /    "+explain,19,v.FIRE,0,988)
 	else:
 		if busy and not v.pit.last.is_empty() and v.pit.last.broken>0: help="Clean break!    /    "+FINISH[b.tier]
@@ -186,6 +186,6 @@ static func result(v,b) -> void:
 	v.detail(680,514,message,22,tint,1,755)
 	v.detail(680,558,"Trial results never spend parts or change your cup record.",18,v.FOG,1,759)
 	ui.button(RETURN,"BELTS",480,v.STEEL,v.SNOW,23)
-	if current.success and b.next_open()>=0: ui.button(EXTRA,"N   NEXT RIVAL",481,tint,v.INK,23)
-	else: ui.button(EXTRA,"G   REFIT",483,v.STEEL,v.SNOW,23)
-	ui.button(AGAIN,"ENTER   RETRY",482,v.STEEL,v.SNOW,23)
+	if current.success and b.next_open()>=0: ui.button(EXTRA,ui.prompt("N   NEXT RIVAL","X   NEXT RIVAL"),481,tint,v.INK,23)
+	else: ui.button(EXTRA,ui.prompt("G   REFIT","Y   REFIT"),483,v.STEEL,v.SNOW,23)
+	ui.button(AGAIN,ui.prompt("ENTER   RETRY","A   RETRY"),482,v.STEEL,v.SNOW,23)

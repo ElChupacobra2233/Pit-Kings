@@ -67,7 +67,7 @@ function startTrial(){
  if(cup<2)pit.aim(cup+2)
  fx('bell')
  ann(offer.belt+' trial against '+pit.enemy.name+'. '+offer.goal+'. '+
-  (cup<2?ringTarget(pit.target)+' targeted.':'Press T to aim at either limb.')+' Incoming '+pit.moves[pit.intent]+'. C leaves.'+relayIntro())
+  (cup<2?ringTarget(pit.target)+' targeted.':'Press '+fightTag(4)+' to aim at either limb.')+' Incoming '+pit.moves[pit.intent]+'. C leaves.'+relayIntro())
 }
 function scoreTrial(){
  const trial=beltFight

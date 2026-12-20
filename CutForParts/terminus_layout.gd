@@ -17,7 +17,7 @@ static func dock(ui) -> void:
 	ui.plate(box,ui.SNOW if here else color)
 	ui.plate(box.grow(-2),ui.STEEL if here else PANEL)
 	ui.icon("porter" if ready else "marr",box.position+Vector2(40,38),66)
-	ui.text(1116,154,"T    /    LAST FREIGHT",21,color,ui.TITLE)
+	ui.text(1116,154,ui.prompt("T    /    LAST FREIGHT","L3  ›  R3   LAST FREIGHT"),21,color,ui.TITLE,0,200)
 	var title:String=ui.terminus.home_title(ui) if ready else ui.rail_series.offer(ui.yard,ui.rail_series.cleared).name.to_upper()
 	ui.text(1116,187,title,27,ui.SNOW,ui.TITLE,0,201)
 
@@ -73,8 +73,8 @@ static func draw(ui,f) -> void:
 		var message:="CAR 7    /    TRACK CLEAR" if ui.rail_series.cleared==3 else "CAR 7    /    NO PURSE OR SALVAGE"
 		ui.text(1027,60,message,21,ui.FOG,ui.TITLE,2,410)
 	else:
-		ui.button(f.HOME,("VIEW   " if f.controller else "R    ")+f.home_title(ui),906,ui.AQUA,ui.INK,24)
-	ui.button(f.LEAVE,"B    YARD" if f.controller else "ESC    YARD",901,ui.STEEL,ui.SNOW,24)
+		ui.button(f.HOME,("VIEW   " if ui.pad_mode else "R    ")+f.home_title(ui),906,ui.AQUA,ui.INK,24)
+	ui.button(f.LEAVE,"B    YARD" if ui.pad_mode else "ESC    YARD",901,ui.STEEL,ui.SNOW,24)
 	ui.mute_button(f.MUTE)
 	for i in 3: card(ui,f,i)
 	var enter:=0.0 if ui.reduced else 56.0*(1-smoothstep(0.0,.38,ui.t-f.opened))
@@ -90,14 +90,14 @@ static func draw(ui,f) -> void:
 	radio(ui,f,line,offer)
 	ui.box(0,663,1360,139,ui.INK)
 	ui.box(0,663,1360,2,EDGE)
-	ui.button(f.RADIO,"R3   PATCH" if f.controller else "K    PATCH",903,ui.STEEL,ui.SNOW,25)
-	ui.button(f.REFIT,"Y   GARAGE" if f.controller else "G    GARAGE",904,ui.STEEL,ui.SNOW,25)
+	ui.button(f.RADIO,"R3   PATCH" if ui.pad_mode else "K    PATCH",903,ui.STEEL,ui.SNOW,25)
+	ui.button(f.REFIT,"Y   GARAGE" if ui.pad_mode else "G    GARAGE",904,ui.STEEL,ui.SNOW,25)
 	if not ui.rail_series.reel().is_empty():
-		ui.button(f.WATCH,"X   LAST FIGHT" if f.controller else "H   LAST FIGHT",905,v.METAL,PLUM,25)
+		ui.button(f.WATCH,"X   LAST FIGHT" if ui.pad_mode else "H   LAST FIGHT",905,v.METAL,PLUM,25)
 	else:
 		ui.text(693,718,"CHOOSE A RIVAL",22,ui.FOG,ui.TITLE,1)
-		ui.text(693,748,"D-PAD    /    LB + RB" if f.controller else "1   2   3    /    ARROWS",22,ui.SNOW,ui.TITLE,1)
-	var caption_key:="A   " if f.controller else "ENTER    "
+		ui.text(693,748,"D-PAD    /    LB + RB" if ui.pad_mode else "1   2   3    /    ARROWS",22,ui.SNOW,ui.TITLE,1)
+	var caption_key:="A   " if ui.pad_mode else "ENTER    "
 	ui.button(f.MAIN,caption_key+f.command(ui),902,ui.AQUA if f.advance_offer else ui.GOLD,ui.INK,29)
 
 static func reunion(ui,f) -> void:
@@ -110,5 +110,5 @@ static func reunion(ui,f) -> void:
 	for i in 7: ui.roll.Layout.stamp(ui,i,Vector2(514+58*i,704),51,true)
 	ui.text(30,765,"“"+reply+"”",26,ui.SNOW,ui.UI,0,861)
 	ui.mute_button(f.MUTE)
-	ui.button(f.LEAVE,"B    YARD" if f.controller else "ESC    YARD",901,ui.STEEL,ui.SNOW,24)
-	ui.button(f.MAIN,"A    PLATFORM" if f.controller else "ENTER    PLATFORM",902,ui.GOLD,ui.INK,29)
+	ui.button(f.LEAVE,"B    YARD" if ui.pad_mode else "ESC    YARD",901,ui.STEEL,ui.SNOW,24)
+	ui.button(f.MAIN,"A    PLATFORM" if ui.pad_mode else "ENTER    PLATFORM",902,ui.GOLD,ui.INK,29)

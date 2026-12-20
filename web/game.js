@@ -409,7 +409,7 @@ function fx(key){
  a.start()
 }
 let fullHeight=false
-const tallPanel=()=>shape==='line'||shape==='roll'||shape==='terminus'||shape==='reunion'
+const tallPanel=()=>shape==='controls'||shape==='line'||shape==='roll'||shape==='terminus'||shape==='reunion'
 function size(){
  const css=getComputedStyle(document.body)
  let X=document.body.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),Y=document.body.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)
@@ -417,6 +417,7 @@ function size(){
  fullHeight=tallPanel()
  if(shape==='line')lineDesk.dirty=true
  if(shape==='roll')rollHover=null
+ if(shape==='controls')controlDesk.hover=null
  if(mobile&&fullHeight)h=Math.min(1960,Math.max(h,Math.floor(Y*w/X-pad.height())))
  let fit=Math.min(X/w,Y/(h+pad.height()))
  pad.resize(fit)
@@ -640,11 +641,11 @@ function board(){
    glow(x,y,77,important?'#00edd899':'#ffab22b8');dot(x,y,32+3*Math.sin(4*t),null,col,2)
   }
   dot(x,y+3,26,'#030c1c');dot(x,y,23,hot?col:'#0a1a2e',col,4)
-  big(String(i+1),x,y-1,32,hot?K:W,'center')
+  big(cutTag(i),x,y-1,32,hot?K:W,'center',36)
   if(important&&g.rush){dot(x+24,y-28,17,K,lime,2);bolt(x+24,y-28,.75,lime)}
   else if(important)path([x+23,y-36,x+34,y-23,x+23,y-10,x+12,y-23],G,K,3)
   if(i===3&&g.job===0&&firstLight()&&!hot){
-   rect(x-50,y+34,100,32,G,K,3,6);big('CUT  4',x,y+49,24,K,'center')
+   rect(x-50,y+34,100,32,G,K,3,6);big('CUT  '+cutTag(3),x,y+49,24,K,'center',94)
   }
   zone('cut'+i,x-54,y-53,108,i===3&&g.job===0&&firstLight()?120:106,ox,oy)
  }
@@ -710,7 +711,7 @@ function modeLine(){
  if(over)return g.won?'Salvage paid into your wallet.':'Try a different cut order.'
  if(tip&&t<tipEnd)return tip
  if(g.field>0)return 'Magnet engaged!'
- if(guidedDrop())return usingPad()?'LB   Pull left now.':'Tap PULL LEFT or press A.'
+ if(guidedDrop())return usingPad()?rigTag(5)+'   Pull left now.':'Tap PULL LEFT or press '+cutTag(8)+'.'
  if(g.balls.length&&g.ready)return 'Pulse now to pull the falling parts.'
  if(!g.cuts||!g.parts.some(p=>p.alive))return 'Settling the haul…'
  if(g.captured)return haulHint()
@@ -720,7 +721,7 @@ function modeLine(){
  if(g.needed==='Claw')return 'Cut a wrist before its shoulder.'
  if(g.job===1)return 'Pull the head toward a side bin.'
  if(g.job>=3)return 'Cut one arm to shift the balance.'
- return 'Tap a numbered joint to cut.'
+ return 'Tap a marked joint to cut.'
 }
 function cuts(x,y,z){
  let n=3+equipped[0];z*=3/n;for(let i=0;i<n;i++){let a=x+i*(z+7)
@@ -775,7 +776,7 @@ function panel(){
   label(g.rush?'PAY  '+j.rate+'%':'RIG '+num(j.rig+1),366,211,17,g.rush?G:S,'right')
   big(j.name.toUpperCase(),28,252,48,W,'left',338)
   let words='',py=297;ctx.font='18px Ui'
-  for(let word of (g.rush?'Cut green fuse #'+(j.fuse+1)+' to release three parts. Land all three in side bins to win the jackpot.':j.story).split(' ')){if(ctx.measureText(words+word).width>337){label(words,30,py,18,S);py+=24;words=''}words+=word+' '}
+  for(let word of (g.rush?'Cut green fuse '+cutRef(j.fuse)+' to release three parts. Land all three in side bins to win the jackpot.':j.story).split(' ')){if(ctx.measureText(words+word).width>337){label(words,30,py,18,S);py+=24;words=''}words+=word+' '}
   label(words,30,py,18,S)
   rect(25,372,345,154,'#132f45','#325970',2,10)
   if(g.rush)rushCard(41,389)
@@ -788,7 +789,7 @@ function panel(){
   big('CUTS',30,558,26,W);cuts(92,547,34)
   big('AUTO  '+g.rescues,366,558,25,g.rescues?C:S,'right')
   rect(28,582,338,2,'#22405b')
-  big('MAGNET   ×'+g.pulses,30,607,24,C);label(usingPad()?'LB   /   RB':'A   /   D',364,607,15,S,'right')
+  big('MAGNET   ×'+g.pulses,30,607,24,C);label(usingPad()?rigTag(5)+'   /   '+rigTag(6):cutTag(8)+'   /   '+cutTag(9),364,607,15,S,'right')
   pulseBar(28,629,162,61,32)
   label(modeLine(),197,716,18,W,'center','Ui',357)
   ;['help','audio','pause','reset'].forEach((a,i)=>tool(a,29+i*94,740,51))
@@ -951,7 +952,7 @@ function dialog(){
   im(sprite(names[{Motor:3,Head:2,Claw:0,Arm:1}[g.needed]]),450,319,false,.97)
   middle(g.captured?'TARGET CAUGHT':partName(g.needed).toUpperCase()+' LOST',444,44,g.captured?C:R)
   middle('$'+g.score+'   /   $'+j.target,506,50,g.score>=j.target?C:G)
-  line(firstLight()?'Cut 4 first. Pull left as the motor drops.':!g.captured?(g.needed==='Claw'?'Free a claw before you cut its arm.':'Pulse the marked part toward a side bin.'):'A motor pays $200. The upper unit pays $150.',579,W)
+  line(firstLight()?'Cut '+cutTag(3)+' first. Pull left as the motor drops.':!g.captured?(g.needed==='Claw'?'Free a claw before you cut its arm.':'Pulse the marked part toward a side bin.'):'A motor pays $200. The upper unit pays $150.',579,W)
   line('Retry for free. Your wallet is unchanged.',619)
   button('home',30,667,195,88,'YARD',B,38)
   button('yard',240,667,195,88,'GEAR',B,38)
@@ -1062,7 +1063,8 @@ function draw(){
  if(fullHeight!==tallPanel())size()
  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
  rect(0,0,w,h,K);buttons=[]
- if(inPit())pitDraw()
+ if(shape==='controls')controlsDraw()
+ else if(inPit())pitDraw()
  else if(shape==='night')nightDraw()
  else if(shape==='freight')freightDraw()
  else if(shape==='line')lineDraw()
@@ -1077,10 +1079,14 @@ function draw(){
    else dialog()
   }
  }
- if(shape!=='office'&&(!storageOK||saveRecovered&&clock<9)&&(shape||!street)){
+ if(shape!=='office'&&shape!=='controls'&&(!storageOK||saveRecovered&&clock<9)&&(shape||!street)){
   const y=mobile?126:108
   rect(w/2-345,y,690,44,K,storageOK?C:R,2,6)
   label(storageOK?'Recovered a previous save.':storageWarning(),w/2,y+22,mobile?29:21,W,'center','Ui',665)
+ }
+ if(shape==='arena'&&ringPanel&&yardFocus){
+  const b=buttons.find(b=>b.id===yardFocus)
+  if(b)rect(b.x-3,b.y-3,b.w+6,b.h+6,null,W,4,8)
  }
  pad.draw()
 }
@@ -1096,7 +1102,8 @@ function frame(now){
  if(shape==='freight')freightTick(now)
  if(shape==='reunion')reunionTick()
  // Keep polling controllers and audio without repainting idle machinery.
- const repaint=shape==='roll'?rollHover!==focus||saveRecovered&&clock-dt<9&&clock>=9:
+ const repaint=shape==='controls'?controlDesk.hover!==focus:
+  shape==='roll'?rollHover!==focus||saveRecovered&&clock-dt<9&&clock>=9:
   shape!=='line'||lineTick(dt)
  if(street&&!shape&&!document.hidden)move(dt,pad.x,pad.y)
  if(!street&&over&&g.rush&&!shape&&clock>=closeAt){shape='rushResult';syncMusic()}
@@ -1134,7 +1141,8 @@ function act(id){
  yardFocus=''
  if(!id)return
  focus=''
- if(id==='audio'){muted=!muted;save(saveIndex());fx('toggle')}
+ if(shape==='controls')controlAction(id)
+ else if(id==='audio'){muted=!muted;save(saveIndex());fx('toggle')}
  else if(id==='motion'){
   setReduced(motionPreference===null?!reduced:motionPreference!==motionQuery.matches?motionQuery.matches:null)
   ann('Motion '+(reduced?'reduced':'full')+(motionPreference===null?' from system preferences':''))
@@ -1243,13 +1251,14 @@ canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefaul
  if(!id)walkClick(e)
  const tap={at:e.timeStamp,x:e.clientX,y:e.clientY}
  relicTap=shape==='loot'&&(id==='install'||id==='sell')?tap:null
- rollTap=id.startsWith('roll')||id==='termFight'||id==='distress'||shape==='receipt'&&tripReceipt&&id==='next'?tap:null
+ rollTap=shape==='controls'||id==='controls'||id.startsWith('roll')||id==='termFight'||id==='distress'||shape==='receipt'&&tripReceipt&&id==='next'?tap:null
  act(id)
  priorTap={...tap,id,until:performance.now()+400}
 })
 canvas.addEventListener('pointerleave',()=>focus='')
 window.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||usingPad()&&pad.naming)return
+ if(typeof keymap!=='undefined'&&controlKey(e))return
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||typeof pad!=='undefined'&&pad.naming)return
  let k=e.key.toLowerCase()
  if(shape==='office'){e.preventDefault();officeKey(k,e.shiftKey);return}
  if(k==='f2'&&shape!=='arena'){e.preventDefault();act('motion');return}
@@ -1295,16 +1304,24 @@ window.addEventListener('keydown',e=>{
    enter:shape==='rushResult'?'next':shape==='guide'?'back':shape==='miss'?'again':shape==='receipt'?'next':shape==='help'?'resume':''})[k]||(/^[1-6]$/.test(k)?'cut'+(Number(k)-1):'')
  if(id){e.preventDefault();act(id)}
 })
-window.addEventListener('keyup',e=>walk.keys.delete(e.key.toLowerCase()))
-window.addEventListener('blur',()=>{halt();if(shape==='loot')yardFocus=''})
+window.addEventListener('keyup',e=>{
+ walk.keys.delete(e.key.toLowerCase())
+ if(typeof controlDesk!=='undefined')controlDesk.held.delete(e.code||e.key)
+})
+window.addEventListener('blur',()=>{
+ halt();if(shape==='loot')yardFocus=''
+ if(typeof controlDesk!=='undefined')controlInterrupted()
+})
 document.addEventListener('visibilitychange',()=>{
  halt()
+ if(document.hidden&&typeof controlDesk!=='undefined')controlInterrupted()
  if(shape==='freight')freight.frame=performance.now()
  if(document.hidden&&!street&&!shape&&!over&&g.balls.length){paused=true;shape='help'}
  last=0;syncMusic()
 })
 window.addEventListener('resize',()=>{size();if(started)draw()})
 async function boot(){
+ if(typeof keymap!=='undefined')keymap.load()
  size();loadState();save();warmCues()
  await Promise.all([...Object.entries(asset).filter(([k,u])=>u.startsWith('data:image')).map(([k,u])=>new Promise((resolve,reject)=>{let im=new Image();art[k]=im;im.onload=resolve;im.onerror=()=>reject(new Error(k));im.src=u})),document.fonts.load('19px Rig'),document.fonts.load('19px Ui')])
  $('load').style.display='none';started=true;draw()

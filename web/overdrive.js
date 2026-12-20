@@ -11,7 +11,10 @@ const firstLight=()=>career===0&&!yard.unlocked&&!yard.cleared[0]
 // Before the first step, Enter follows the highlighted job. Movement and
 // E still give the player direct access to the station under their boots.
 const offerFirstLight=()=>firstLight()&&walk.step===0&&!walk.to&&!walk.keys.size&&atStation()===0
-const firstTip=()=>`Cut #4. Pull left. Use all ${3+yard.levels[0]} cuts.`
+const cutTag=i=>typeof keymap==='undefined'?'123456QEAD'[i]:keymap.live.cut[i]
+const cutRef=i=>/^\d$/.test(cutTag(i))?'#'+cutTag(i):cutTag(i)
+const rigTag=i=>typeof keymap==='undefined'?['LEFT','RIGHT','A','UP','DOWN','LB','RB'][i]:keymap.live.rig[i]
+const firstTip=()=>`Cut ${cutRef(3)}. Pull left. Use all ${3+yard.levels[0]} cuts.`
 const camera=()=>mobile?cap(walk.x-480,0,400):0
 const streetY=()=>mobile?224:0
 const streetKeys=['a','d','w','s','arrowup','arrowdown','arrowleft','arrowright']
@@ -257,11 +260,14 @@ function guideScreen(mid,line){
  button('back',459,m?1095:671,411,m?116:83,'BACK TO YARD',G,m?42:35)
 }
 function manualSteps(){
- const pad=usingPad()
+ const pad=usingPad(),custom=typeof keymap!=='undefined'&&keymap.changed('cut')
+ const cuts=custom?'Use '+keymap.live.cut.slice(0,6).join(' ')+' or click a joint.':'Click a joint or press 1–6. Use every cut.'
+ const flip=pad?rigTag(3)+' and '+rigTag(4)+' flip the two bumpers.':'Flip striped bumpers with a click or '+cutTag(6)+' and '+cutTag(7)+'.'
+ const pull=pad?rigTag(5)+' or '+rigTag(6):cutTag(8)+' or '+cutTag(9)
  return [
-  ['CUT',pad?'Pick a joint. Press A. Use every cut.':mobile?'Tap numbered joints. Use every cut.':'Click a joint or press 1–6. Use every cut.'],
-  ['STEER',pad?'Up and down flip the two bumpers.':mobile?'Tap a striped bumper to flip it.':'Flip striped bumpers with a click or Q and E.'],
-  ['PULL',pad?'Press LB or RB as a part falls.':mobile?'Tap LEFT or RIGHT as a part falls.':'Press A or D as a part falls.'],
+  ['CUT',pad?'Pick a joint. Press '+rigTag(2)+'. Use every cut.':mobile?'Tap marked joints. Use every cut.':cuts],
+  ['STEER',mobile&&!pad?'Tap a striped bumper to flip it.':flip],
+  ['PULL',mobile&&!pad?'Tap LEFT or RIGHT as a part falls.':'Press '+pull+' as a part falls.'],
   ['BANK',task().goal+'. Bank $'+task().target+' in side bins.'],
   ['REBUILD','Restore a site or sell the relic for cash.']
  ]
@@ -336,7 +342,7 @@ function rushHint(){
  if(g.done)return g.won?'Quota met. Cash deposited.':'Quota missed. New machine ready.'
  if(tip&&t<tipEnd)return tip
  if(g.jackpot)return g.cuts?'Jackpot! Finish your remaining cuts.':'Jackpot! Settling the haul…' 
- if(g.parts[j.fuse].alive&&g.cuts)return 'Cut green fuse #'+(j.fuse+1)+' to start the chain.'
+ if(g.parts[j.fuse].alive&&g.cuts)return 'Cut green fuse '+cutRef(j.fuse)+' to start the chain.'
  if(g.balls.length&&g.ready)return 'Pulse a side to save the chain!'
  if(g.balls.length)return 'Flip a bumper to steer the drop.'
  if(!g.cuts)return 'Settling the haul…'

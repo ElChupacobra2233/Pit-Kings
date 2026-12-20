@@ -13,7 +13,7 @@ const pad=(()=>{
   if(!active){if(bar)bar.style.display='none';return}
   bar=$('pad-hints')
   const dpr=Math.min(2.25,Math.max(1,window.devicePixelRatio))
-  bar.style.display='block'
+  bar.style.display='block';bar.style.visibility=off?'hidden':''
   bar.style.width=w*fit+'px';bar.style.height=height()*fit+'px'
   bar.width=Math.round(w*dpr);bar.height=Math.round(height()*dpr)
   legend=''
@@ -34,8 +34,10 @@ const pad=(()=>{
  function release(){
   prior=stick=sx=sy=0;guard=true;pick=''
  }
- // Pointer hit tests must finish against the layout they began on.
+ // Switch logical input immediately. Hide the legend without resizing
+ // until the next poll so a tap uses the layout that was under its finger.
  function suspend(){
+  if(active&&!off&&bar)bar.style.visibility='hidden'
   release();off=true
  }
  function observe(){
@@ -54,6 +56,7 @@ const pad=(()=>{
    case 'arena':return 'arena'+ringPanel+pit.turn+pit.done
    case 'cups':return 'cups'+ringPanel
    case 'office':return 'office'+office.tab+!!office.pending
+   case 'controls':return 'controls'+controlDesk.pad+!!controlDesk.capture
    case 'night':return 'night'+wing
    case 'builds':return editor?'name':'builds'+!!overwrite
    case 'fightRoom':return 'room'+!!room.replace
@@ -122,7 +125,9 @@ const pad=(()=>{
    show(true)
    // The first press after switching devices shows the controls. A button
    // held through focus changes never selects a hidden or stale action.
-   if(!(bits&0xf000)){guard=true;return}
+   const mapped=typeof keymap!=='undefined'&&(!shape&&!street&&keymap.changed('rig')||
+    shape==='arena'&&!ringPanel&&keymap.changed('ring'))
+   if((mapped||!(bits&0xf000))&&!(shape==='controls'&&controlDesk.capture)){guard=true;return}
   }
   if(route==='street'){
    sx=stick?x:Number(!!(bits&32768))-Number(!!(bits&16384))
@@ -134,8 +139,17 @@ const pad=(()=>{
   // but never a command in a menu. A direction and A cannot buy together.
   if(shape&&!(shape==='arena'&&!ringPanel)&&bits!==fresh)return
   const raw=codes[31-Math.clz32(fresh)]
+  if(shape==='controls'){
+   // A tilted stick can move between rows but never assigns a pad button.
+   if(!stick||!controlDesk.capture)controlInput(raw,true)
+   return
+  }
+  // A directional shortcut to cut or punch needs the actual D-pad. Drifting
+  // across a diagonal on the analog stick must not commit a move.
+  if(stick&&typeof keymap!=='undefined'&&(!shape&&!street&&raw===keymap.live.rig[2]||
+     shape==='arena'&&!ringPanel&&keymap.live.ring.slice(0,4).includes(raw)))return
   const key=shape==='roll'?({LB:'LEFT',RB:'RIGHT',VIEW:'B',START:'A'})[raw]||raw:raw
-  const entry=bindings().filter(Boolean).find(([tag])=>tag===key||groups[tag]?.includes(key))
+  const entry=bindings().find(([tag])=>tag===key||groups[tag]?.includes(key))
   if(!entry)return
   const op=entry[2]
   const id=typeof op==='function'?op(key):op
@@ -165,6 +179,13 @@ const pad=(()=>{
   if(over)return []
   const cuts=choices(/^cut[0-5]$/).filter(id=>!g.queue.includes(+id[3])).sort()
   const nav=list(cuts,cuts.includes('cut3')?'cut3':cuts[0],'Joint','H')
+  if(typeof keymap!=='undefined'&&keymap.changed('rig')){
+   const row=keymap.live.rig
+   return [[row[0],'Prev',()=>nav[2]('LEFT')],[row[1],'Next',()=>nav[2]('RIGHT')],
+    has(pick)&&[row[2],'Cut',pick],[row[3],'Flip L','flip0'],[row[4],'Flip R','flip1'],
+    [row[5],'Pull L','left'],[row[6],'Pull R','right'],['X',g.rush?'Gear':'Jobs',g.rush?'yard':'jobs'],
+    ['START','Pause','pause'],['B','Pause','pause']]
+  }
   return [nav,visible(pick,'Cut'),['V','Flip bumpers',k=>k==='UP'?'flip0':'flip1'],
    ['LR','Pull magnet',k=>k==='LB'?'left':'right'],['X',g.rush?'Gear':'Jobs',g.rush?'yard':'jobs'],
    ['START','Pause','pause'],['B','Pause','pause']]
@@ -200,7 +221,16 @@ const pad=(()=>{
   }
   if(pit.done)return []
   const moves=choices(/^attack[0-3]$/)
-  const nav=list(moves,moves[0],'Move')
+  const custom=typeof keymap!=='undefined'&&keymap.changed('ring')
+  const nav=list(moves,moves[0],'Move',custom?'H':'DIR')
+  if(custom){
+   const row=keymap.live.ring
+   const direct=row.slice(0,4).map((code,i)=>code!==-1&&has('attack'+i)&&[code,pit.moves[i],'attack'+i])
+   const aim=pit.severed<0
+   return [nav,visible(pick,'Strike'),...direct,aim&&[row[4],'Aim −','aim'+(1+(pit.target+1)%3)],
+    aim&&[row[5],'Aim +','aim'+(1+pit.target%3)],has('retryTrial')&&['X','Retry','retryTrial'],
+    ['B','Pause','pause'],['START','Pause','pause']]
+  }
   const target=k=>'aim'+(1+(pit.target-1+delta(k)+3)%3)
   return [nav,visible(pick,'Strike'),pit.severed<0&&['LR','Target',target],
    has('retryTrial')&&['X','Retry','retryTrial'],['B','Pause','pause'],['START','Pause','pause']]
@@ -229,11 +259,25 @@ const pad=(()=>{
    officeKey('enter')
   }
   return [['DIR','Select',face],['A','Confirm',choose],['LB','Journal','journal'],['RB','Options','options'],
+   office.tab==='options'&&['X','Controls','controls'],
    office.tab==='journal'&&['X','Line',()=>{act('back');return 'sorting'}],['Y','Radio',()=>{act('back');return 'freight'}],
    office.tab==='journal'&&terminusReady()&&(yard.tier>=0||yard.trip_job()>=0)&&
     ['R3','Last Freight',()=>{act('back');return 'terminus'}],back]
  }
  function bindings(){
+  const rows=actions().filter(Boolean)
+  if(typeof keymap==='undefined'||keymap.live.ok[0]===-1||!controlConfirmable())return rows
+  const key=keymap.live.ok[0]
+  // Preserve access to Jobs tabs and the Gear shortcut when a shoulder
+  // becomes a second confirm button. The other shoulder takes its place.
+  const keys=rows.map(row=>{
+   if(row[0]==='LR'&&['LB','RB'].includes(key))return [key==='LB'?'RB':'LB',...row.slice(1)]
+   if(row[0]===key&&key==='LB'&&shape==='receipt')return ['RB',...row.slice(1)]
+   return row
+  })
+  return [[key,'Confirm',()=>extraConfirm(pick)],...keys]
+ }
+ function actions(){
   if(!shape){
    if(!street)return salvage()
    return [['DIR','Walk'],['A','Enter','interact'],['Y',firstLight()?'First Light':'Job','campaign'],['X','Guide','help'],
@@ -255,6 +299,9 @@ const pad=(()=>{
     has('termWatch')&&['X','Watch','termWatch'],['Y','Garage','termGarage'],
     ['R3','Patch','termPatch'],railSeries.cleared===3&&['VIEW',terminusReturn(),'termReturn'],
     ['B','Yard','termBack']]
+   case 'controls':
+    return controlDesk.capture?[controlDesk.pad&&controlDesk.capture.optional&&['X','Clear'],['B','Cancel']]:
+     [['DIR','Select'],['A','Choose'],['LR','Tabs'],['B','Cancel']]
    case 'guide':return [['X','Motion','motion'],['A','Yard','back'],back]
    case 'help':return [['A','Resume','resume'],['B','Resume','resume'],['START','Resume','resume'],
     ['X',inFight()?'Contracts':g.rush?'Gear':'Jobs',inFight()?'night':g.rush?'yard':'jobs'],['Y','Yard','home']]
@@ -431,9 +478,9 @@ const pad=(()=>{
   }
  }
  function draw(){
-  if(!active)return
+  if(!active||off)return
   sync()
-  const rows=bindings().filter(Boolean)
+  const rows=bindings()
   if(editor)nameGrid()
   const b=pick&&buttons.filter(b=>b.id===pick).at(-1)
   if(b){
@@ -446,5 +493,5 @@ const pad=(()=>{
   }
   hints(rows)
  }
- return {height,resize,poll,draw,get active(){return active},get naming(){return !!editor},get x(){return sx},get y(){return sy}}
+ return {height,resize,poll,draw,get active(){return active&&!off},get naming(){return !!editor},get x(){return sx},get y(){return sy}}
 })()

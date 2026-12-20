@@ -54,8 +54,11 @@ func badge(v) -> void:
 	var word:="RELAY"
 	if y.linked: word=p.name.to_upper() if p.family>=0 else "NO PAIR"
 	var color:Color=v.SHADES[p.family] if y.linked and p.family>=0 else v.STEEL
-	v.ui.button(OPEN,"Z   "+word,490,color,v.INK if color!=v.STEEL else v.SNOW,22)
-	if not y.relay_unlocked():
+	var unlocked:bool=y.relay_unlocked()
+	var caption:String=v.ui.prompt("Z   ","R3   ")+word
+	v.ui.button(OPEN,caption if unlocked else "",490,color,v.INK if color!=v.STEEL else v.SNOW,22)
+	if not unlocked:
+		v.label(930,55,caption,21,v.SNOW,1,100)
 		v.ui.draw_arc(Vector2(1002,43),6,PI,TAU,12,v.FOG,3,true)
 		v.ui.box(992,43,20,14,v.FOG)
 		v.ui.box(1000,47,4,6,v.INK)
@@ -83,7 +86,7 @@ func draw(v) -> void:
 	v.label(27,61,"FAMILY RELAY",44,v.SNOW)
 	v.detail(365,55,"Match two standard parts for one ability.",23,v.FOG)
 	v.label(1122,58,"$%d"%y.cash,34,v.GOLD,2,219)
-	ui.button(HOME,"L   YARD",493,v.STEEL,v.SNOW,25)
+	ui.button(HOME,ui.prompt("L   YARD","START   YARD"),493,v.STEEL,v.SNOW,25)
 	v.frame(Rect2(27,115,532,516),v.FRAME,Color("#0b192cec"))
 	v.label(48,164,v.callsign(),32,v.SNOW,0,288)
 	var status:="ON" if y.linked else ("OFF" if y.relay_unlocked() else "LOCKED")
@@ -119,7 +122,7 @@ func draw(v) -> void:
 		v.label(1245,top+45,tag,21,v.INK if selected else v.SNOW,1)
 	ui.box(0,650,1360,150,v.INK)
 	ui.box(0,650,1360,2,v.STEEL)
-	ui.button(BACK,"Z    GARAGE",492,v.STEEL,v.SNOW,27)
+	ui.button(BACK,ui.prompt("Z    GARAGE","B    GARAGE"),492,v.STEEL,v.SNOW,27)
 	var pair_name:="NO MATCH"
 	if pair.family>=0:
 		pair_name="%s    /    %s + %s"%[pair.name,v.SLOTS[pair.slots[0]],v.SLOTS[pair.slots[1]]]
@@ -128,7 +131,7 @@ func draw(v) -> void:
 	var action:="DISABLE RELAY" if y.linked else "ENABLE RELAY"
 	if not y.relay_unlocked(): action="PATCH’S LIFT"
 	if y.tier>=0: action="CUP LOCKED    /    BACK"
-	ui.button(SWITCH,"ENTER    "+action,491,v.STEEL if y.linked else v.GOLD,v.SNOW if y.linked else v.INK,27)
+	ui.button(SWITCH,ui.prompt("ENTER    ","A    ")+action,491,v.STEEL if y.linked else v.GOLD,v.SNOW if y.linked else v.INK,27)
 
 func reward(v) -> void:
 	var last:Dictionary=v.pit.last

@@ -204,12 +204,12 @@ function shieldMark(i,x,y,hot){
    rect(x-16,y-5,32,24,c,null,0,4);dot(x,y+5,4,K);rect(x-2,y+6,4,8,K)
   }else{
    dot(x,y,42+Math.sin(t*6)*4,null,C,2)
-   big(String(i+1),x,y-1,44,C,'center')
+   big(cutTag(i),x,y-1,44,C,'center',51)
   }
  }else{
   glow(x,y,68,'#ff673899')
   path([x,y-34,x+32,y-23,x+28,y+13,x,y+40,x-28,y+13,x-32,y-23],hot?G:K,G,5)
-  big(String(i+1),x,y-2,39,hot?K:G,'center')
+  big(cutTag(i),x,y-2,39,hot?K:G,'center',46)
  }
  zone('cut'+i,x-54,y-53,108,106,ox,oy)
 }
@@ -220,18 +220,18 @@ function battleHint(){
  if(!g.cuts)return 'Settling the haul…'
  if(!titan())return rushHint()
  if(locked())return 'Cut the gold shield joints first.'
- if(g.parts[g.core].alive)return 'Core exposed! Cut #'+(g.core+1)+' now.'
+ if(g.parts[g.core].alive)return 'Core exposed! Cut '+cutRef(g.core)+' now.'
  if(g.captured)return 'Core safe. Use any spare cuts.'
  if(!g.balls.length)return 'Core lost. Retry to restore it.'
  return 'Guide the core into a side bin.'
 }
 function fightHUD(j){
  const i=g.battle,c=tinted[i],boss=titan()
- const shields=g.shields.filter(id=>g.parts[id].alive).map(id=>'#'+(id+1)).join(' + ')
- const status=boss?(locked()?'SHIELDS  '+shields:g.captured?'CORE SAVED':g.parts[g.core].alive?'CUT CORE  #'+(g.core+1):'CATCH CORE'):'BEAT  $'+g.ghost[2]
+ const shields=g.shields.filter(id=>g.parts[id].alive).map(cutRef).join(' + ')
+ const status=boss?(locked()?'SHIELDS  '+shields:g.captured?'CORE SAVED':g.parts[g.core].alive?'CUT CORE  '+cutRef(g.core):'CATCH CORE'):'BEAT  $'+g.ghost[2]
  const bounty=contractPay?'+$'+contractPay+' BOUNTY':'NO BOUNTY'
  if(mobile){
-  big(j.name.toUpperCase()+'   /   '+(boss?j.trick.toUpperCase():'RIVAL  $'+showScore()+'    •    FUSE #'+(j.fuse+1)),29,146,35,c,'left',646)
+  big(j.name.toUpperCase()+'   /   '+(boss?j.trick.toUpperCase():'RIVAL  $'+showScore()+'    •    FUSE '+cutRef(j.fuse)),29,146,35,c,'left',646)
   big(bounty,932,146,30,contractPay?G:S,'right',241)
   big(status,28,210,49,W,'left',504);big('$'+g.score+' / $'+j.target,932,209,53,g.score>=j.target?C:G,'right',366)
   return
@@ -240,7 +240,7 @@ function fightHUD(j){
  label(bounty,365,211,17,contractPay?G:S,'right')
  if(boss){
   big(j.name.toUpperCase(),28,256,52,W,'left',336)
-  label('Break the shields, then catch core #'+(g.core+1)+'.',29,308,18,S,'left','Ui',337)
+  label('Break the shields, then catch core '+cutRef(g.core)+'.',29,308,18,S,'left','Ui',337)
   label(j.trick,29,338,19,c,'left','Ui',337)
  }else{
   portrait(i,86,292,103)
@@ -250,7 +250,7 @@ function fightHUD(j){
  }
  rect(25,372,345,154,'#1a2039','#514068',2,10)
  big(status,43,401,33,boss&&g.captured?C:W,'left',299)
- if(!boss)label('Fuse #'+(j.fuse+1)+'    •    Chain '+g.linked+'/3    •    +$'+j.prize,45,434,17,lime,'left','Ui',300)
+ if(!boss)label('Fuse '+cutRef(j.fuse)+'    •    Chain '+g.linked+'/3    •    +$'+j.prize,45,434,17,lime,'left','Ui',300)
  else label('Salvage quota',45,434,18,S)
  big('$'+g.score+' / $'+j.target,43,466,36,g.score>=j.target?C:G,'left',300)
 }
@@ -260,8 +260,8 @@ function battleManual(mid,line){
  portrait(i,450,197,titan()?211:156)
  mid(j.name.toUpperCase(),320,50,W)
  line('“'+yard.contracts[i].quote+'”',377,pink,25)
- line(titan()?'Cut both gold shields to unlock joint #'+(g.core+1)+'.':'Beat $'+g.ghost[2]+' on the same machine as '+j.name+'.',442,W)
- line(titan()?'Catch the core and reach $'+j.target+' to win.':'Cut fuse #'+(j.fuse+1)+' first. '+j.trick,486,W)
+ line(titan()?'Cut both gold shields to unlock joint '+cutRef(g.core)+'.':'Beat $'+g.ghost[2]+' on the same machine as '+j.name+'.',442,W)
+ line(titan()?'Catch the core and reach $'+j.target+' to win.':'Cut fuse '+cutRef(j.fuse)+' first. '+j.trick,486,W)
  line('Q / E flip bumpers. A / D pull falling parts.',541,C)
  line('Active prototype   /   '+chipName(),594,S,24)
  button('night',31,669,336,86,'NIGHT MARKET',B,36)
@@ -297,7 +297,7 @@ function battleResult(mid,line){
   portrait(i,450,222,titan()?245:189)
   mid(titan()?(g.captured?'QUOTA MISSED':'CORE LOST'):'OUTSALVAGED',382,55,W)
   line(titan()?'Salvage   $'+g.score+' / $'+task().target:'You   $'+g.score+'       •       '+k.name+'   $'+g.ghost[2],454,G,32)
-  line(titan()?'Save one cut for the core. '+task().trick:'Try cutting fuse #'+(task().fuse+1)+' first. '+task().trick,523,S,26)
+  line(titan()?'Save one cut for the core. '+task().trick:'Try cutting fuse '+cutRef(task().fuse)+' first. '+task().trick,523,S,26)
   line('Free retry. '+(contractPay?'The $'+contractPay+' bounty is still open.':'Your wallet and streak are safe.'),585,C,25)
  }
  button('night',30,671,267,85,'CONTRACTS',B,34)

@@ -46,16 +46,16 @@ static func room(v,f) -> void:
 	ui.box(0,0,1360,95,v.INK)
 	ui.box(0,92,1360,3,v.CYAN)
 	v.label(28,63,"FIGHT ROOM",45,v.CYAN)
-	v.detail(311,55,"Spar or study your last fight.",21,v.FOG)
+	v.detail(311,55,ui.prompt("Spar or study your last fight.","LB  RB   Cup    /    D-pad + A   Select"),20,v.FOG,0,430)
 	v.belts.Layout.opening(v)
-	ui.button(BACK,"ESC    GARAGE",450,v.STEEL,v.SNOW,23)
+	ui.button(BACK,ui.prompt("ESC    GARAGE","B    GARAGE"),450,v.STEEL,v.SNOW,23)
 	v.frame(Rect2(22,115,817,654),v.FRAME,NAVY)
 	v.label(48,161,"FREE SPARRING",30,v.SNOW)
 	v.detail(811,157,"No prizes or damage to your cup run.",18,v.FOG,2,452)
 	for i in 3:
 		var allowed:bool=v.yard.cup_open(i)
 		var active:bool=i==f.selected
-		var tag:String=["Q","W","E"][i]+"    "+p.cups[i].name.to_upper()
+		var tag:String=ui.prompt(["Q","W","E"][i]+"    ","")+p.cups[i].name.to_upper()
 		if not allowed: tag+="  /  LOCKED"
 		ui.button(cup(i),tag,451+i,col if active else BLUE,v.INK if active else (v.SNOW if allowed else v.FOG),22 if allowed else 18)
 	var matchups:Array=p.cups[f.selected].bouts
@@ -75,7 +75,7 @@ static func room(v,f) -> void:
 	v.draw_machine(enemy.parts,Vector2(615,549),-1,.726,true)
 	v.label(609,584,"%d HP      /      %d POWER      /      %d GUARD"%[stats.hp+enemy.boost[0],stats.power+enemy.boost[1],stats.guard+enemy.boost[2]],20,v.SNOW,1,390)
 	v.detail(430,630,f.message if f.message else "Spar with your current fighter. Full repairs after every round.",18,v.GOLD if f.message else v.FOG,1,750)
-	ui.button(SPAR,"ENTER    /    "+v.callsign()+"   VS   "+enemy.name.to_upper(),457,col,v.INK,30)
+	ui.button(SPAR,ui.prompt("ENTER    /    ","START    /    ")+v.callsign()+"   VS   "+enemy.name.to_upper(),457,col,v.INK,30)
 	_card(v,f,0)
 	_card(v,f,1)
 	if f.confirm_pin:
@@ -133,11 +133,11 @@ static func _card(v,f,i:int) -> void:
 	v.label(1023,y+98,who,27,v.SNOW,0,284)
 	v.label(1023,y+134,"VS    "+details.name,23,v.FOG,0,272)
 	if i==0:
-		ui.button(WATCH,"R    WATCH LAST FIGHT",458,tint,v.INK,23)
-		if f.pinned!=f.last: ui.button(PIN,"P    PIN THIS FIGHT",461,v.STEEL,v.SNOW,21)
+		ui.button(WATCH,ui.prompt("R    WATCH LAST FIGHT","X    WATCH LAST FIGHT"),458,tint,v.INK,23)
+		if f.pinned!=f.last: ui.button(PIN,ui.prompt("P    PIN THIS FIGHT","Y    PIN THIS FIGHT"),461,v.STEEL,v.SNOW,21)
 		else: v.label(1094,y+289,"PINNED",22,v.VIOLET,1)
 	else:
-		ui.button(FAVORITE,"V    WATCH PINNED FIGHT",459,tint,v.INK,23)
+		ui.button(FAVORITE,ui.prompt("V    WATCH PINNED FIGHT","WATCH PINNED FIGHT"),459,tint,v.INK,23)
 		var note:="Body knockout" if details.slot<0 and details.won else "Pinned until replaced"
 		if details.slot>=0: note="%s removed   /   %d%% condition"%[v.SLOTS[details.slot].capitalize(),details.condition]
 		v.detail(1095,y+268,note,17,v.FOG,1)
@@ -147,7 +147,7 @@ static func replay_top(v,f) -> void:
 	v.label(680,40,"FIGHT REPLAY",30,v.VIOLET,1)
 	var status:="OPENING" if v.pit.turn==0 else "TURN  %02d  /  %02d"%[v.pit.turn,f.reel.moves.size()]
 	v.label(680,74,status,22,v.SNOW,1)
-	ui.button(SCREEN[462],"ESC   BACK",462,v.STEEL,v.SNOW,18)
+	ui.button(SCREEN[462],ui.prompt("ESC   BACK","B   BACK"),462,v.STEEL,v.SNOW,18)
 
 static func replay_bar(v,f) -> void:
 	var ui=v.ui
@@ -168,8 +168,8 @@ static func replay_bar(v,f) -> void:
 		ui.draw_circle(Vector2(x,667),5,v.SNOW if i<=completed else v.FOG)
 	ui.draw_circle(Vector2(31+1298*completed/total,667),10,v.VIOLET,true,-1,true)
 	ui.button(SCREEN[463],"RESTART",463,v.STEEL,v.SNOW,23)
-	ui.button(SCREEN[464],"←    PREVIOUS",464,v.STEEL,v.SNOW,23)
-	ui.button(SCREEN[465],"SPACE    "+("PAUSE" if f.playing else ("REPLAY" if done else "PLAY")),465,v.CYAN,v.INK,24)
-	ui.button(SCREEN[466],"NEXT    →",466,v.STEEL,v.SNOW,23)
-	ui.button(SCREEN[467],"H    KO",467,v.GOLD,v.INK,23)
-	ui.button(SCREEN[468],"S    "+("FULL SPEED" if f.speed<1 else "SLOW MO"),468,v.STEEL,v.SNOW,23)
+	ui.button(SCREEN[464],ui.prompt("←    PREVIOUS","LB   PREVIOUS"),464,v.STEEL,v.SNOW,23)
+	ui.button(SCREEN[465],ui.prompt("SPACE    ","START    ")+("PAUSE" if f.playing else ("REPLAY" if done else "PLAY")),465,v.CYAN,v.INK,24)
+	ui.button(SCREEN[466],ui.prompt("NEXT    →","NEXT   RB"),466,v.STEEL,v.SNOW,23)
+	ui.button(SCREEN[467],ui.prompt("H    KO","X    KO"),467,v.GOLD,v.INK,23)
+	ui.button(SCREEN[468],ui.prompt("S    ","Y    ")+("FULL SPEED" if f.speed<1 else "SLOW MO"),468,v.STEEL,v.SNOW,23)

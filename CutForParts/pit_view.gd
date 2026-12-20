@@ -356,8 +356,6 @@ func input(e:InputEvent) -> bool:
 			elif key in [KEY_Q,KEY_W,KEY_E]: hit(320+[KEY_Q,KEY_W,KEY_E].find(key))
 		elif ui.screen=="pit_result" and key==KEY_H: hit(448)
 		elif ui.screen=="arena" and key==KEY_F and film.practice: film.open(self,false)
-		elif ui.screen=="arena" and key==KEY_T: aim(pit.target%3+1)
-		elif ui.screen=="arena" and key>=KEY_1 and key<=KEY_4: hit(330+key-KEY_1)
 	if e is InputEventJoypadButton and e.pressed:
 		match e.button_index:
 			JOY_BUTTON_B,JOY_BUTTON_START: back()
@@ -372,11 +370,17 @@ func input(e:InputEvent) -> bool:
 			JOY_BUTTON_X:
 				if ui.screen=="garage": hit(350)
 			JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP: ui.advance_menu(-1)
-			JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN: ui.advance_menu(1)
+			JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN:
+				# One press highlights a tournament. A separate confirm is
+				# always required. Left and right still reach every action.
+				if ui.screen=="garage" and ui.menu_key<0 and e.button_index==JOY_BUTTON_DPAD_DOWN:
+					ui.menu_key=320+maxi(0,yard.tier)
+				else: ui.advance_menu(1)
 			JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER:
 				if ui.screen=="spares": hit(353 if e.button_index==JOY_BUTTON_RIGHT_SHOULDER else 352)
-				elif ui.screen=="arena": aim(1+posmod(pit.target-1+(1 if e.button_index==JOY_BUTTON_RIGHT_SHOULDER else -1),3))
-				elif ui.screen=="garage": hit(301+posmod(slot+(1 if e.button_index==JOY_BUTTON_RIGHT_SHOULDER else -1),4))
+				elif ui.screen=="garage":
+					hit(301+posmod(slot+(1 if e.button_index==JOY_BUTTON_RIGHT_SHOULDER else -1),4))
+					ui.menu_key=310+yard.fit[slot]
 	return true
 
 func label(x:float,y:float,s:String,sz:int,c:Color=SNOW,align:int=0,w:float=900) -> void:
@@ -426,26 +430,26 @@ func fresh_card() -> void:
 		var y:int=top+75+40*i
 		part_thumb(s,family,Vector2(62,y),42)
 		label(93,y+8,"%s  %s"%[pit.families[family].to_upper(),SLOTS[s].to_upper()],20,SNOW,0,178)
-	ui.button(FRESH_BUTTON,"G    OPEN GARAGE",300,CYAN,INK,22)
+	ui.button(FRESH_BUTTON,ui.prompt("G    OPEN GARAGE","OPEN GARAGE"),300,CYAN,INK,22)
 
 func draw_garage() -> void:
 	backdrop("garage")
 	ui.box(0,0,1360,95,Color("#090e22f5"))
 	ui.box(0,93,1360,2,CYAN)
 	label(28,62,"PIT GARAGE",44,CYAN)
-	ui.button(BUILDS,"B   BUILDS",360,STEEL,SNOW,23)
-	ui.button(film.OPEN,"F    FIGHT ROOM",449,STEEL,CYAN,22)
+	ui.button(BUILDS,ui.prompt("B   BUILDS","Y   BUILDS"),360,STEEL,SNOW,23)
+	ui.button(film.OPEN,ui.prompt("F    FIGHT ROOM","VIEW   FIGHT ROOM"),449,STEEL,CYAN,22)
 	var found:=0
 	for row in yard.rack: found+=row.count(true)
 	relay.badge(self)
-	ui.button(desk.OPEN,"S   SPARES   %d"%yard.spares.size(),350,GOLD if yard.spares.size()>0 else STEEL,INK if yard.spares.size()>0 else SNOW,23)
+	ui.button(desk.OPEN,ui.prompt("S   SPARES   %d","X   SPARES   %d")%yard.spares.size(),350,GOLD if yard.spares.size()>0 else STEEL,INK if yard.spares.size()>0 else SNOW,23)
 	label(1043,37,"WALLET",17,FOG)
 	label(1043,70,"$%d"%yard.cash,27,GOLD,0,95)
-	ui.button(LEAVE,"L    BACK TO LOT",90,STEEL,SNOW,22)
+	ui.button(LEAVE,ui.prompt("L    BACK TO LOT","B    BACK TO LOT"),90,STEEL,SNOW,22)
 	# The fitted part and the rack are separate so unavailable builds can be compared.
 	ui.plate(Rect2(18,108,331,492),Color("#0b162af5"))
 	ui.plate(Rect2(1009,108,334,492),Color("#0b162af5"))
-	label(44,144,"01    CHOOSE SLOT",24,CYAN)
+	label(44,144,ui.prompt("01    CHOOSE SLOT","LB  RB    SLOT"),24,CYAN)
 	label(327,143,"%d / 28"%found,21,FOG,2)
 	label(1033,144,"02    FIT "+SLOTS[slot].to_upper(),24,CYAN)
 	label(1310,143,"%d / 7"%yard.rack[slot].count(true),21,FOG,2)
@@ -459,13 +463,13 @@ func draw_garage() -> void:
 			test[slot]=i
 			compare=pit.stats(test)
 	frame(Rect2(372,112,615,75),FRAME,Color("#0b162af0"))
-	label(393,138,"YOUR FIGHTER",16,CYAN)
+	label(393,138,"YOUR FIGHTER",18,CYAN)
 	label(393,171,callsign(),30,SNOW,0,182)
 	for i in 3:
 		var x:=611+i*129
 		var stat:String=["hp","power","guard"][i]
 		var delta:int=compare[stat]-stats[stat]
-		label(x,139,stat.to_upper(),16,FOG)
+		label(x,139,stat.to_upper(),18,FOG)
 		label(x,171,str(stats[stat]),29,SNOW)
 		if delta: label(x+55,170,"%+d"%delta,22,CYAN if delta>0 else FIRE)
 	draw_machine(yard.fit,Vector2(665,608),1,1.08,true)
@@ -473,9 +477,13 @@ func draw_garage() -> void:
 	ui.box(0,617,1360,2,STEEL)
 	label(29,649,"UNDERGROUND TOURNAMENTS",23,SNOW)
 	var tip:="Catch parts on winning runs. Use arrows and Enter or click to fit them."
+	if ui.pad_mode:
+		tip="D-pad   Choose    /    A   Confirm    /    B   Yard"
+		if ui.menu_key<0: tip="Down   Tournaments    /    LB   RB   Slot    /    D-pad   Choose    /    A   Confirm"
+		elif ui.menu_key in range(310,317): tip="LB   RB   Change slot    /    D-pad   Compare parts    /    A   Fit"
 	if yard.tier>=0: tip="Build locked. Resume the cup to fight or withdraw."
 	if ui.notice!="": tip=ui.notice
-	detail(1332,647,tip,16,CYAN if ui.notice!="" else FOG,2,949)
+	detail(1332,647,tip,18,CYAN if ui.notice!="" else FOG,2,949)
 	for i in 3: draw_cup(i)
 
 func draw_slot(i:int) -> void:
@@ -508,7 +516,7 @@ func draw_family(i:int) -> void:
 	part_thumb(slot,i,Vector2(x+34,y+28),54,not found)
 	label(x+69,y+35 if found else y+24,pit.families[i].to_upper(),23 if found else 19,SNOW if found else FOG)
 	if not found:
-		detail(x+69,y+44,SOURCES[i],14,FOG,0,217)
+		detail(x+69,y+44,SOURCES[i],17,FOG,0,217)
 		# Padlock on each missing part. The source is always visible, including on touch.
 		ui.draw_arc(Vector2(x+287,y+24),6,PI,TAU,15,FOG,3,true)
 		ui.box(x+278,y+24,18,13,FOG)
@@ -527,7 +535,7 @@ func draw_cup(i:int) -> void:
 	var c:Color=CUP_COLORS[i] if open else FOG
 	frame(r,c if open else FRAME,METAL if open else INK,320+i)
 	ui.plate(Rect2(x+16,y+17,47,45),c if open else STEEL)
-	label(x+39,y+49,["Q","W","E"][i],25,INK if open else FOG,1)
+	label(x+39,y+49,("A" if ui.menu_key==320+i else str(i+1)) if ui.pad_mode else ["Q","W","E"][i],25,INK if open else FOG,1)
 	label(x+80,y+46,cup.name.to_upper(),30,SNOW if open else c,0,204)
 	label(x+402,y+46,"$%d"%cup.prize,28,c,2)
 	var foot:String="ENTER CUP    /    3 BOUTS"
@@ -765,11 +773,11 @@ func draw_arena() -> void:
 	elif belts.active:
 		label(680,40,belts.rules.BELTS[belts.tier].to_upper(),31,CUP_COLORS[belts.tier],1)
 		label(680,74,"BELT TRIAL",22,SNOW,1)
-		ui.button(PAUSE,"ESC    PAUSE",334,STEEL,SNOW,18)
+		ui.button(PAUSE,ui.prompt("ESC    PAUSE","START   PAUSE"),334,STEEL,SNOW,18)
 	else:
 		label(680,40,"SPARRING" if film.practice else pit.cups[pit.cup].name.to_upper(),30,GOLD,1,272)
 		label(680,74,"PRACTICE ONLY" if film.practice else "BOUT    %d / 3"%(pit.bout+1),22,SNOW,1)
-		ui.button(PAUSE,"ESC    PAUSE",334,STEEL,SNOW,18)
+		ui.button(PAUSE,ui.prompt("ESC    PAUSE","START   PAUSE"),334,STEEL,SNOW,18)
 	if not pit.done or busy:
 		var anticipated:int=pit.last.intent if busy else pit.intent
 		var line:String="INCOMING    /    "+pit.moves[anticipated].to_upper()
@@ -797,7 +805,8 @@ func draw_arena() -> void:
 		return
 	var help:String="Choose a counter. Earn one charge per move or two for a counter. Spend three on Overdrive."
 	if pit.severed<0:
-		help="T or shoulder buttons to aim. Break a joint, then win to keep the part."
+		help="Aim with %s or pad %s / %s. Break a joint, then win to keep the part."%[ui.bindings.tag("fight",4),ui.bindings.tag("ring",4),ui.bindings.tag("ring",5)]
+		if ui.pad_mode: help="D-pad to choose, A to strike. Break a joint and win to keep the part."
 		if pit.target!=1:
 			var f:int=pit.enemy.parts[pit.target]
 			var benefit:String="spare" if yard.rack[pit.target][f] else "new part"
@@ -808,6 +817,7 @@ func draw_arena() -> void:
 	if film.practice:
 		var counter:int=(pit.intent+2)%3
 		help="Practice   /   %s counters %s. No parts or money change hands."%[pit.moves[counter],pit.moves[pit.intent]]
+		if ui.pad_mode: help="D-pad to choose, A to strike. %s counters %s."%[pit.moves[counter],pit.moves[pit.intent]]
 	elif yard.route==2 and pit.bout==2 and (pit.severed<0 or pit.condition>=90):
 		help="Pit Radio   /   Win this final with a 90% cut for a 10% bonus."
 	if busy: help="Your "+pit.moves[pit.last.action]+"    /    Their "+pit.moves[pit.last.intent]
@@ -825,10 +835,10 @@ func draw_targets() -> void:
 		detail(572,553,"Rival %s −%d"%["power" if i==2 else "guard",pit.penalty[i]],17,SNOW)
 		var note:="Win to recover" if not yard.rack[i][f] or yard.spares.size()<yard.capacity else "Spare bin full"
 		if belts.active: note="Clean cut" if belts.rules.progress().clean else "Trial cut"
-		detail(572,578,"Practice only" if film.practice else note,16,FOG)
+		detail(572,578,"Practice only" if film.practice else note,17,FOG)
 		return
 	ui.plate(Rect2(469,464,421,39),Color("#081326f5"))
-	var message:="AIM    /    T    •    LB    RB"
+	var message:String=ui.bindings.aim_hint(ui.pad_mode)
 	if pit.turn:
 		message="HIT  %d     JOINT  %d     LOST  %d"%[pit.last.dealt,pit.last.joint_damage,pit.last.taken]
 	label(680,491,message,21,SNOW,1,398)
@@ -854,9 +864,15 @@ func draw_move(i:int,busy:bool) -> void:
 	var c:Color=MOVE_COLORS[i] if ready or (busy and pit.last.action==i) else FOG
 	var special:bool=ready and i==3
 	frame(r,c if ready or (busy and pit.last.action==i) else STEEL,Color("#392464") if special else METAL,330+i)
-	ui.plate(Rect2(x+18,y+15,44,43),c if ready else STEEL)
-	label(x+40,y+47,str(i+1),26,INK if ready else FOG,1)
-	label(x+78,y+49,pit.moves[i].to_upper(),32,c,0,218)
+	var shortcut:String=ui.bindings.tag("fight",i)
+	if ui.pad_mode:
+		shortcut=ui.bindings.tag("ring",i) if ui.bindings.live.ring[i]>=0 else ("A" if ui.menu_key==330+i else "")
+	if shortcut!="":
+		ui.plate(Rect2(x+18,y+15,52,43),c if ready else STEEL)
+		label(x+44,y+47,shortcut,26,INK if ready else FOG,1,49)
+	else:
+		ui.draw_circle(Vector2(x+42,y+36),14,STEEL,false,3,true)
+	label(x+81,y+49,pit.moves[i].to_upper(),32,c,0,211)
 	var effect:String=EFFECTS[i]
 	if ready and pit.trait_family>=0:
 		var q:Dictionary=pit.preview(i)
@@ -864,6 +880,7 @@ func draw_move(i:int,busy:bool) -> void:
 			relay.icon(ui,Vector2(x+276,y+36),SHADES[q.trait],q.refund>0)
 			effect="Strike   •   +1 charge" if q.refund else effect+"   •   Block %d"%q.absorbed
 	if i==3 and not ready: effect="Charge    %d / 3"%(prior_energy if turn_time<IMPACT else pit.energy)
+	if not ui.pad_mode and ui.bindings.live.ring[i]>=0: effect="PAD "+ui.bindings.tag("ring",i)+"   /   "+effect
 	detail(x+20,y+89,effect,18,SNOW if ready else FOG,0,277)
 
 func draw_overlay() -> void:
@@ -942,4 +959,4 @@ func draw_overlay() -> void:
 	ui.button(SECONDARY,left,336,STEEL,SNOW,24)
 	ui.button(PRIMARY,right,335,c,INK,25)
 	if not pause and not film.practice and not film.last.is_empty():
-		ui.button(film.KO,"H    REPLAY KNOCKOUT",448,METAL,VIOLET,20)
+		ui.button(film.KO,ui.prompt("H    REPLAY KNOCKOUT","Y    REPLAY KNOCKOUT"),448,METAL,VIOLET,20)

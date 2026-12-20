@@ -34,6 +34,7 @@ func page(ui) -> Dictionary:
 	var tag:=lead(y,v.belts.rules,ui.rail_series)
 	var card:Dictionary=pages[tag].duplicate()
 	card.tag=tag
+	card.hint=ui.bindings.hint(tag,card.hint,ui.pad_mode)
 	if tag=="resume":
 		var rival:Dictionary=v.pit.cups[y.tier].bouts[y.bout]
 		card.index=card.index.format({"bout":y.bout+1})

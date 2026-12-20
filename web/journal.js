@@ -53,6 +53,7 @@ function journalPage(){
    card.hint='On bout 2 aim for the claw, then win.'
   }
  }
+ if(typeof keymap!=='undefined')card.hint=controlHint(tag,card.hint)
  return card
 }
 function journalTotals(){

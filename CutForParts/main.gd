@@ -106,6 +106,9 @@ var sound_id := 0
 var muted := false
 var reduced := false
 var profile := ConfigFile.new()
+var pad_mode:=false
+var bindings := preload("res://bindings.gd").new()
+var controls := preload("res://controls.gd").new()
 var profile_store := preload("res://profile_store.gd").new()
 var rail_series=preload("res://last_freight.gd").new()
 var storage_ok := true
@@ -147,6 +150,8 @@ var line_fade: Tween
 var line_active := false
 
 func _ready() -> void:
+	pad_mode=not Input.get_connected_joypads().is_empty()
+	Input.joy_connection_changed.connect(_controller_changed)
 	was_low_power = OS.low_processor_usage_mode
 	if DisplayServer.get_name() != "headless":
 		get_tree().auto_accept_quit = false
@@ -187,6 +192,7 @@ func _ready() -> void:
 	var v6_path := "user://scrapyard6.cfg" if profile_path==SAVE_PATH else profile_path+".v6"
 	profile = profile_store.read(profile_path, [pit_profile_path, previous_profile_path,
 		overdrive_profile_path, legacy_profile_path], v6_path)
+	bindings.restore(preferences_path())
 	pit_view.film.restore(profile)
 	save_recovered = profile_store.recovered
 	storage_ok = not profile_store.blocked
@@ -280,19 +286,25 @@ func _exit_tree() -> void:
 	# The low-power flag is global. Leave the next scene its original setting.
 	if static_menu: OS.low_processor_usage_mode = was_low_power
 
+func preferences_path() -> String:
+	# The device keeps its bindings across save schema upgrades. Test
+	# profiles still get their own sidecars, even in a packed build.
+	return "user://pit-kings" if profile_path==SAVE_PATH else profile_path
+
 func set_screen(mode:String) -> void:
+	var saved_joint:=focus if screen=="play" and mode=="manual" else -1
 	if screen=="roll" and mode!="roll": roll.silence(self)
 	if screen=="terminus" and mode!="terminus": terminus.close_arrival(self)
 	screen = mode
 	# Freeze the board behind the manual and receipts. Keep timed results live.
-	static_menu = mode in ["yard","orders","pit_pause","spares","office","line","roll","manual","choice","link"] \
+	static_menu = mode in ["yard","orders","pit_pause","spares","office","controls","line","roll","manual","choice","link"] \
 		or (mode=="result" and not rig.rush and rig.battle<0) \
 		or (reduced and mode in ["garage","builds","fight_room","championships"])
 	OS.low_processor_usage_mode = static_menu or was_low_power
 	keys_down.clear()
 	update_music()
 	menu_key = -1
-	focus = -1
+	focus = saved_joint
 	accumulator = 0.0
 	notice = ""
 	queue_redraw()
@@ -766,6 +778,7 @@ func job_rect(i:int) -> Rect2:
 func open_buttons() -> Dictionary:
 	if pit_view.visible(): return pit_view.buttons()
 	match screen:
+		"controls": return controls.buttons()
 		"office": return office.buttons()
 		"freight": return freight.buttons()
 		"line": return workshop.buttons()
@@ -862,7 +875,10 @@ func back() -> void:
 	elif screen=="night": enter_lot()
 	elif screen=="result" and rig.battle>=0: open_night(0 if rig.battle<3 else 1)
 	elif screen=="result": enter_lot()
-	else: set_screen(resume_mode)
+	else:
+		var selected:=focus if screen=="manual" and resume_mode=="play" else -1
+		set_screen(resume_mode)
+		if rig.selectable(selected): focus=selected
 
 func show_following() -> void:
 	if rig.battle>=0:
@@ -876,6 +892,9 @@ func show_following() -> void:
 
 func activate(id: int) -> void:
 	if id<0: return
+	if screen=="controls":
+		controls.activate(self,id)
+		return
 	if id==22:
 		muted = !muted
 		update_music()
@@ -930,13 +949,31 @@ func activate(id: int) -> void:
 		consume()
 	queue_redraw()
 
+# Keep prompts in sync across screen changes. Synthetic pointer motion on
+# launch and stick drift must not hide gamepad instructions.
+func prompt(keyboard:String,pad:String) -> String:
+	return pad if pad_mode else keyboard
+
+func _controller_changed(_id:int,connected:bool) -> void:
+	if connected or Input.get_connected_joypads().is_empty():
+		pad_mode=connected
+		queue_redraw()
+
 func _input(e: InputEvent) -> void:
 	if not rig: return
+	if e is InputEventJoypadButton and e.pressed:
+		pad_mode=true
+	elif e is InputEventJoypadMotion and screen=="lot" and e.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y] and absf(e.axis_value)>.35:
+		pad_mode=true
+	elif (e is InputEventKey or e is InputEventMouseButton) and e.pressed:
+		pad_mode=false
 	if screen=="play" and rig.settled and not rig.done:
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_M: activate(22)
 		return
 	if static_menu and (e is InputEventMouse or e is InputEventKey or e is InputEventJoypadButton):
 		queue_redraw()
+	if screen=="controls" and controls.input(self,e): return
+	if bindings.dispatch(self,e): return
 	if screen=="office" and office.input(self,e): return
 	if screen=="freight" and freight.input(self,e): return
 	if screen=="line" and workshop.input(self,e): return
@@ -983,11 +1020,8 @@ func _input(e: InputEvent) -> void:
 			elif k in [KEY_RIGHT,KEY_DOWN,KEY_TAB]: advance_menu(1)
 			elif k == KEY_S and screen=="choice": settle(false)
 			elif k == KEY_I and screen=="choice": settle(true)
-		elif k >= KEY_1 and k <= KEY_6: activate(k-KEY_1)
-		elif k in [KEY_LEFT,KEY_A]: activate(10)
-		elif k in [KEY_RIGHT,KEY_D]: activate(11)
-		elif k == KEY_Q: activate(6)
-		elif k == KEY_E: activate(7)
+		elif k == KEY_LEFT: activate(10)
+		elif k == KEY_RIGHT: activate(11)
 	if e is InputEventJoypadButton and e.pressed:
 		var k := int(e.button_index)
 		if k==JOY_BUTTON_B and screen=="play": enter_lot()
@@ -999,24 +1033,11 @@ func _input(e: InputEvent) -> void:
 			if k==JOY_BUTTON_A: confirm_menu()
 			elif k in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP]: advance_menu(-1)
 			elif k in [JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN]: advance_menu(1)
-		else:
-			match k:
-				JOY_BUTTON_A:
-					if focus < 0:
-						focus = 2
-						advance_focus(1)
-					else: activate(focus)
-				JOY_BUTTON_Y: activate(21)
-				JOY_BUTTON_LEFT_SHOULDER: activate(10)
-				JOY_BUTTON_RIGHT_SHOULDER: activate(11)
-				JOY_BUTTON_DPAD_UP: activate(6)
-				JOY_BUTTON_DPAD_DOWN: activate(7)
-				JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT:
-					if focus < 0 and k==JOY_BUTTON_DPAD_LEFT: focus = 0
-					advance_focus(-1 if k==JOY_BUTTON_DPAD_LEFT else 1)
+		elif k==JOY_BUTTON_Y: activate(21)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if screen=="controls": controls.cancel(self)
 		keys_down.clear()
 		hover=Vector2(-10,-10)
 		queue_redraw()
@@ -1074,6 +1095,12 @@ func diamond(p:Vector2, r:float, col:Color) -> void:
 func part_name(n:String) -> String:
 	return PART_NAMES[order.deck] if n=="Head" else n
 
+func joint_tag(i:int) -> String:
+	return str(i+1) if pad_mode else bindings.tag("cut",i)
+
+func flip_keys() -> String:
+	return "%s or %s"%[bindings.tag("rig",3),bindings.tag("rig",4)] if pad_mode else bindings.flips()
+
 func panel() -> void:
 	var okay: bool = rig.score >= order.target
 	box(0,0,400,800,Color("#0b1929"))
@@ -1084,10 +1111,10 @@ func panel() -> void:
 	text(84,52,"CUT FOR",36,SNOW,TITLE)
 	text(200,52,"PARTS",36,GOLD,TITLE)
 	text(370,47,"$%d"%yard.cash,24,AQUA,TITLE,2,79)
-	button(GARAGE,"Y   GEAR",23,STEEL,SNOW,19)
-	if rig.battle>=0: button(ORDERS,"N   MARKET",200,STEEL,VIOLET,19)
-	else: button(ORDERS,"J   ORDERS",24,STEEL,SNOW,19)
-	button(TO_LOT,"L   LOT",90,STEEL,AQUA,19)
+	button(GARAGE,prompt("Y   GEAR","X   GEAR"),23,STEEL,SNOW,19)
+	if rig.battle>=0: button(ORDERS,prompt("N   MARKET","MARKET"),200,STEEL,VIOLET,19)
+	else: button(ORDERS,prompt("J   ORDERS","VIEW   MAP"),24,STEEL,SNOW,19)
+	button(TO_LOT,prompt("L   LOT","B   LOT"),90,STEEL,AQUA,19)
 	if rig.battle>=0: fight_panel()
 	elif rig.rush: rush_panel()
 	else:
@@ -1127,31 +1154,34 @@ func panel() -> void:
 		if i==0 and Guide.pull_now(self):
 			bg=GOLD
 			fg=INK
-		button(r,"A    LEFT" if i==0 else "RIGHT    D",10+i,bg,fg,24)
+		var pull_key:=bindings.tag("rig",5+i) if pad_mode else bindings.tag("cut",8+i)
+		button(r,"%s    LEFT"%pull_key if i==0 else "RIGHT    %s"%pull_key,10+i,bg,fg,20 if pull_key.length()>2 else 24)
 		var pt := Vector2(r.position.x+19 if i==0 else r.end.x-19,r.get_center().y)
 		var dir := 1 if i==0 else -1
 		draw_polyline(PackedVector2Array([pt+Vector2(8*dir,-8),pt,pt+Vector2(8*dir,8)]),fg,4,true)
-	var hint := "Cut a numbered joint. Flip a bumper to steer parts into a side bin. Pulse the magnet during a fall."
+	var hint := "Cut a marked joint. Flip a bumper to steer parts into a side bin. Pulse the magnet during a fall."
 	if active_levels!=equipped_levels(): hint = "New tools will be equipped on your next run. Retry to use them now."
 	elif not rig.rush: hint = Guide.hint(self)
 	elif rig.balls.size()>0 and rig.ready:
 		hint = "Pulse now to pull parts away from the shredder. "
 		hint += "The auto sorter can rescue a missed drop." if rig.rescues>0 else "Click a bumper to change its angle."
-	elif not rig.ready and not rig.balls.is_empty(): hint = "Flip a bumper with Q or E to steer the drop."
+	elif not rig.ready and not rig.balls.is_empty(): hint = "Flip a bumper with %s to steer the drop."%flip_keys()
 	elif boss_match():
 		hint = "Cut both armor joints before the core. Catch the exposed core in a side bin."
-		if armor_left()==0: hint = "The core is exposed. Cut joint %d and steer it into a side bin."%(rig.core+1)
+		if armor_left()==0: hint = "The core is exposed. Cut joint %s and steer it into a side bin."%joint_tag(rig.core)
 		if not rig.parts[rig.core].alive:
-			hint = "Core caught! Use your spare cuts to reach the salvage goal." if rig.captured else "The core was lost. Retry the hunt with R."
+			hint = "Core caught! Use your spare cuts to reach the salvage goal." if rig.captured else "The core was lost. Retry the hunt with %s."%prompt("R","Y")
 	elif rig.rush and rig.parts[order.fuse].alive and chain_possible():
 		hint = "The green fuse releases both violet joints for free. Time your pulse to steer all three parts."
 	elif rig.rush and rig.balls.is_empty() and rig.cuts>0:
-		hint = "Check part prices by hovering over a joint. Flip the bumpers with Q or E before you cut."
+		hint = prompt("Hover to see part values. Flip with %s before you cut."%bindings.flips(),"Select a joint to see its value. Flip with %s or %s."%[bindings.tag("rig",3),bindings.tag("rig",4)])
 	if rig.balls.is_empty() and (not rig.parts.any(func(p): return p.alive) or rig.cuts==0):
 		hint = "Haul complete. Counting your salvage…"
-	paragraph(28,637,hint,343,16)
-	button(PAUSE,"HOW TO PLAY",20,STEEL,SNOW,19)
-	button(RETRY,"R   RETRY",21,STEEL,SNOW,19)
+	if pad_mode and rig.rush and rig.cuts>0 and rig.balls.is_empty() and focus<0:
+		hint=Guide.pad_selection(self)
+	paragraph(28,637,hint,343,18 if pad_mode else 17)
+	button(PAUSE,prompt("HOW TO PLAY","START   HELP"),20,STEEL,SNOW,19)
+	button(RETRY,prompt("R   RETRY","Y   RETRY"),21,STEEL,SNOW,19)
 	mute_button(SOUND)
 
 func mute_button(rect:Rect2) -> void:
@@ -1269,7 +1299,7 @@ func draw_bot() -> void:
 		draw_circle(p,r+4,INK,true,-1,true)
 		draw_circle(p,r,col,true,-1,true)
 		draw_circle(p,r-4,col if selected==i else INK,true,-1,true)
-		text(p.x,p.y+8,str(i+1),24,INK if selected==i else SNOW,TITLE,1)
+		text(p.x,p.y+8,joint_tag(i),24,INK if selected==i else SNOW,TITLE,1,31)
 		if boss_match() and (i in rig.shields or i==rig.core):
 			var caption := "ARMOR"
 			if i==rig.core: caption="LOCKED" if armor_left()>0 else "CORE"
@@ -1279,7 +1309,7 @@ func draw_bot() -> void:
 			diamond(p+Vector2(19,-19),9,GOLD)
 			if i==3 and introductory_job():
 				plate(Guide.cut_rect(p),GOLD)
-				text(p.x,p.y+49,"CUT  4",20,INK,TITLE,1)
+				text(p.x,p.y+49,Guide.cut_prompt(self),20,INK,TITLE,1,83)
 		if fuse:
 			draw_arc(p,30.0+sin(t*7.0)*3,0,TAU,36,NEON,2.5,true)
 			plate(Rect2(p+Vector2(-34,27),Vector2(68,27)),INK)
@@ -1389,7 +1419,8 @@ func playfield() -> void:
 	draw_bot()
 	obstacles()
 	if Guide.pull_now(self):
-		button(Guide.PULL_RECT,"       PULL LEFT",10,GOLD,INK,27)
+		button(Guide.PULL_RECT,"" if pad_mode else "       PULL LEFT",10,GOLD,INK,27)
+		if pad_mode: text(341,423,bindings.tag("rig",5)+"  PULL",26,INK,TITLE,1,135)
 		for px in [249,262]:
 			draw_polyline(PackedVector2Array([Vector2(px+7,402),Vector2(px-3,414),Vector2(px+7,426)]),INK,5,true)
 	for ball in rig.balls:
@@ -1469,7 +1500,7 @@ func collection() -> void:
 		plate(r.grow(-2),Color("#1b3b4d") if hot else Color("#132b3f"))
 		icon("gear%d"%i,Vector2(83,y+66),86)
 		text(138,y+39,gear.name.to_upper(),24,SNOW,TITLE,0,209)
-		text(138,y+67,gear.benefit,16,FOG,UI,0,209)
+		text(138,y+67,gear.benefit,18,FOG,UI,0,209)
 		for n in 2: box(138+n*49,y+85,43,8,AQUA if n<level else Color("#435f73"))
 		text(348,y+93,"LV %d / 2"%level,17,FOG,TITLE,2)
 		var title := "MAX LEVEL" if level==2 else ("BUY   $%d"%cost if can else "NEED   $%d   MORE"%(cost-yard.cash))
@@ -1477,7 +1508,7 @@ func collection() -> void:
 		plate(Rect2(44,y+110,311,39),tint)
 		text(200,y+136,title,19,INK if can else SNOW,TITLE,1)
 	var sale_note := "Upgrades apply on your next run." if notice=="" else notice
-	paragraph(28,759,sale_note,343,16,AQUA if notice!="" else FOG)
+	paragraph(28,759,sale_note,343,17,AQUA if notice!="" else FOG)
 	text(428,385,"RESTORE IRON VALLEY",35,SNOW,TITLE)
 	text(1327,382,"%d / 6 INSTALLED"%yard.count(),23,AQUA,TITLE,2)
 	for i in 6:
@@ -1492,8 +1523,8 @@ func collection() -> void:
 		box(x,y+12,3,92,col)
 		icon("relic%d"%i,Vector2(x+50,y+57),76)
 		text(x+101,y+32,item.building.to_upper(),22,SNOW,TITLE,0,177)
-		text(x+101,y+60,item.name,16,FOG,UI,0,172)
-		text(x+101,y+90,state,16,col,TITLE,0,176)
+		text(x+101,y+60,item.name,18,FOG,UI,0,172)
+		text(x+101,y+90,state,18,col,TITLE,0,176)
 	if resume_mode=="play":
 		button(YARD_RESTART,"RESTART + EQUIP",21,STEEL,SNOW,20)
 	else:
@@ -1512,7 +1543,7 @@ func mission_map() -> void:
 		var x:int = 32+(i%3)*437
 		var y:int = 137+kind*208
 		text(x,y,"%s   %02d"%[NAMES[kind],i+1],23,COLORS[kind],TITLE)
-		text(x+420,y,"%d DECK%s"%[kind+1,"S" if kind else ""],16,FOG,TITLE,2)
+		text(x+420,y,"%d DECK%s"%[kind+1,"S" if kind else ""],18,FOG,TITLE,2)
 		box(x,y+7,420,2,STEEL)
 	for i in mini(18,rig.jobs.size()):
 		var job = rig.jobs[i]
@@ -1525,25 +1556,25 @@ func mission_map() -> void:
 		var highlight := opened and active(100+i)
 		var glow := GOLD if highlight else (AQUA if done else (GOLD if opened else STEEL))
 		var bg := Color("#173349") if opened else Color("#102233")
-		var fg := SNOW if opened else Color("#7794aa")
+		var fg := SNOW if opened else Color("#8ca9bd")
 		plate(r,glow if highlight or i==rig.job else bg)
 		plate(r.grow(-2),bg.lightened(.12) if highlight else bg)
 		text(x+17,p.y+7,"%02d"%(i+1),23,glow if opened else FOG,TITLE)
 		var shift := 14 if job.machine!=2 else 0
-		text(x+57,p.y+7-shift,job.name,17,fg,UI,0,169)
-		if shift>0: text(x+57,p.y+18,job.goal,15,FOG,UI,0,178)
+		text(x+57,p.y+7-shift,job.name,18,fg,UI,0,169)
+		if shift>0: text(x+57,p.y+18,job.goal,17,FOG,UI,0,178)
 		if missing: diamond(Vector2(x+250,p.y),8,GOLD if opened else FOG)
 		else: draw_circle(Vector2(x+250,p.y),5,AQUA)
 		text(x+267,p.y+5-shift,yard.relics[job.relic].building.to_upper(),17,fg,TITLE,0,148)
-		if shift>0: text(x+267,p.y+17,"$%d BEST"%yard.best[i] if done else ("$%d GOAL"%job.target if opened else "LOCKED"),16,glow if opened else FOG,TITLE)
+		if shift>0: text(x+267,p.y+17,"$%d BEST"%yard.best[i] if done else ("$%d GOAL"%job.target if opened else "LOCKED"),18,glow if opened else FOG,TITLE)
 		if not opened and job.machine==2: box(x+6,p.y-7,3,14,FOG)
 		if job.machine==0:
 			icon("relic%d"%job.relic,Vector2(x+348,p.y+45),44)
-			if i==rig.job: text(x+57,p.y+56,"CURRENT ORDER",15,GOLD,TITLE)
+			if i==rig.job: text(x+57,p.y+56,"CURRENT ORDER",18,GOLD,TITLE)
 	diamond(Vector2(41,766),9,GOLD)
 	var hint := "Replay a marked order to recover a missing part." if not yard.complete() else "Iron Valley is restored. Replay an order to beat your best."
 	text(63,772,hint,17,FOG)
-	text(1327,772,"Only lit orders are available.",16,FOG,UI,2)
+	text(1327,772,prompt("Only lit orders are available.","D-pad   Choose    /    A   Select    /    B   Back"),18,FOG,UI,2)
 
 func ending() -> void:
 	box(0,0,1360,800,INK)
@@ -1552,7 +1583,7 @@ func ending() -> void:
 	panorama(200,205,true)
 	text(680,597,"All six buildings are restored and all eighteen orders are complete.",22,SNOW,UI,1)
 	text(680,642,"The first train in years crosses the pass. The crew cars are empty. A lamp flashes SOS.",20,FOG,UI,1)
-	button(CREW_CALL,"R    ANSWER ROLL CALL",804,AQUA,INK,23)
+	button(CREW_CALL,prompt("R    ANSWER ROLL CALL","VIEW    ROLL CALL"),804,AQUA,INK,23)
 	button(YARD_ORDERS,"VISIT TOWN",23)
 	button(CLOSE_YARD,"RESULTS",40,GOLD,INK)
 
@@ -1576,12 +1607,12 @@ func receipt() -> void:
 	else:
 		text(680,471,"Install it in the %s or sell it for extra cash."%item.building.to_lower(),20,SNOW,UI,1,591)
 		text(680,506,"You can recover a sold part by replaying its order.",18,FOG,UI,1)
-	button(SELL,"S    SELL   +$%d"%item.price,50,GOLD,INK,25)
-	if not is_copy: button(INSTALL,"I    INSTALL",51,AQUA,INK,25)
+	button(SELL,prompt("S    SELL   +$%d","SELL   +$%d")%item.price,50,GOLD,INK,25)
+	if not is_copy: button(INSTALL,prompt("I    INSTALL","INSTALL"),51,AQUA,INK,25)
 	else:
 		plate(INSTALL,STEEL)
 		text(INSTALL.get_center().x,INSTALL.get_center().y+8,"ALREADY INSTALLED",22,FOG,TITLE,1)
-	text(680,668,"WALLET   $%d      ·      TOWN   %d / 6"%[yard.cash,yard.count()],19,FOG,TITLE,1)
+	text(680,668,prompt("","D-pad   Choose    /    A   Confirm      ·      ")+"WALLET   $%d      ·      TOWN   %d / 6"%[yard.cash,yard.count()],19,FOG,TITLE,1)
 
 func dialogue() -> void:
 	var manual := screen=="manual"
@@ -1603,11 +1634,18 @@ func dialogue() -> void:
 	if manual:
 		text(680,194,"SHOP MANUAL",51,SNOW,TITLE,1)
 		var rows := [
-			"Use keys 1–6 or tap a joint. Cut a claw before its arm to save it separately.",
+			"Press a joint’s key or tap it. Cut a claw before its arm to save it separately.",
 			"Save the marked part and meet the cash goal. Side bins pay out. The center shredder destroys parts.",
-			"Flip bumpers with Q or E. Press A or D during a fall to pull loose parts toward a side bin.",
+			"Flip with %s. Pull loose parts left with %s or right with %s during a fall."%[bindings.flips(),bindings.tag("cut",8),bindings.tag("cut",9)],
 			"Win to bank the salvage. Install your rare find in town or sell it for extra cash. Visit the yard with Y.",
-			"Gamepad controls use left or right to choose, A to cut, LB or RB to pulse and up or down to flip."]
+			"Pad   /   Select %s or %s. Cut %s. Flip %s or %s. Pull %s or %s."%[
+				bindings.tag("rig",0),bindings.tag("rig",1),bindings.tag("rig",2),
+				bindings.tag("rig",3),bindings.tag("rig",4),bindings.tag("rig",5),bindings.tag("rig",6)]]
+		if pad_mode:
+			rows[0]="Select a joint with %s or %s. Press %s to cut it. Separate claws before their arms to save both."%[bindings.tag("rig",0),bindings.tag("rig",1),bindings.tag("rig",2)]
+			rows[2]="Flip bumpers with %s or %s. Pull left with %s or right with %s as a part falls."%[bindings.tag("rig",3),bindings.tag("rig",4),bindings.tag("rig",5),bindings.tag("rig",6)]
+			rows[3]="Install a rare find in town or sell it for cash. Replay a job to recover sold parts."
+			rows[4]="While cutting, Y retries and B leaves the job. To change controls from the yard press L3, RB, then X."
 		if boss_match():
 			rows[0]="Cut the two cyan armor joints to expose the boss core. Save one cut for the core itself."
 			rows[1]="Bring the core to either side bin and reach the cash target. The center shredder destroys the core."
@@ -1624,7 +1662,7 @@ func dialogue() -> void:
 			paragraph(444,y,rows[i],510,17,SNOW)
 		button(AGAIN,"RESTART MACHINE" if rig.rush else "RESTART ORDER",41)
 		button(OKAY,"RESUME" if resume_mode=="play" else "BACK TO RESULTS",40,GOLD,INK)
-		text(680,674,"J   ORDERS      /      M   SOUND      /      ESC   BACK",19,FOG,TITLE,1)
+		text(680,674,prompt("J   ORDERS      /      M   SOUND      /      ESC   BACK","VIEW   ORDERS      /      X   GEAR      /      B   BACK"),19,FOG,TITLE,1)
 	else:
 		var caption := "ORDER FILLED" if rig.won else "ORDER MISSED"
 		text(680,212,caption,60,color,TITLE,1)
@@ -1703,25 +1741,25 @@ func draw_lot() -> void:
 		text(x,40,["WALLET","STREAK","YARD BONUS"][i],17,FOG,TITLE)
 		var amount:String = ["$%d"%yard.cash,"%d   /   %d BEST"%[yard.rank-1,yard.high],"+%d%%"%(yard.expansion*25)][i]
 		text(x,76,amount,30,[GOLD,NEON,SNOW,AQUA][i],TITLE,0,127)
-	button(office.OPEN,"I    JOURNAL",500,STEEL if introductory_job() else GOLD,SNOW if introductory_job() else INK,22)
-	button(HUB_MOTION,"F2    MOTION    /    "+("LOW" if reduced else "FULL"),94,STEEL,AQUA,20)
-	button(HUB_SOUND,"M    MUTED" if muted else "M    AUDIO",22,STEEL,SNOW,20)
+	button(office.OPEN,prompt("I    JOURNAL","L3    JOURNAL"),500,STEEL if introductory_job() else GOLD,SNOW if introductory_job() else INK,22)
+	button(HUB_MOTION,prompt("F2    MOTION    /    ","R3    MOTION    /    ")+("LOW" if reduced else "FULL"),94,STEEL,AQUA,20)
+	button(HUB_SOUND,prompt("M    ","")+("MUTED" if muted else "AUDIO"),22,STEEL,SNOW,20)
 	box(0,704,1360,96,INK)
 	box(0,704,1360,2,STEEL)
 	var first := introductory_job()
-	button(HUB_RUSH,"PLAY OVERDRIVE",91,STEEL if first else NEON,SNOW if first else INK,26)
-	button(HUB_STORY,"C    FIRST LIGHT" if first else "CAMPAIGN    %02d / 18"%(next_job+1),92,GOLD,INK,23)
+	button(HUB_RUSH,prompt("PLAY OVERDRIVE","START   OVERDRIVE"),91,STEEL if first else NEON,SNOW if first else INK,26)
+	button(HUB_STORY,prompt("C    FIRST LIGHT","Y    FIRST LIGHT") if first else prompt("CAMPAIGN    %02d / 18","Y    CAMPAIGN    %02d / 18")%(next_job+1),92,GOLD,INK,23)
 	var nearest := nearest_site()
 	var action:String = ["Start a chain reaction","Upgrade your tools","Choose a campaign order","Expand your yard"][nearest]
 	if walking_site>=0: action = "Walking to "+HUB_SITES[walking_site].to_lower()
-	button(HUB_MARKET,"N   MARKET   /   2X BOUNTY" if yard.wanted>=0 else "N    NIGHT MARKET",200,NIGHT_PINK,INK,24)
-	button(HUB_PIT,"G    GARAGE  /  PIT KINGS" if yard.tier<0 else "G    RESUME CUP    %d / 3"%(yard.bout+1),300,AQUA,INK,24)
+	button(HUB_MARKET,prompt("N   MARKET   /   2X BOUNTY","RB   MARKET   /   2X") if yard.wanted>=0 else prompt("N    NIGHT MARKET","RB    NIGHT MARKET"),200,NIGHT_PINK,INK,24)
+	button(HUB_PIT,prompt("G    GARAGE  /  PIT KINGS","LB    PIT GARAGE") if yard.tier<0 else prompt("G    RESUME CUP    %d / 3","LB    RESUME CUP    %d / 3")%(yard.bout+1),300,AQUA,INK,24)
 	if first and (menu_key==92 or (menu_key<0 and first_arrival())):
 		text(1004,745,"START HERE    /    FIRST LIGHT",22,GOLD,TITLE,0,331)
-		text(1004,775,"Enter, C or pad Y    ·    WASD   Walk    ·    E   Station",15,FOG,UI,0,331)
+		text(1004,775,prompt("Enter to start   /   WASD to walk","Y to start   /   A for station"),19,FOG,UI,0,331)
 	else:
 		text(1004,745,action.to_upper(),23,SNOW,TITLE,0,331)
-		text(1004,775,"WASD   Walk    ·    E   Enter    ·    LB   Pit    ·    RB   Market",15,FOG,UI,0,331)
+		text(1004,775,prompt("WASD   Walk     /     E   Enter","D-pad   Walk     /     A   Enter"),19,FOG,UI,0,331)
 	if screen=="lot":
 		if terminus.ready(yard): terminus.Layout.dock(self)
 		else: freight.Layout.dock(self,freight)
@@ -1753,7 +1791,7 @@ func expansion_shop() -> void:
 		text(410,y+55,"0%d"%(i+1),26,c,TITLE)
 		text(461,y+36,plan.name.to_upper(),24,c,TITLE)
 		var note:String=["Sort scrap and make missing parts. 12 per bin.","Forge boss parts and repair Tin. 18 per bin.","Finish Tin’s airlift. 24 per bin."][i]
-		text(461,y+65,note,16,FOG,UI,0,390)
+		text(461,y+65,note,17,FOG,UI,0,390)
 		text(950,y+51,"ONLINE" if bought else "$%d"%plan.cost,21,c,TITLE,2)
 	var maxed:bool = yard.expansion==3
 	button(EXPAND_BACK,"BACK TO LOT",42)
@@ -1776,11 +1814,11 @@ func rush_panel() -> void:
 	text(28,165,"OVERDRIVE     %02d"%active_rank,19,NEON,TITLE)
 	text(370,165,"VALUE   %d%%"%order.rate,19,AQUA,TITLE,2)
 	text(28,209,order.name.to_upper(),37,SNOW,TITLE,0,343)
-	var hint := "Cut fuse %d to drop three linked parts. Catch all three for a $%d jackpot."%[order.fuse+1,order.prize]
+	var hint := "Cut fuse %s to drop three linked parts. Catch all three for a $%d jackpot."%[joint_tag(order.fuse),order.prize]
 	if not rig.parts[order.fuse].alive:
 		hint = "Guide falling parts into either side bin. Hit the quota to bank the entire haul."
 	var possible := chain_possible()
-	if not possible: hint = "Chain broken. Meet the quota without a jackpot, or press R to retry this machine."
+	if not possible: hint = "Chain broken. Meet the quota or press %s to retry."%prompt("R","Y")
 	if rig.jackpot: hint = "Jackpot secured! Your salvage total includes a $%d bonus."%order.prize
 	paragraph(28,236,hint,343,16,SNOW)
 	plate(Rect2(28,297,343,49),Color("#19394d"))
@@ -1876,7 +1914,7 @@ func _draw() -> void:
 	if was_hot != (drawn_hover>=0):
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if drawn_hover>=0 else Input.CURSOR_ARROW)
 	draw_scene()
-	if screen!="office" and (not storage_ok or (save_recovered and t<9)):
+	if screen not in ["office","controls"] and (not storage_ok or (save_recovered and t<9)):
 		var message:="Recovered a previous save." if storage_ok else "Saving unavailable. Keep this session open."
 		if profile_store.newer: message=profile_store.warning()
 		var ink:=AQUA if storage_ok else RED
@@ -1891,6 +1929,7 @@ func draw_scene() -> void:
 		pit_view.draw()
 		return
 	match screen:
+		"controls": controls.Layout.draw(self,controls)
 		"office": office.Layout.draw(self,office)
 		"freight": freight.Layout.draw(self,freight)
 		"line": workshop.Layout.draw(self,workshop)
@@ -2052,11 +2091,11 @@ func draw_night() -> void:
 	text(675,72,active_name,27,VIOLET,TITLE,0,233)
 	text(1080,36,"WALLET",17,FOG,TITLE,2)
 	text(1080,72,"$%d"%yard.cash,30,GOLD,TITLE,2,165)
-	button(NIGHT_BACK,"L    BACK TO LOT",90,STEEL,SNOW,21)
+	button(NIGHT_BACK,prompt("L    BACK TO LOT","B    BACK TO LOT"),90,STEEL,SNOW,21)
 	for i in 3:
 		var selected:=night_tab==i
 		var hot:Color=[GOLD,AQUA,NIGHT_PINK][i]
-		button(tab_rect(i),["1    BOSS HUNTS","2    RIVAL YARDS","3    BLACK MARKET"][i],201+i,hot if selected else Color("#241c3c"),INK if selected else hot,26)
+		button(tab_rect(i),["BOSS HUNTS","RIVAL YARDS","BLACK MARKET"][i] if pad_mode else ["1    BOSS HUNTS","2    RIVAL YARDS","3    BLACK MARKET"][i],201+i,hot if selected else Color("#241c3c"),INK if selected else hot,26)
 	if night_tab<2:
 		for i in 3: hunt_card(i+3*night_tab)
 		plate(Rect2(89,707,1182,60),Color("#0a162def"))
@@ -2067,7 +2106,7 @@ func draw_night() -> void:
 		icon("dealer",Vector2(151,721),99)
 		text(224,703,"PATCH    /    BLACK MARKET FABRICATOR",24,NIGHT_PINK,TITLE)
 		text(224,739,night_summary(),18,SNOW,UI,0,1024)
-		text(1241,699,"SALE CHANGES AFTER EACH FIGHT OR OVERDRIVE RUN",16,FOG,TITLE,2,498)
+		text(1241,699,"SALE CHANGES AFTER EACH FIGHT OR OVERDRIVE RUN",18,FOG,TITLE,2,498)
 
 func hunt_card(i:int) -> void:
 	var r:=hunt_rect(i)
@@ -2108,7 +2147,7 @@ func hunt_card(i:int) -> void:
 	text(center,523,subline,16,FOG,UI,1,344)
 	plate(Rect2(x+19,539,346,57),Color("#1c2745"))
 	icon("plan%d"%i,Vector2(x+52,568),46)
-	text(x+89,562,"BLUEPRINT RECOVERED" if has_print(i) else "BLUEPRINT REWARD",14,AQUA if has_print(i) else FOG,TITLE)
+	text(x+89,562,"BLUEPRINT RECOVERED" if has_print(i) else "BLUEPRINT REWARD",17,AQUA if has_print(i) else FOG,TITLE)
 	text(x+89,586,yard.designs[i].name.to_upper(),22,SNOW,TITLE,0,223)
 	if yard.wins[i]>0: text(x+350,579,"%d W"%yard.wins[i],20,AQUA,TITLE,2,49)
 	var action:String=("REMATCH" if has_print(i) else ("HUNT BOSS" if boss else "CHALLENGE"))
@@ -2136,7 +2175,7 @@ func plan_card(i:int) -> void:
 	text(x+132,y+36,state,17,tint,TITLE)
 	if discount and not bought: text(x+360,y+36,"25% OFF",18,GOLD,TITLE,2)
 	text(x+132,y+70,design.name.to_upper(),29,SNOW,TITLE,0,231)
-	paragraph(x+132,y+96,design.detail,232,15,FOG)
+	paragraph(x+132,y+96,design.detail,232,17,FOG)
 	var btn:String="BUILD    $%d"%yard.price(i)
 	if not known: btn="BEAT %s"%yard.contracts[i].name.to_upper()
 	elif equipped: btn="UNEQUIP"
@@ -2153,9 +2192,9 @@ func fight_panel() -> void:
 	text(370,165,"BOUNTY   +$%d"%night_bounty if night_bounty else "NO BOUNTY",19,GOLD if night_bounty else FOG,TITLE,2)
 	text(28,209,yard.contracts[i].name.to_upper(),37,SNOW,TITLE,0,343)
 	if boss_match():
-		var clue: String="Cut armor %d and %d. Catch core %d."%[rig.shields[0]+1,rig.shields[1]+1,rig.core+1]
-		text(28,239,clue,16,SNOW,UI,0,343)
-		text(28,265,order.trick,16,c,UI,0,343)
+		var clue: String="Cut armor %s and %s. Catch core %s."%[joint_tag(rig.shields[0]),joint_tag(rig.shields[1]),joint_tag(rig.core)]
+		text(28,239,clue,18,SNOW,UI,0,343)
+		text(28,265,order.trick,17,c,UI,0,343)
 		plate(Rect2(28,285,343,63),Color("#19394d"))
 		text(43,324,"ARMOR   %d/2"%armor_left(),24,AQUA,TITLE)
 		var core_state:="LOCKED" if armor_left()>0 else "EXPOSED"
@@ -2170,7 +2209,7 @@ func fight_panel() -> void:
 		text(127,279,"$%d  /  $%d"%[enemy,rig.ghost[2]],31,c,TITLE)
 		box(127,292,242,8,STEEL)
 		box(127,292,242.0*enemy/maxi(1,rig.ghost[2]),8,c)
-		var tip:String="FUSE %d     /     LINKED %d OF 3    +$%d"%[order.fuse+1,rig.linked,order.prize]
+		var tip:String="FUSE %s     /     LINKED %d OF 3    +$%d"%[joint_tag(order.fuse),rig.linked,order.prize]
 		if not chain_possible(): tip="CHAIN BROKEN    /    WIN ON SALVAGE"
 		text(29,336,tip,21,NEON if chain_possible() else RED,TITLE,0,340)
 	text(28,377,"YOUR HAUL",17,FOG,TITLE)

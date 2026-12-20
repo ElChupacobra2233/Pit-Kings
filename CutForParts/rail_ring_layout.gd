@@ -79,9 +79,19 @@ static func move(v,i:int,busy:bool) -> void:
 	ui.plate(box,TRIM if not ready else v.SNOW,10)
 	ui.plate(box.grow(-2),c,8)
 	if ui.menu_key==330+i: ui.draw_rect(box.grow(4),v.SNOW,false,3)
-	ui.plate(Rect2(x+13,y+12,30,30),ink,4)
-	v.label(x+28,y+36,str(i+1),24,c,1)
-	v.label(x+52,y+38,p.moves[i].to_upper(),33,ink,0,150)
+	var shortcut:String=ui.bindings.tag("fight",i)
+	var extra:=0
+	if ui.pad_mode:
+		shortcut=ui.bindings.tag("ring",i) if ui.bindings.live.ring[i]>=0 else ("A" if ui.menu_key==330+i else "")
+		if shortcut.length()>2: extra=26
+	elif ui.bindings.live.ring[i]>=0:
+		shortcut+=" / "+ui.bindings.tag("ring",i)
+		extra=42
+	if shortcut!="":
+		ui.plate(Rect2(x+13,y+12,30+extra,30),ink,4)
+		v.label(x+28+extra*.5,y+36,shortcut,24,c,1,27+extra)
+	else: ui.draw_circle(Vector2(x+28,y+27),12,ink,false,3,true)
+	v.label(x+52+extra,y+38,p.moves[i].to_upper(),33,ink,0,150-extra)
 	if not ready:
 		if not busy and not p.done: v.label(x+157,y+84,"%d / 3 CHARGE"%p.energy,29,v.FOG,1)
 		return
@@ -128,7 +138,7 @@ static func targets(v,q:Dictionary) -> void:
 			ui.box(x-53,545,106*v.integrity(i),6,v.GOLD)
 			v.label(x,577,"%d   /   −%d %s"%[p.durability[i],p.penalty[i],"PWR" if i==2 else "GRD"],18,v.SNOW,1)
 	ui.plate(Rect2(491,463,378,37),Color("#0b1629ee"))
-	v.label(680,489,"AIM    /    T    •    LB    RB",20,v.SNOW,1)
+	v.label(680,489,ui.bindings.aim_hint(ui.pad_mode),20,v.SNOW,1,364)
 
 static func log_text(v,q:Dictionary,busy:bool) -> void:
 	var p=v.pit
@@ -164,7 +174,7 @@ static func hud(v,busy:bool) -> void:
 	else:
 		v.label(680,38,"LAST FREIGHT",31,v.GOLD,1)
 		v.label(680,72,"PHASE %d / 2"%[q.phase+1],24,v.SNOW,1)
-		ui.button(v.PAUSE,"ESC    PAUSE",334,v.STEEL,v.SNOW,18)
+		ui.button(v.PAUSE,ui.prompt("ESC    PAUSE","START   PAUSE"),334,v.STEEL,v.SNOW,18)
 		if not p.done or busy:
 			v.label(1329,32,"INCOMING    /    "+p.moves[state.intent].to_upper(),21,v.FIRE,2,253)
 	if q.hot and q.kind=="siphon":
@@ -204,7 +214,7 @@ static func overlay(v) -> void:
 		ui.button(v.MOTION,"REDUCED MOTION    /    "+("ON" if ui.reduced else "OFF"),344,v.STEEL,v.CYAN,19)
 		ui.button(v.SECONDARY,"BACK TO PLATFORM",336,v.STEEL,v.SNOW,24)
 		ui.button(v.PRIMARY,"KEEP FIGHTING",335,c,v.INK,25)
-		v.label(680,605,"R    /    RETRY BOUT",20,v.FOG,1)
+		v.label(680,605,ui.prompt("R    /    RETRY BOUT","X    /    RETRY BOUT"),20,v.FOG,1)
 		return
 	var title:String=ui.freight.data.terminus[p.bout].result if p.won else "KNOCKED OUT"
 	v.label(680,242,title,51,v.SNOW,1,650)
@@ -216,7 +226,7 @@ static func overlay(v) -> void:
 		v.rail.plate_set=-1
 	v.label(680,434,"%s    /    %d TURNS"%[v.callsign() if p.won else p.enemy.name.to_upper(),p.turn],26,c,1,643)
 	v.detail(680,474,v.rail.advice(v),20,v.SNOW,1,663)
-	ui.button(v.SECONDARY,"R    REMATCH" if p.won else "PLATFORM",336,v.STEEL,v.SNOW,24)
-	ui.button(v.PRIMARY,"ENTER    PLATFORM" if p.won else "ENTER    RETRY",335,c,v.INK,24)
+	ui.button(v.SECONDARY,ui.prompt("R    REMATCH","X    REMATCH") if p.won else "PLATFORM",336,v.STEEL,v.SNOW,24)
+	ui.button(v.PRIMARY,ui.prompt("ENTER    PLATFORM","B    PLATFORM") if p.won else ui.prompt("ENTER    RETRY","X    RETRY"),335,c,v.INK,24)
 	if not ui.rail_series.reel().is_empty():
-		ui.button(v.film.KO,"H    REPLAY KNOCKOUT",448,v.METAL,v.VIOLET,20)
+		ui.button(v.film.KO,ui.prompt("H    REPLAY KNOCKOUT","Y    REPLAY KNOCKOUT"),448,v.METAL,v.VIOLET,20)

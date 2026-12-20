@@ -57,13 +57,14 @@ function officeAction(id){
    if(office.tab==='journal')followLead()
   }else if(id==='options'){
    officeOptions();fx('toggle')
-   ann(newerSave?storageWarning()+' Export copies this session only.':'Options. M changes sound. F2 changes motion. Use arrows or Tab to choose Export, Import or a setting. Enter to confirm.')
+   ann(newerSave?storageWarning()+' Export copies this session only.':'Options. C opens Controls. M changes sound. F2 changes motion. Use arrows or Tab to choose Export, Import or a setting. Enter to confirm.')
   }else{
    shape='';halt()
    if(id==='journal')openOffice()
    else{fx('toggle');ann('Iron Valley. I opens the Journal.')}
   }
  }else if(office.tab==='options'){
+  if(id==='controls')openControls()
   if(id==='exportCopy')exportCopy()
   if(id==='importCopy')importCopy()
   if(id==='undoImport'&&hasPrevious())previewPrevious()
@@ -95,7 +96,7 @@ function officeKey(k,reverse){
  let id
  if(k==='enter'||k===' ')id=current.id
  else if(office.pending){if(k==='escape')id='keepCopy'}
- else id=({i:office.tab==='journal'?'back':'journal',o:'options',escape:'back',m:'audio',f2:'motion'})[k]
+ else id=({i:office.tab==='journal'?'back':'journal',o:'options',escape:'back',m:'audio',f2:'motion',c:office.tab==='options'?'controls':''})[k]
  if(!id)return
  if(id==='audio'||id==='motion'){
   act(id);yardFocus=current.id
@@ -134,8 +135,9 @@ function officeJournal({row,body,action}){
 function officeSettings({row,body,action}){
  const m=mobile,undo=hasPrevious(),sound=muted?'OFF':'ON'
  const motion=motionPreference===null?'AUTO':reduced?'LOW':'FULL'
- action('audio',29,154,411,84,'SOUND   /   '+sound,B,'Sound '+sound)
- action('motion',459,154,412,84,'MOTION   /   '+motion,B,'Motion '+motion)
+ action('audio',29,154,253,84,'SOUND   /   '+sound,B,'Sound '+sound)
+ action('motion',296,154,298,84,'MOTION   /   '+motion,B,'Motion '+motion)
+ action('controls',608,154,263,84,'CONTROLS',B,'Change controls')
  const top=undo?261:280
  rect(29,row(top),842,row(678-top),'#102941','#496986',3,10)
  if(newerSave){
@@ -173,12 +175,12 @@ function officeComparison({row,body,action}){
   if(mode)label(mode,x,row(486),m?29:22,S,'center','Ui',382)
  })
  body(previous?'Restore progress from before your last import?':'Importing replaces your current progress.',450,549,W,805,'center')
- body('Your sound and motion settings stay the same.',450,596,S,805,'center')
+ body('Sound, motion and controls stay on this device.',450,596,S,805,'center')
  const replace=yardFocus==='replaceCopy'
  action('keepCopy',29,655,411,96,'KEEP CURRENT',replace?B:C)
  action('replaceCopy',459,655,412,96,previous?'RESTORE SAVE':'REPLACE SAVE',replace?G:B)
 }
-const officeShortcuts={options:'O',back:'ESC',follow:'ENTER',audio:'M',motion:'F2'}
+const officeShortcuts={options:'O',back:'ESC',follow:'ENTER',audio:'M',motion:'F2',controls:'C'}
 function officeDraw(){
  const m=mobile,H=m?1110:790,sw=m?1:.955,dx=(w-900*sw)/2,dy=(h-H*sw)/2
  const row=n=>n*H/790

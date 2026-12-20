@@ -94,7 +94,7 @@ function startPractice(){
  sparring={previous:sparring?.previous||pit,counters:0,misses:[0,0,0]}
  pit=drill;shape='arena';ringPanel='';ringSound=0;turnAt=-10
  fx('bell')
- ann('Practice against '+pit.enemy.name+'. Incoming '+pit.moves[pit.intent]+'. No prizes. T changes target. F leaves practice.'+relayIntro())
+ ann('Practice against '+pit.enemy.name+'. Incoming '+pit.moves[pit.intent]+'. No prizes. '+fightHints()+' F leaves practice.'+relayIntro())
 }
 function leavePractice(){
  pit=sparring.previous;sparring=null;ringPanel='';shape='fightRoom'

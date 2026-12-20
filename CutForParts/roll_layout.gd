@@ -27,7 +27,7 @@ static func dock(ui,r) -> void:
 	ui.plate(rect,ui.SNOW if ui.active(800) else ink)
 	ui.plate(rect.grow(-2),ui.STEEL if ui.active(800) else ui.INK)
 	stamp(ui,id,Vector2(x+43,y+38),70,ui.terminus.finale(ui))
-	ui.text(x+86,y+31,"R    /    ROLL CALL",23,ink,ui.TITLE)
+	ui.text(x+86,y+31,ui.prompt("R    /    ROLL CALL","VIEW   /   ROLL CALL"),23,ink,ui.TITLE)
 	var note:="7 / 7 HOME" if ui.terminus.finale(ui) else "%d / 6 HOME"%ui.yard.crews_home()
 	if job>=0: note=ui.yard.manifests[id].crew.to_upper()+"    /    %02d"%(job+1)
 	ui.text(x+86,y+62,note,27,ui.SNOW,ui.TITLE,0,w-98)
@@ -120,7 +120,7 @@ static func clue(ui,r) -> void:
 	var caption:="SORTING LINE" if need_tin else ("PATCH RADIO" if need_relay else "LAST FREIGHT")
 	if home: caption="REUNION"
 	ui.text(1140,665,"Meet Nell and Porter on the platform." if home else "One crew still missing.",20,ui.FOG,ui.UI,1,389)
-	ui.button(r.PRIMARY,("A    " if r.pad else "ENTER    ")+caption,802,ui.GOLD,ui.INK,30)
+	ui.button(r.PRIMARY,("A    " if ui.pad_mode else "ENTER    ")+caption,802,ui.GOLD,ui.INK,30)
 
 static func readout(ui,r) -> void:
 	var i:int=r.crew
@@ -168,7 +168,7 @@ static func readout(ui,r) -> void:
 	center_copy(ui,1140,472,copy,384,20)
 	stops(ui,i,Rect2(953,548,374,76))
 	ui.text(1140,665,hint,20,ui.FOG,ui.UI,1,390)
-	ui.button(r.PRIMARY,("A    " if r.pad else "ENTER    ")+action,802,ui.AQUA if n==3 else ui.GOLD,ui.INK,30)
+	ui.button(r.PRIMARY,("A    " if ui.pad_mode else "ENTER    ")+action,802,ui.AQUA if n==3 else ui.GOLD,ui.INK,30)
 
 static func draw(ui,r) -> void:
 	var y=ui.yard
@@ -183,8 +183,8 @@ static func draw(ui,r) -> void:
 	var line:="Six crews home. One car still sealed." if y.crews_home()==6 else "Bring each crew home in three jobs."
 	ui.text(668,56,"All seven crews are home." if home else line,22,ui.FOG,ui.UI,1,358)
 	ui.mute_button(r.MUTE)
-	if r.can_park(y): ui.button(r.PARK,"X    PARK" if r.pad else "P    PARK",820+r.crew,ui.STEEL,ui.SNOW,29)
-	ui.button(r.LEAVE,"B    YARD" if r.pad else "ESC    YARD",801,ui.STEEL,ui.SNOW,29)
+	if r.can_park(y): ui.button(r.PARK,"X    PARK" if ui.pad_mode else "P    PARK",820+r.crew,ui.STEEL,ui.SNOW,29)
+	ui.button(r.LEAVE,"B    YARD" if ui.pad_mode else "ESC    YARD",801,ui.STEEL,ui.SNOW,29)
 	for i in 6: ticket(ui,r,i)
 	for i in 7:
 		var point:Vector2=r.seal(i).get_center()

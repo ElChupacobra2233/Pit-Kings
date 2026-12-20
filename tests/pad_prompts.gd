@@ -1,0 +1,87 @@
+## Exercise input device changes and the first haul without preparing a save.
+extends "scene_case.gd"
+
+func pad(k):
+	for pressed in [true,false]:
+		var e:=InputEventJoypadButton.new()
+		e.button_index=k
+		e.device=0
+		e.pressed=pressed
+		e.pressure=1.0 if pressed else 0.0
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+
+func cut(id:int):
+	for i in 6:
+		if game.focus==id: break
+		pad(JOY_BUTTON_DPAD_RIGHT)
+	check(game.focus==id,"D-pad can reach joint "+str(id))
+	pad(JOY_BUTTON_A)
+	advance(780)
+
+func run():
+	await launch()
+	pad(JOY_BUTTON_B)
+	check(game.screen=="lot" and game.pad_mode,"Controller yard")
+	await shot("yard")
+	pad(JOY_BUTTON_LEFT_STICK)
+	check(game.screen=="office" and "A twice" in game.office.journal.page(game).hint,"Journal teaches pad motor cut")
+	pad(JOY_BUTTON_RIGHT_SHOULDER)
+	pad(JOY_BUTTON_X)
+	check(game.screen=="controls" and game.controls.pad,"L3, RB and X reach the gamepad layout")
+	pad(JOY_BUTTON_B)
+	pad(JOY_BUTTON_Y)
+	check(game.screen=="freight","Y still reaches Radio from Options")
+	pad(JOY_BUTTON_B)
+	pad(JOY_BUTTON_LEFT_SHOULDER)
+	check(game.screen=="garage","Shoulder opens the garage")
+	pad(JOY_BUTTON_DPAD_DOWN)
+	check(game.menu_key==320 and game.yard.tier==-1,"Down only focuses the first tournament")
+	await shot("cup-focus")
+	pad(JOY_BUTTON_RIGHT_SHOULDER)
+	var slot:int=game.pit_view.slot
+	check(game.menu_key==310+game.yard.fit[slot],"Changing slots clears stale cup focus")
+	pad(JOY_BUTTON_A)
+	check(game.screen=="garage" and game.yard.tier==-1,"A can't enter the previous cup")
+	pad(JOY_BUTTON_Y)
+	check(game.screen=="builds","Y reaches Builds")
+	pad(JOY_BUTTON_B)
+	pad(JOY_BUTTON_B)
+	pad(JOY_BUTTON_Y)
+	check(game.screen=="play" and game.Guide.cut_prompt(game)=="A   AIM","First Light teaches selection")
+	pad(JOY_BUTTON_A)
+	check(game.focus==3 and game.Guide.cut_prompt(game)=="A   CUT","Selected motor teaches cutting")
+	await shot("selected")
+	pad(JOY_BUTTON_START)
+	await shot("manual")
+	pad(JOY_BUTTON_B)
+	pad(JOY_BUTTON_A)
+	advance(18)
+	check(game.Guide.pull_now(game) and "with LB" in game.Guide.hint(game),"First Light teaches LB")
+	await shot("pull")
+	pad(JOY_BUTTON_LEFT_SHOULDER)
+	advance(780)
+	cut(0)
+	cut(2)
+	check(game.screen=="choice" and game.yard.cash==260,"Pad earns the first receipt")
+	pad(JOY_BUTTON_DPAD_RIGHT)
+	check(game.menu_key==51 and game.yard.pending==0,"Choosing Install doesn't commit")
+	pad(JOY_BUTTON_A)
+	pad(JOY_BUTTON_B)
+	check(game.yard.installed[0] and game.screen=="lot","Confirm and go home")
+	key(KEY_G)
+	check(not game.pad_mode and game.screen=="garage","Keyboard shortcuts restore keyboard prompts")
+	pad(JOY_BUTTON_DPAD_DOWN)
+	pad(JOY_BUTTON_A)
+	check(game.screen=="arena" and game.pad_mode,"Down then A enters the highlighted cup")
+	pad(JOY_BUTTON_DPAD_RIGHT)
+	check(game.menu_key==330,"First attack selected")
+	await shot("arena")
+	pad(JOY_BUTTON_START)
+	check(game.screen=="pit_pause","Start pauses")
+	pad(JOY_BUTTON_B)
+	pad(JOY_BUTTON_A)
+	check(game.pit_view.pit.turn==0,"Unfocused A selects a move before attacking")
+	pad(JOY_BUTTON_A)
+	check(game.pit_view.pit.turn==1,"Focused A commits one move")
+	finish("Controller prompts, cup focus, First Light and attack confirmation")

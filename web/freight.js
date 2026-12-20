@@ -21,7 +21,7 @@ function freightPage(page){
   const action=page==='choice'?choices+'. Arrows to select. Enter to send.':
    'Enter to '+card.action+'.'+(yard.relay_unlocked()?' C changes line. R replays the lift.':'')
   const speaker=['evidence','choice','depot','pit'].includes(page)?'Porter 7':'Patch'
-  ann(speaker+'. '+card.a+' '+card.b+' '+card.hint+' '+action+' Escape returns to the yard.')
+  ann(speaker+'. '+card.a+' '+card.b+' '+controlHint(page,card.hint)+' '+action+' Escape returns to the yard.')
  }
  syncMusic()
 }
@@ -189,7 +189,7 @@ function freightDraw(){
  }
  for(const [i,line] of [card.a,card.b].entries())
   label(line,m?60:tx,y+(m?246:76)+i*(m?49:34),m?39:26,W,'left','Ui',right)
- label(card.hint,m?60:tx,y+(m?362:155),m?31:20,ink,'left','Ui',right)
+ label(controlHint(freight.page,card.hint),m?60:tx,y+(m?362:155),m?31:20,ink,'left','Ui',right)
  if(choice){
   FREIGHT.routes.forEach(([name,detail],i)=>{
    const selected=freight.choice===i+1,xx=m?55+i*438:822+i*243,yy=y+(m?417:34),bw=m?411:229,bh=m?113:124
