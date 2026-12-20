@@ -69,6 +69,7 @@ function streetAction(id){
  if(id==='office')openOffice()
  if(id==='freight')openFreight()
  if(id==='roll')openRoll()
+ if(id==='terminus')openTerminus()
  if(/^stop[0-3]$/.test(id))walkTo(+id[4])
  if(id==='interact')enterStation(atStation())
  if(id==='campaign')go(career)
@@ -192,7 +193,9 @@ function streetDraw(){
    const b=buttons.find(b=>b.id==='campaign')
    rect(b.x-4,b.y-4,b.w+8,b.h+8,null,W,4,8)
   }
-  freightDock();if(yard.expansion)lineDock()
+  if(terminusReady())terminusDock()
+  else freightDock()
+  if(yard.expansion)lineDock()
   if(rollReady())rollDock()
  }
  if(!storageOK||saveRecovered&&clock<9){

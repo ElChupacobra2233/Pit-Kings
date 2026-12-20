@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const source=fs.readFileSync('web/game.js','utf8')
 const asset={},jobs=[],decoded=[],started=[]
-for(const name of ['toggle','workbench','yard','arena','bell','step','train','weld','linefloor','linebeat','gateplate','roll0','roll1','roll2','platform','terminus','lfplate','lfram','lfsiphon','lfpress']){
+for(const name of ['toggle','workbench','yard','arena','bell','step','train','weld','linefloor','linebeat','gateplate','roll0','roll1','roll2','platform','terminus','lfplate','lfram','lfsiphon','lfpress','lfunseal','lfclasp','daybreak']){
  asset[name]='data:audio/wav;base64,'+Buffer.from(name).toString('base64')
 }
 class Audio {
@@ -113,6 +113,16 @@ async function test(){
  assert.equal(run('music'),end,'stay on Black Ledger throughout the finale')
  run("pit.cup=0;syncMusic()")
  assert.equal(run('track'),'arena','ordinary film music')
+ assert(!decoded.includes('daybreak'),'return music waits for the reunion')
+ run("shape='reunion';crewCall('lfunseal');syncMusic();crewCall('lfclasp')")
+ await flush()
+ assert.equal(run('track'),'daybreak')
+ assert(!started.some(s=>s.buffer.key==='lfunseal'),'reduced motion cancels the brake')
+ assert.equal(run('crewVoice.buffer.key'),'lfclasp')
+ assert(Math.abs(run('musicGain.gain.value')-10**(-18/20))<1e-6)
+ const clasp=run('crewVoice')
+ run("shape='';syncMusic()")
+ assert.equal(clasp.stopAt,run('audio.currentTime')+.016,'leaving cancels the whistle')
  run("document.hidden=true;syncMusic();fx('bell')")
  await flush()
  assert(!decoded.includes('bell'))

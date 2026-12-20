@@ -102,20 +102,27 @@ function officeKey(k,reverse){
   if(id==='audio')ann(muted?'Sound off.':'Sound on.')
  }else act(id)
 }
-function officeArtwork(key,x,y){
+function officeArtwork(key,x,y,side=194){
  glow(x,y,145,'#eeb65261')
  const part=/^f([0-6])_(head|claw)$/.exec(key)
  if(part)partThumb(part[2]==='head'?0:3,+part[1],x,y,186)
  else if(/^belt[0-2]$/.test(key))beltArt(+key[4],x,y,249)
- else im(key,x,y,false,194/Math.max(art[key].naturalWidth,art[key].naturalHeight))
+ else im(key,x,y,false,side/Math.max(art[key].naturalWidth,art[key].naturalHeight))
 }
 function officeJournal({row,body,action}){
  const m=mobile,card=journalPage(),values=journalTotals()
  rect(29,row(143),842,row(375),'#102941','#496986',3,10)
  big(card.index,64,row(185),m?37:29,C,'left',531)
- big(card.title,64,row(250),m?84:67,W,'left',531)
- body(card.goal,65,313,W,560);body(card.hint,65,358,W,560)
- officeArtwork(card.art,738,row(267))
+ if(card.tag==='terminus'){
+  big(card.title,64,row(228),m?75:58,W,'left',527)
+  body(card.hint,65,279,W,548)
+  officeArtwork(card.art,751,row(226),m?176:132)
+  wrap(card.goal,450,row(329),783,m?32:23,m?41:28,C)
+ }else{
+  big(card.title,64,row(250),m?84:67,W,'left',531)
+  body(card.goal,65,313,W,560);body(card.hint,65,358,W,560)
+  officeArtwork(card.art,738,row(267))
+ }
  action('follow',55,397,790,92,card.action+'    ›',G,card.action)
  ;[['JOBS',18],['TOWN',6],['PARTS',28],['BELTS',3]].forEach(([tag,max],i)=>{
   const x=130+213*i

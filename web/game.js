@@ -168,7 +168,7 @@ function setReduced(value){
  return save()
 }
 function syncMusic(){
- if(shape!=='roll'&&crewCue)crewCall('')
+ if(crewCue&&shape!=='roll'&&shape!=='reunion'&&shape!=='terminus')crewCall('')
  if(shape!=='line')setLineBusy(false)
  if(!audio)return
  const now=audio.currentTime, quiet=muted||document.hidden
@@ -212,7 +212,7 @@ function syncMusic(){
   lineGain.gain.setTargetAtTime(lineActive?10**(-3/20):0,now,.05)
  }
  const dim=shape==='arena'?!!ringPanel:!!shape
- const db=shape==='freight'&&freight.page==='reveal'&&freight.time>=1.35?-31:['workbench','linefloor','platform'].includes(key)?-18:dim?-21:-16
+ const db=shape==='freight'&&freight.page==='reveal'&&freight.time>=1.35?-31:['workbench','linefloor','platform','daybreak'].includes(key)?-18:dim?-21:-16
  musicGain.gain.setTargetAtTime(10**(db/20),now,.05)
 }
 let lineBeat=null,lineGain=null,lineActive=false
@@ -240,6 +240,7 @@ function crewCall(key){
 }
 function songKey(){
  if(shape==='terminus'||((shape==='arena'||shape==='replay')&&typeof pit!=='undefined'&&pit.cup===3))return 'terminus'
+ if(shape==='reunion')return 'daybreak'
  if(shape==='roll')return 'platform'
  if(shape==='line')return 'linefloor'
  if(['arena','fightRoom','replay','championships'].includes(shape))return 'arena'
@@ -319,7 +320,7 @@ function fx(key){
  a.start()
 }
 let fullHeight=false
-const tallPanel=()=>shape==='line'||shape==='roll'
+const tallPanel=()=>shape==='line'||shape==='roll'||shape==='terminus'
 function size(){
  const css=getComputedStyle(document.body)
  let X=document.body.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),Y=document.body.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)
@@ -977,6 +978,8 @@ function draw(){
  else if(shape==='freight')freightDraw()
  else if(shape==='line')lineDraw()
  else if(shape==='roll')rollDraw()
+ else if(shape==='terminus')terminusDraw()
+ else if(shape==='reunion')reunionDraw()
  else{
   if(street)streetDraw();else{board();panel()}
   if(shape){
@@ -1002,6 +1005,7 @@ function frame(now){
   if(previousPanel!==ringPanel)syncMusic()
  }
  if(shape==='freight')freightTick(now)
+ if(shape==='reunion')reunionTick()
  // Keep polling controllers and audio without repainting idle machinery.
  const repaint=shape==='roll'?rollHover!==focus||saveRecovered&&clock-dt<9&&clock>=9:
   shape!=='line'||lineTick(dt)
@@ -1052,6 +1056,8 @@ function act(id){
  else if(shape==='freight')freightAction(id)
  else if(shape==='line')lineAction(id)
  else if(shape==='roll')rollAction(id)
+ else if(shape==='terminus')terminusAction(id)
+ else if(shape==='reunion')reunionAction(id)
  else if(id==='sorting')openLine()
  else if(inPit())pitAction(id)
  else if(id==='garage')openGarage()
@@ -1148,7 +1154,7 @@ canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefaul
  if(!id)walkClick(e)
  const tap={at:e.timeStamp,x:e.clientX,y:e.clientY}
  relicTap=shape==='loot'&&(id==='install'||id==='sell')?tap:null
- rollTap=id.startsWith('roll')||id==='distress'||shape==='receipt'&&tripReceipt&&id==='next'?tap:null
+ rollTap=id.startsWith('roll')||id==='termFight'||id==='distress'||shape==='receipt'&&tripReceipt&&id==='next'?tap:null
  act(id)
  priorTap={...tap,id,until:performance.now()+400}
 })
@@ -1161,6 +1167,8 @@ window.addEventListener('keydown',e=>{
  if(shape==='freight'){e.preventDefault();freightKey(k);return}
  if(shape==='line'){e.preventDefault();lineKey(k);return}
  if(shape==='roll'){e.preventDefault();rollKey(k,e.shiftKey);return}
+ if(shape==='terminus'){e.preventDefault();terminusKey(k,e.shiftKey);return}
+ if(shape==='reunion'){e.preventDefault();reunionKey(k);return}
  if(street&&(!shape||shape==='build')&&k==='f'){e.preventDefault();act('sorting');return}
  if(inPit()){
   e.preventDefault()
@@ -1182,6 +1190,7 @@ window.addEventListener('keydown',e=>{
   return
  }
  if(street&&!shape){
+  if(k==='t'&&terminusReady()){e.preventDefault();act('terminus');return}
   if(k==='r'&&rollReady()){e.preventDefault();act('roll');return}
   if(k==='k'){e.preventDefault();act('freight');return}
   if(k==='i'){e.preventDefault();act('office');return}

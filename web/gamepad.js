@@ -60,6 +60,7 @@ const pad=(()=>{
    case 'spares':return 'spares'+spareSerial
    case 'freight':return 'freight'+freight.page
    case 'line':return 'line'+lineDesk.page
+   case 'terminus':return 'terminus'+platform.rival+platform.advance
    default:return shape
   }
  }
@@ -180,6 +181,12 @@ const pad=(()=>{
    ['R3','Relay','link'],roomButton,['START','Cups','cups'],home]
  }
  function arena(){
+  if(pit.cup===3&&ringPanel){
+   const leave=['B','Platform','railLeave'],retry=['X','Retry','railRetry']
+   if(ringPanel==='pause')return [['A','Resume','resume'],retry,leave]
+   return [['A',pit.won?'Platform':'Retry',pit.won?'railLeave':'railRetry'],
+    retry,['Y','KO replay','railKO'],leave]
+  }
   if(ringPanel==='pause'){
    const leave=beltFight?'leaveTrial':sparring?'leavePractice':'home'
    return [['A','Resume','resume'],['B','Resume','resume'],['X',beltFight?'Belts':sparring?'Room':'Yard',leave]]
@@ -222,13 +229,16 @@ const pad=(()=>{
    officeKey('enter')
   }
   return [['DIR','Select',face],['A','Confirm',choose],['LB','Journal','journal'],['RB','Options','options'],
-   office.tab==='journal'&&['X','Line',()=>{act('back');return 'sorting'}],['Y','Radio',()=>{act('back');return 'freight'}],back]
+   office.tab==='journal'&&['X','Line',()=>{act('back');return 'sorting'}],['Y','Radio',()=>{act('back');return 'freight'}],
+   office.tab==='journal'&&terminusReady()&&(yard.tier>=0||yard.trip_job()>=0)&&
+    ['R3','Last Freight',()=>{act('back');return 'terminus'}],back]
  }
  function bindings(){
   if(!shape){
    if(!street)return salvage()
    return [['DIR','Walk'],['A','Enter','interact'],['Y',firstLight()?'First Light':'Job','campaign'],['X','Guide','help'],
-    ['LB','Garage','garage'],['RB','Market','night'],['L3','Journal','office'],['R3','Radio','freight'],
+    ['LB','Garage','garage'],['RB','Market','night'],['L3','Journal','office'],
+    has('terminus')?['R3','Last Freight','terminus']:['R3','Radio','freight'],
     has('roll')&&['VIEW','Roll Call','roll'],['START','Rush','playrush']]
   }
   if(editor)return nameKeys()
@@ -239,6 +249,12 @@ const pad=(()=>{
     return [['DIR','Crew',k=>rollMove(k.toLowerCase())],visible(run,name),
      rollPark()&&['X','Park',rollPark()],['B','Yard','rollBack']]
    }
+   case 'reunion':return [['A','Platform','reunionPlatform'],['B','Yard','reunionYard']]
+   case 'terminus':return [
+    ['DIR','Rival',k=>terminusPick(delta(k))],['A',terminusPrimary(),'termFight'],
+    has('termWatch')&&['X','Watch','termWatch'],['Y','Garage','termGarage'],
+    ['R3','Patch','termPatch'],railSeries.cleared===3&&['VIEW',terminusReturn(),'termReturn'],
+    ['B','Yard','termBack']]
    case 'guide':return [['X','Motion','motion'],['A','Yard','back'],back]
    case 'help':return [['A','Resume','resume'],['B','Resume','resume'],['START','Resume','resume'],
     ['X',inFight()?'Contracts':g.rush?'Gear':'Jobs',inFight()?'night':g.rush?'yard':'jobs'],['Y','Yard','home']]

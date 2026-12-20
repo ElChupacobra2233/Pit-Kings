@@ -14,7 +14,7 @@ let cornerAt=0
 const ringClock=()=>shape==='replay'?film.at*film.duration:ringPanel==='pause'?cornerAt:clock
 const animTime=()=>ringClock()-turnAt
 const strikeLen=()=>reduced?.18:.86
-const counterTime=a=>a.action===2||a.intent===2?.27:.63
+const counterTime=a=>a.blocked||a.action===2||a.intent===2?.27:.63
 const floorTime=()=> (pit.won?.27:counterTime(pit.last))+.37
 const ringTarget=slot=>slot===1?'BODY':slots[slot]
 const severEffect=slot=>'−'+pit.penalty[slot]+' '+(slot===2?'POWER':'GUARD')
@@ -27,7 +27,7 @@ function prizeText(r){
  return 'Repair or sell it in the garage.'
 }
 function broadcastFinal(){
- return shape==='arena'&&!sparring&&!beltFight&&yard.route===2&&pit.bout===2
+ return shape==='arena'&&pit.cup!==3&&!sparring&&!beltFight&&yard.route===2&&pit.bout===2
 }
 function cupWinnings(p){
  const bonus=yard.tender_bonus(p)
@@ -55,14 +55,20 @@ function openRing(){
 function aimAt(slot){
  if(ringPanel||pit.done||pit.severed!==-1||animTime()<strikeLen()||!pit.aim(slot))return
  fx('toggle')
+ if(pit.cup===3){railAim();return}
  const target=slot===1?'Body. Full damage.':prizeName({slot,family:pit.enemy.parts[slot]})+
   '. '+pit.durability[slot]+' integrity. Break to reduce '+(slot===2?'power':'guard')+' by '+pit.penalty[slot]+'.'
  ann('Targeting '+target+' Incoming '+pit.moves[pit.intent]+'.'+relayForecast())
 }
 function strike(i){
  if(shape!=='arena'||ringPanel||pit.done||animTime()<strikeLen()||!pit.can_act(i))return
+ if(pit.cup===3){
+  if(railRound.ready!==pit.turn)return
+  railRound.before=railMoment(pit)
+ }
  if(!pit.act(i))return
  focus='';turnAt=clock;ringSound=0
+ if(pit.cup===3){railScored();return}
  if(beltFight)scoreTrial()
  else if(sparring)scorePractice()
  else recordTurn()
@@ -94,6 +100,7 @@ function ringTick(){
  if(!pit.turn||ringPanel)return
  const n=animTime()/strikeLen()
  impactSounds(n)
+ if(pit.cup===3){railTick(n);return}
  if(pit.done&&n>=1.24){
   if(beltFight){trialEnd();return}
   if(sparring){practiceEnd();return}
@@ -111,6 +118,7 @@ function pitAction(id){
  if(shape==='spares'){spareAction(id);return}
  if(shape==='builds'){buildAction(id);return}
  if(shape==='arena'){
+  if(pit.cup===3&&railAction(id))return
   if(beltFight&&trialAction(id))return
   if(sparring&&(id==='leavePractice'||ringPanel==='result')){
    if(id==='rematch')startPractice()
@@ -128,7 +136,10 @@ function pitAction(id){
    if(id==='resume'||id==='back'){turnAt+=clock-cornerAt;ringPanel=''}
    if(id==='home')home()
   }else if(id==='back'||id==='pause'){
-   if(!pit.done){ringPanel='pause';cornerAt=clock}
+   if(!pit.done){
+    ringPanel='pause';cornerAt=clock
+    if(pit.cup===3)ann('Last Freight paused. Enter resumes. R retries. L returns to the platform.')
+   }
   }else if(/^attack[0-3]$/.test(id))strike(+id[6])
   else if(/^aim[1-3]$/.test(id))aimAt(+id[3])
   return
@@ -169,6 +180,7 @@ function pitAction(id){
 }
 function pitKey(k){
  let cmd=''
+ if(shape==='arena'&&pit.cup===3)cmd=railKey(k)
  if(shape==='arena'&&beltFight)cmd=trialKey(k)
  if(cmd){act(cmd);return}
  if(k==='m')cmd='audio'
@@ -315,7 +327,8 @@ function fighter(parts,x,y,sz,side,phase,pose={}){
  const {lost=-1,armWear=0,clawWear=0,wear=0}=pose
  if(reduced)fist=wind=step=hurt=block=0
  const idle=reduced?0:Math.sin(ringClock()*4.7+phase)
- const part=(which,key)=>plate('f'+parts[which]+'_'+key,0,0,pose.paint)
+ const rival=pose.rail?pit.bout:pose.freight
+ const part=(which,key)=>plate((rival==null?'f'+parts[which]:'lf'+rival)+'_'+key,0,0,pose.paint)
  const anchor=(x,y,a)=>{ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y)}
  const limb=(rear)=>{
   if(!rear&&lost===2){strippedSocket(121,161,29);return}
@@ -328,6 +341,7 @@ function fighter(parts,x,y,sz,side,phase,pose={}){
   ctx.save();ctx.translate(121,161)
   ctx.scale(1+.31*jab,1);ctx.translate(-121,-161)
   part(2,'arm')
+  if(!rear&&pose.cue)railMark(pose.cue,2)
   if(!rear&&armWear)scorch(112,145,armWear)
   ctx.restore()
   ctx.translate(jab*35,0)
@@ -336,6 +350,7 @@ function fighter(parts,x,y,sz,side,phase,pose={}){
   else{
    if(fit===3)glow(270,220,105,'#52fffcbb')
    part(3,'claw')
+   if(!rear&&pose.cue)railMark(pose.cue,3)
    if(!rear&&clawWear)scorch(276,218,clawWear)
   }
   ctx.restore()
@@ -359,6 +374,7 @@ function fighter(parts,x,y,sz,side,phase,pose={}){
  part(0,'head')
  if(wear>.74)scorch(169,69,wear)
  ctx.restore()
+ if(pose.cue)railMark(pose.cue,1)
  if(fit===2)glow(144,191,110,'#5efdeaa3')
  limb(false)
  if(!down){
@@ -580,8 +596,9 @@ function loosePart(slot,n,origin,target,floor,s){
  dot(0,0,arm?141:77,'#030b1c99');ctx.restore()
  ctx.save();ctx.translate(x,y);ctx.rotate(spin)
  ctx.scale(-s,s);ctx.translate(arm?-178:-270,arm?-201:-221)
- if(arm)plate('f'+pit.enemy.parts[2]+'_arm')
- plate('f'+pit.enemy.parts[3]+'_claw')
+ const prefix=pit.cup===3?'lf'+pit.bout:''
+ if(arm)plate((prefix||'f'+pit.enemy.parts[2])+'_arm')
+ plate((prefix||'f'+pit.enemy.parts[3])+'_claw')
  if(arm)scorch(112,145,.8)
  else scorch(276,218,.8)
  ctx.restore()
@@ -613,7 +630,7 @@ function fightWorld(n){
  let x1=mobile?205:348,x2=w-x1,y=mobile?820:561
  const before=n<.27,lost=before&&L.broken>0?-1:p.severed
  const wear=i=>1-(p.durability[i]+(before&&L.target===i?L.joint_damage:0))/p.integrity_max[i]
- let active=n<1&&n>=0,boost=active&&L.action===3&&!reduced
+ let active=n<1&&n>=0,boost=active&&L.action===3&&!L.blocked&&!reduced
  let left=active?sweep(n,.075,.275,.333,.61):0,right=active&&L.taken&&counterTime(L)===.63?sweep(n,.41,.631,.68,.96):0
  let parry=active&&L.action===2?sweep(n,0,.195,.38,.65):0
  let counterjab=active&&L.action===2&&L.intent!==2?sweep(n,.02,.22,.3,.61):0
@@ -630,7 +647,8 @@ function fightWorld(n){
  if(reduced){x=x1;xx=x2}
  ctx.save()
  if(mobile)rect(0,0,w,h,'#061126')
- plate('pit',mobile?-200:0,dy)
+ if(p.cup===3)railStage(dy,Math.max(recoil,pain))
+ else plate('pit',mobile?-200:0,dy)
  ctx.translate(shock,shock*.3)
  if(!reduced)for(let i=0;i<40;i++){
   const px=(137*i+ringClock()*5)%w,py=dy+235+(37*i)%208
@@ -655,6 +673,10 @@ function fightWorld(n){
   wear:1-(p.hp+(n<counterTime(L)?L.taken:0))/p.player_stats.hp}
  const p2={attack:L.intent,fist:Math.max(right,counterjab),wind:right?sweep(n,.31,.4,.45,.59):0,block:guard,hurt:recoil,step:right+counterjab,down:p.won?ko:0,
   wear:1-(p.foe+(before?L.dealt:0))/p.enemy_stats.hp,lost,armWear:wear(2),clawWear:wear(3)}
+ if(p.cup===3){
+  p2.rail=true
+  p2.cue=railBefore(n)?.cue||p.cue()
+ }
  const player=()=>fighter(p.parts,x,y1,sz,1,0,p1)
  const enemy=()=>fighter(p.enemy.parts,xx,y,sz,-1,2.8,p2)
  if(right>.05){player();enemy()}else{enemy();player()}
@@ -701,14 +723,17 @@ function aimStrip(n,running){
  const y=mob?842:568
  rect(0,y,w,h-y,grad(y,h,'#071326ed','#0a1427','#061426'))
  rect(0,y,w,2,'#365170')
- let info=p.turn?a.message.toUpperCase():'READ THEIR MOVE. PICK YOUR COUNTER.'
- let detail='Target a joint to salvage it on a win.'
- if(chosen>1){
-  const family=p.enemy.parts[chosen]
-  const owned=yard.rack[chosen][family],full=owned&&yard.spares.length>=yard.capacity
-  info=familyName(family)+' '+ringTarget(chosen)+(owned?'':'   + NEW')
-  detail=full?'Spare rack full. Sell parts in the garage.':p.energy===3?'Aim at the body to avoid Overdrive wear.':'Counter to keep the part in good condition.'
-  if(a.joint_damage&&a.target===chosen&&!before)info+='    −'+a.joint_damage+' INTEGRITY'
+ const rail=p.cup===3
+ if(rail)railLog(running)
+ else{
+  let info=p.turn?a.message.toUpperCase():'READ THEIR MOVE. PICK YOUR COUNTER.'
+  let detail='Target a joint to salvage it on a win.'
+  if(chosen>1){
+   const family=p.enemy.parts[chosen]
+   const owned=yard.rack[chosen][family],full=owned&&yard.spares.length>=yard.capacity
+   info=familyName(family)+' '+ringTarget(chosen)+(owned?'':'   + NEW')
+   detail=full?'Spare rack full. Sell parts in the garage.':p.energy===3?'Aim at the body to avoid Overdrive wear.':'Counter to keep the part in good condition.'
+   if(a.joint_damage&&a.target===chosen&&!before)info+='    −'+a.joint_damage+' INTEGRITY'
  }
  if(broken>0){
   info=a.broken>0?slots[broken]+' SEVERED!':info
@@ -728,11 +753,14 @@ function aimStrip(n,running){
   big(info,mob?w/2:23,mob?869:593,mob?37:29,broken>0||live?G:W,mob?'center':'left',mob?913:449)
   label(detail,mob?w/2:23,mob?910:627,mob?28:20,S,mob?'center':'left','Ui',mob?910:450)
  }
+ }
  if(broken>0){
   const x=mob?23:503,top=mob?942:578,bw=w-x-(mob?23:22),bh=mob?113:66
   rect(x,top,bw,bh,'#282238','#f2984e',2,8)
-  partThumb(broken,p.enemy.parts[broken],x+(mob?65:47),top+bh/2,mob?108:73)
-  big(familyName(p.enemy.parts[broken])+' '+slots[broken]+'   /   '+p.condition+'%',x+(mob?130:95),top+bh/2,mob?36:29,W,'left',mob?453:389)
+  if(rail)railThumb(broken,x+(mob?65:47),top+bh/2,mob?108:73)
+  else partThumb(broken,p.enemy.parts[broken],x+(mob?65:47),top+bh/2,mob?108:73)
+  const name=rail?slots[broken]+' SEVERED':familyName(p.enemy.parts[broken])+' '+slots[broken]+'   /   '+p.condition+'%'
+  big(name,x+(mob?130:95),top+bh/2,mob?36:29,W,'left',mob?453:389)
   big('RIVAL   '+severEffect(broken),x+bw-21,top+bh/2,mob?35:29,G,'right',mob?297:276)
   return
  }
@@ -748,10 +776,12 @@ function aimStrip(n,running){
   rect(x,top,bw,bh,on?'#352819':hot?'#26425a':'#12283e',col,on||hot?3:2,8)
   const sx=x+(mob?104:77),full=p.integrity_max[slot]
   const left=p.durability[slot]+(before&&a.target===slot?a.joint_damage:0)
-  partThumb(slot,p.enemy.parts[slot],x+(mob?54:41),mid+(body?3:0),mob?92:body?54:64)
+  const plated=rail&&(railBefore(n)?.cue||p.cue()).slot===slot
+  if(rail)railThumb(slot,x+(mob?54:41),mid,mob?95:67)
+  else partThumb(slot,p.enemy.parts[slot],x+(mob?54:41),mid+(body?3:0),mob?92:body?54:64)
   big(ringTarget(slot),sx,mid-(mob?24:14),mob?36:25,on?G:W)
   if(!body)big(left+' / '+full,x+bw-15,mid-(mob?24:14),mob?28:21,on?G:S,'right')
-  big(body?'FULL DAMAGE':severEffect(slot),sx,mid+(mob?14:10),mob?27:20,on?W:S)
+  big(plated?'PLATED':body?'FULL DAMAGE':severEffect(slot),sx,mid+(mob?14:10),mob?27:20,plated?ringRed:on?W:S)
   const strip=body?1:left/full
   rect(sx,top+bh-(mob?17:10),bw-(sx-x)-16,mob?7:4,'#030b1b')
   rect(sx,top+bh-(mob?17:10),(bw-(sx-x)-16)*strip,mob?7:4,on?G:'#7eb4d8')
@@ -769,7 +799,8 @@ function arenaDraw(){
  let mob=mobile,n=animTime()/strikeLen(),running=pit.turn&&n<1
  let p=pit,L=p.last,enemy=p.enemy.name.toUpperCase(),cup=p.cups[p.cup],turn=p.turn+(running||p.done?0:1)
  fightWorld(n)
- const viewing=shape==='replay'
+ const viewing=shape==='replay',rail=p.cup===3
+ const prior=rail?railBefore(n):null,q=rail?(prior?.cue||p.cue()):null,energy=prior?.energy??p.energy
  const incoming=p.moves[running||viewing&&p.turn?L.intent:p.intent].toUpperCase()
  const hp=p.hp+(running&&n<counterTime(L)?L.taken:0)
  const foe=p.foe+(running&&n<.27?L.dealt:0)
@@ -777,7 +808,7 @@ function arenaDraw(){
  const mode=beltFight?beltFight.offer.belt.toUpperCase():viewing?'REPLAY':sparring?'PRACTICE':cup.name.toUpperCase()
  const moveLabel=(!hp||!foe)?'KNOCKOUT':(viewing?'RIVAL   /   ':mob?'NEXT   /   ':'INCOMING    /    ')+incoming
  const round='BOUT '+(p.bout+1)+' / 3'
- const sub=beltFight?beltFight.offer.gear.toUpperCase():viewing||sparring?cup.name.toUpperCase():broadcastFinal()?'FINAL   /   90% CUT +10%':round
+ const sub=rail?'PHASE '+(q.phase+1)+' OF 2':beltFight?beltFight.offer.gear.toUpperCase():viewing||sparring?cup.name.toUpperCase():broadcastFinal()?'FINAL   /   90% CUT +10%':round
  const count=viewing?round:'TURN   '+turn
  if(mob){
   rect(0,0,w,279,grad(0,277,'#0e1f38','#07142a','#11243e'))
@@ -790,8 +821,8 @@ function arenaDraw(){
   big('VS',478,165,32,G,'center')
   rect(0,258,w,122,'#09192bf2')
   big('CHARGE',26,316,33,C)
-  for(let i=0;i<3;i++)rect(155+i*53,298,44,34,p.energy>i?G:'#37435c',p.energy>i?W:'#637491',2,5)
-  big(count,485,p.rules===2?292:316,35,S,'center')
+  for(let i=0;i<3;i++)rect(155+i*53,298,44,34,energy>i?G:'#37435c',energy>i?W:'#637491',2,5)
+  big(count,485,rail||p.rules===2?292:316,35,S,'center')
   big(moveLabel,930,316,38,ringRed,'right',299)
  }else{
   rect(0,0,w,142,grad(0,140,'#0b192c','#0b1830','#101732ee'))
@@ -801,18 +832,20 @@ function arenaDraw(){
   big(sub,680,74,36,broadcastFinal()?G:W,'center',282)
   big(count,680,115,23,S,'center')
   big('CHARGE',26,117,23,S)
-  for(let i=0;i<3;i++)rect(112+i*69,108,62,17,p.energy>i?G:'#37435c',p.energy>i?W:'#637491',1.5,3)
-  if(p.energy===3&&p.rules===1)big('READY',335,117,23,G)
+  for(let i=0;i<3;i++)rect(112+i*69,108,62,17,energy>i?G:'#37435c',energy>i?W:'#637491',1.5,3)
+  if(!rail&&p.energy===3&&p.rules===1)big('READY',335,117,23,G)
   big(moveLabel,844,117,27,ringRed)
   tool('audio',1220,94,44)
   if(viewing)button('replayBack',1288,94,44,44,'×',B,34)
   else tool('pause',1288,94,44)
  }
- if(p.rules===2)relayMeter(n)
+ if(rail)railSignal(q,energy)
+ else if(p.rules===2)relayMeter(n)
  if(viewing){replayDraw();return}
  aimStrip(n,running)
  let titles=['JAB','SMASH','GUARD','OVERDRIVE'],fns=['Stops Smash','Breaks Guard','Parries Jab',p.energy===3?'Strike and block':p.energy+' / 3 charges'],inks=[C,'#ff9358','#96bdff',G]
  for(let i=0;i<4;i++){
+  if(rail){railMove(i,running);continue}
   let bx=mob?23+(i%2)*464:21+i*332,btop=mob?1076+Math.floor(i/2)*167:657
   let bh=mob?149:120,bw=mob?449:321,can=p.can_act(i)&&!running,id='attack'+i,c=inks[i]
   rect(bx,btop+6,bw,bh,'#020a19',null,0,11)
@@ -834,6 +867,7 @@ function ringOverlay(){
  rect(0,0,w,h,'#02091cc9')
  rect(x,y,bw,bh,grad(y,y+bh,'#172b4b','#0b172e','#0e2437'),'#456584',3,18)
  stripe(x+16,y+6,bw-32,10,G)
+ if(pit.cup===3){railOverlay(x,y,bw,bh);return}
  let p=pit,champ=p.won&&p.bout===2,slot=p.cups[p.cup]
  if(ringPanel==='pause'){
   big('CORNER BREAK',mid,row(72),m?66:53,C,'center')

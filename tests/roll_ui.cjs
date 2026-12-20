@@ -196,8 +196,9 @@ async function exercise(browser,url,device){
   await keys('r','Enter');await check("shape==='freight'&&yard.crews_home()===6")
   const y=tin.dump();y.rack[3][3]=true
   await useProfile(new Yard({...y,viper_win:true,route:2}),false)
-  await keys('r','1');await tap('crew6');await check("rollPrimary()==='rollBack'&&yard.relay_unlocked()")
-  await tap('rollBack');await check("street&&!shape&&yard.crews_home()===6&&yard.cash==="+oracle.cash)
+  await keys('r','1');await tap('crew6');await check("rollPrimary()==='rollPlatform'&&yard.relay_unlocked()")
+  await tap('rollPlatform');await check("shape==='terminus'&&!railSeries.cleared")
+  await tap('termBack');await check("street&&!shape&&yard.crews_home()===6&&yard.cash==="+oracle.cash)
  }
  assert.deepEqual(errors,[])
  await page.close()

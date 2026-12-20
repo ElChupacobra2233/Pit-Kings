@@ -2,8 +2,11 @@
 // a stop, and the standard relic receipt is still the only settlement.
 let rollCrew=0,rollHover=null
 const porterClue='Seven on the books. None in the yard. Someone sold Car 7 with the crew inside.'
+const porterReturned=()=>yard.crews_home()===6&&railSeries.cleared===3
+const rollTotal=()=>porterReturned()?'7 / 7 HOME':yard.crews_home()+' / 6 HOME'
+const porterReport=()=>porterReturned()?'Six whistles. Mine made seven. You can strike the last shift off the books.':porterClue
 const rollActions={rollRun:'Launch',rollOther:'Next crew',rollBack:'Back to yard',rollCup:'Resume cup',
- rollClue:'Car 7',rollTin:'Sorting line',rollPatch:'Patch radio'}
+ rollClue:'Car 7',rollTin:'Sorting line',rollPatch:'Patch radio',rollPlatform:'Last Freight',rollReunion:'Reunion'}
 const rollReady=()=>yard.unlocked===17&&yard.complete()
 const rollGoal=i=>g.jobs[i].needed==='Head'?faces[g.jobs[i].deck]:g.jobs[i].needed
 function restoreStop(job){
@@ -30,7 +33,7 @@ function nextStop(r){
 function rollListen(){
  const i=rollCrew,m=yard.manifests[i],n=yard.dispatch.legs[i]
  if(i===6){
-  ann('Roll Call. Porter 7. '+porterClue+' '+porterStatus()+'. '+(usingPad()?'A':'Enter')+' for '+rollActions[rollPrimary()]+'.')
+  ann('Roll Call. Porter 7. '+porterReport()+' '+porterStatus()+'. '+(usingPad()?'A':'Enter')+' for '+rollActions[rollPrimary()]+'.')
   return
  }
  let line='Roll Call. '+m.crew+'. '+n+' of 3 stops. '
@@ -66,7 +69,8 @@ function rollMove(k){
  return 'crew'+((i+(k==='prev'?5:1))%6)
 }
 function rollPrimary(){
- if(rollCrew===6)return yard.line.stage<3?'rollTin':!yard.relay_unlocked()?'rollPatch':'rollBack'
+ if(rollCrew===6&&porterReturned())return 'rollReunion'
+ if(rollCrew===6)return yard.line.stage<3?'rollTin':!yard.relay_unlocked()?'rollPatch':'rollPlatform'
  if(yard.dispatch.legs[rollCrew]===3)return yard.crews_home()===6?'rollClue':'rollOther'
  return yard.tier>=0?'rollCup':'rollRun'
 }
@@ -94,9 +98,11 @@ function rollAction(id){
  if(/^crew[0-6]$/.test(id)){
   if(rollCrew===+id[4])return
   rollCrew=+id[4];crewCall(rollCrew<6?'roll'+rollCrew:'radio');rollListen()
- }else if((id==='rollTin'||id==='rollPatch')&&id===rollPrimary()){
+ }else if(['rollTin','rollPatch','rollPlatform','rollReunion'].includes(id)&&id===rollPrimary()){
   shape=''
   if(id==='rollTin')openLine()
+  else if(id==='rollPlatform')openTerminus()
+  else if(id==='rollReunion'){if(openTerminus(2))openReunion()}
   else openFreight()
  }else if(id==='rollCup'&&id===rollPrimary())openGarage()
  else if(id===rollPark()&&yard.park_trip(rollCrew)){
@@ -108,7 +114,7 @@ function rollAction(id){
  }
 }
 function rollSeal(i,x,y,d){
- const lit=i===6?yard.crews_home()===6:yard.dispatch.legs[i]===3
+ const lit=i===6?porterReturned():yard.dispatch.legs[i]===3
  ctx.drawImage(art.crew_seals,i*88,lit?88:0,88,88,x-d/2,y-d/2,d,d)
 }
 function rollDock(){
@@ -119,7 +125,7 @@ function rollDock(){
  rect(x,y,bw,bh,focus==='roll'?'#234159':'#09192cf6',focus==='roll'?W:ink,2,8)
  rollSeal(active>=0?active:count===6?6:Math.max(0,yard.dispatch.legs.findIndex(n=>n<3)),x+bh*.55,y+bh/2,bh*.92)
  big((mobile||usingPad()?'':'R   /   ')+'ROLL CALL',left,y+bh*.29,mobile?35:23,ink)
- const text=job>=0?yard.manifests[active].crew.toUpperCase()+'   /   '+num(job+1):count+' / 6 HOME'
+ const text=job>=0?yard.manifests[active].crew.toUpperCase()+'   /   '+num(job+1):rollTotal()
  big(text,left,y+bh*.7,mobile?38:27,W,'left',bw-bh-21)
  zone('roll',x,y,bw,bh)
 }
@@ -172,7 +178,7 @@ function rollStops(i,x,y,width,height){
 }
 function porterStatus(){
  return yard.line.stage<3?'Restore Foreman Tin at the sorting line':
-  !yard.relay_unlocked()?'Follow Patch’s signal to unlock the relay':'Tin and the relay are ready'
+  !yard.relay_unlocked()?'Follow Patch’s signal to unlock the relay':porterReturned()?'Meet Nell and Porter on the platform':'Tin found the platform'
 }
 function porterPanel(x,y,width,height){
  const step=(width+12)/2
@@ -188,7 +194,7 @@ function rollReadout(){
  const m=mobile,i=rollCrew,manifest=yard.manifests[i],n=yard.dispatch.legs[i],done=n===3
  const {active}=yard.dispatch,other=active>=0&&active!==i
  const clue=i===6
- const [stamp,copy]=clue?['CAR 7   /   SEALED',porterClue]:done?manifest.slip.split('  /  '):[
+ const [stamp,copy]=clue?['CAR 7   /   '+(porterReturned()?'RETURNED':'SEALED'),porterReport()]:done?manifest.slip.split('  /  '):[
   yard.tier>=0?'CUP IN PROGRESS':active===i?'TRACKING    /    '+n+' OF 3':n?'PARKED    /    '+n+' OF 3':'INCOMING',manifest.brief]
  const tall=m?h-1430:0,sz=m?285+tall*.19:270
  const left=m?sz+50:948,room=w-left-24,cx=left+room/2
@@ -210,7 +216,7 @@ function rollReadout(){
  const baseline=m?h-91:733
  if(m&&tall>180){
   const at=(y+dh+baseline-145)*.5
-  big(clue?'LAST FREIGHT':done?'PAYROLL   /   '+yard.crews_home()+' OF 6':g.jobs[manifest.jobs[n]].name.toUpperCase(),480,at-28,51,done?C:G,'center',858)
+  big(clue?'LAST FREIGHT':done?'PAYROLL   /   '+(porterReturned()?'7 OF 7':yard.crews_home()+' OF 6'):g.jobs[manifest.jobs[n]].name.toUpperCase(),480,at-28,51,done?C:G,'center',858)
   if(!done&&!clue){
    const job=g.jobs[manifest.jobs[n]]
    label(job.goal+' and bank $'+job.target+'.',480,at+31,37,W,'center','Ui',888)
@@ -225,8 +231,8 @@ function rollDraw(){
  rect(0,0,w,96,grad(0,96,'#193755','#07192d'))
  stripe(18,19,29,58,G,9)
  big('ROLL CALL',64,47,m?53:55,W)
- big(yard.crews_home()+' / 6 HOME',m?385:392,48,m?36:35,C,'center',156)
- if(!m)label(yard.crews_home()===6?'Six crews home. One car still sealed.':'Bring each crew home in three jobs.',668,49,22,S,'center','Ui',358)
+ big(rollTotal(),m?385:392,48,m?36:35,C,'center',156)
+ if(!m)label(porterReturned()?'All seven crews are home.':yard.crews_home()===6?'Six crews home. One car still sealed.':'Bring each crew home in three jobs.',668,49,22,S,'center','Ui',358)
  tool('audio',w-483,12,72)
  const park=rollPark()
  if(park)button(park,w-399,11,179,74,m?'PARK':'P    PARK',B,m?36:31)

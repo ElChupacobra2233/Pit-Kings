@@ -119,23 +119,30 @@ function practiceEnd(){
 
 // Position is in turns, including a short hold after each hit. Seeking
 // rebuilds a settled Pit from the recorded inputs, never from a live save.
-function openReplay(source,highlight=false){
- const data=Tape.validate(source)
+function openReplay(source,highlight=false,codec=Tape){
+ const data=codec.validate(source)
  if(!data.v)return
- const at=highlight?data.moves.length-1:0,opening=Tape.seek(data,at)
+ const at=highlight?data.moves.length-1:0,opening=codec.seek(data,at)
  if(!opening)return
- film={data,at,duration:1.18,slow:highlight,playing:true,last:clock,drag:null,
+ film={data,at,codec,duration:1.18,slow:highlight,playing:true,last:clock,drag:null,
   previous:{pit,shape,ringPanel,ringSound,elapsed:animTime()}}
+ if(data.event&&at)film.before=railMoment(codec.seek(data,at-1))
  shape='replay';pit=opening;ringPanel='';ringSound=7
  turnAt=at?(at-1)*film.duration:-10
  setupTransport()
  fx('toggle')
  ann('Replay. '+buildName(data)+' versus '+pit.enemy.name+'. Space pauses. Arrows step. S for slow motion. H for knockout. Escape goes back.'+relayIntro())
+ return true
 }
 function closeReplay(){
- const old=film.previous
+ const old=film.previous,event=film.data.event,bout=pit.bout
  pit=old.pit;shape=old.shape;ringPanel=old.ringPanel;ringSound=old.ringSound
  turnAt=clock-old.elapsed;film=null;focus=''
+ if(event){
+  if(shape==='terminus')railBack(bout)
+  else railVerdict()
+  return
+ }
  fx('toggle');ann(ringPanel==='result'?'Bout result. Enter to continue.':'Fight Room. Escape to return.')
 }
 function replayKey(k){
@@ -147,8 +154,9 @@ function positionReplay(at,manual=false){
  at=Math.min(n,Math.max(0,at))
  const turn=Math.ceil(at)
  if(turn!==pit.turn){
-  const frame=Tape.seek(film.data,turn)
+  const frame=film.codec.seek(film.data,turn)
   if(!frame){closeReplay();return}
+  if(film.data.event)film.before=turn?railMoment(turn===pit.turn+1?pit:film.codec.seek(film.data,turn-1)):null
   pit=frame;ringSound=0
  }
  film.at=at
@@ -347,9 +355,12 @@ function replayDraw(){
  if(pit.turn){
   const move=pit.moves[a.action].toUpperCase()+'   /   '+ringTarget(a.target)
   const event=a.broken>0?slots[a.broken]+' SEVERED    '+severEffect(a.broken):a.message.toUpperCase()
-  report=move+'     •     '+event
+  report=move+'     •     '+event+(a.penalty?'  −'+a.penalty+' HP':'')
  }
- if(done)report=(pit.won?buildName(film.data):pit.enemy.name.toUpperCase())+' WINS    /    KNOCKOUT'
+ if(done){
+  const reason=a.penalty?a.message.toUpperCase()+' −'+a.penalty+' HP':'KNOCKOUT'
+  report=(pit.won?buildName(film.data):pit.enemy.name.toUpperCase())+' WINS    /    '+reason
+ }
  big(report,w/2,m?955:header,m?35:28,G,'center',m?909:902)
  const left=m?53:45,span=w-left*2,rail=m?1020:651,cursor=left+span*film.at/n
  film.left=left;film.span=span
@@ -361,7 +372,7 @@ function replayDraw(){
  }
  dot(cursor,rail,m?21:15,W,focus==='scrub'?G:C,4)
  zone('scrub',left-24,rail-(m?43:26),span+48,m?90:53)
- const back=film.previous.shape==='arena'?'RESULT':'ROOM'
+ const back=film.previous.shape==='arena'?'RESULT':film.data.event?'PLATFORM':'ROOM'
  const list=[
   ['replayBack','ESC',back],['rewind','HOME','RESTART'],['previous','←','PREV'],
   ['play','SPACE',done?'PLAY AGAIN':film.playing?'PAUSE':'PLAY',C],['nextTurn','→','NEXT'],

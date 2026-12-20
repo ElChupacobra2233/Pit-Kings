@@ -1,8 +1,13 @@
 // Read-only suggestions mirror Journal.lead in Godot. Follow exactly the
 // same actions as the yard, garage and Fight Room to keep their guardrails.
-function journalLead(y=yard,belts=sponsors){
+function journalLead(y=yard,belts=sponsors,series=typeof railSeries==='undefined'?null:railSeries){
  if(y.tier>=0)return y.tier===0&&y.bout===1&&!y.rack[3][3]?'claw':'resume'
  if(y.trip_job()>=0)return 'crew'
+ if(series&&y.line.stage===3&&y.relay_unlocked()){
+  if(series.cleared<3)return 'terminus'
+  if(!y.complete()||y.unlocked!==17)return 'campaign'
+  return y.crews_home()===6?'reunion':'crew'
+ }
  if(!y.cleared[0])return 'motor'
  if(!y.rack[3][3])return 'claw'
  if(!y.expansion){
@@ -18,7 +23,12 @@ function journalLead(y=yard,belts=sponsors){
 }
 function journalPage(){
  const tag=journalLead(),card={...JOURNAL[tag],tag}
- if(tag==='resume'){
+ if(tag==='terminus'){
+  const i=railSeries.cleared
+  card.index=card.index.replace('{n}',i)
+  card.title=PITDATA.last_freight.bouts[i].name.toUpperCase()
+  card.goal=FREIGHT.terminus[i].tip
+ }else if(tag==='resume'){
   const foe=pit.cups[yard.tier].bouts[yard.bout]
   card.index=card.index.replace('{bout}',yard.bout+1)
   card.title=foe.name.toUpperCase()
@@ -73,6 +83,8 @@ function followLead(){
   case 'campaign':openYard('jobs');break
   case 'garage':openGarage();break
   case 'crew':openRoll();break
+  case 'terminus':openTerminus();break
+  case 'reunion':if(openTerminus(2))openReunion();break
   case 'endless':go(18);break
  }
 }
