@@ -4,7 +4,8 @@
 
 - The first cup is lenient. Every fit clears it with repeated Smash and full-charge Overdrive. High Voltage also admits every build with perfect counters. Most starter parts become strictly weaker than boss equipment. The Main Event difficulty spike needs an intermediate mastery goal.
 - Fixed contract boards allow a fast repeat route. A starter can fund the entire workshop and all three expansions by repeating one rival. Repeat tournaments can also exhaust the current money sinks. Keep the first victory valuable. Test the incentive to move between modes before changing rewards.
-- Only one front limb can be salvaged in a bout. Only arms and claws separate in the pit. A motor still determines the torso and legs. There is no player-side persistent wear, independently mounted weapon system, complete championship ladder or replay browser yet.
+- Only one front limb can be salvaged in a bout. Only arms and claws separate in the pit. A motor still determines the torso and legs. There is no player-side persistent wear, independently mounted weapon system, complete championship ladder or transferable match replay yet.
+- Recorded fights depend on the current rules. If the inputs stop producing the expected outcome the game ignores that recording. Keep external gameplay clips of important fights.
 - The 24-place bin leaves excess duplicates behind. The player can always keep a new unlock. The bench always yields a positive return after repair. Test this against situations where holding cash matters.
 
 ## Platform and presentation

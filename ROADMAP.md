@@ -4,7 +4,7 @@ The first release candidate is a self-contained premium game. No account, curren
 
 ## Current priority
 
-Breakers and the named garage are playable. Verify whether a new player can deliberately take and fit a claw. Next build a no-stakes practice ring and a replay viewer. Then give the player a reason to use the whole yard instead of repeating one solved rival. Track defects and platform risks in KNOWN_ISSUES.md.
+Breakers and the named garage are playable. Verify whether a new player can deliberately take and fit a claw. The practice ring and replay viewer now cover experimentation and review. Give the player a reason to use the whole yard instead of repeating one solved rival. Track defects and platform risks in KNOWN_ISSUES.md.
 
 ## 1 · Win the part you picked
 
@@ -17,7 +17,7 @@ Breakers and the named garage are playable. Verify whether a new player can deli
 
 - **Implemented.** Save distinct named fighters with reversible paint and instant previews. Show changes before mounting and enforce the tournament lock. Compare combinations against real rivals.
 - Add differentiated equipment traits and support builds that can win through control or attrition. Measure dominant choices across the entire fleet. Split motor, chassis, legs and tools when their silhouette, power draw and speed create visible tradeoffs.
-- Offer a practice ring without payouts. Compare the current turn system with a timing prototype and an optional hybrid under identical encounters. Test with slow-input players. Keep untimed play intact.
+- **Playtest available.** Practice without payouts and compare the turn system against the two timing variants in COMBAT_LAB.md. Test with slow-input players. Keep untimed play intact.
 
 ## 3 · Make a championship mean something
 

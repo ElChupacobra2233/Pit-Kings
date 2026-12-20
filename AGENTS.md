@@ -18,6 +18,7 @@ This repository contains the editable Cut for Parts game. Check PLAYTEST_RESULTS
 | Turn resolution | CutForParts/pit.gd | web/pit.js |
 | Assembly and combat presentation | CutForParts/pit_view.gd | web/garage.js |
 | Garage roster and paint | CutForParts/builds_view.gd, enamel.gd, addons/livery | web/builds.js |
+| Practice and replay | CutForParts/tape.gd, film_view.gd, film_layout.gd | web/tape.js, web/film.js |
 | Startup and menus | CutForParts/main.gd | web/game.js, web/night.js, web/overdrive.js |
 | Balance and story data | CutForParts/orders.json, economy.json and pit.json | Same sources, embedded at build time |
 

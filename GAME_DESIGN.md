@@ -29,3 +29,9 @@ The garage stores three independent identities alongside the current machine. Pa
 ## Evaluation
 
 The simplest repeatable route to victory remains too effective. Keep an accessible, untimed entry. Give experienced players a reason to inspect a rival's tells, bring a specific loadout and return for a better finish. The current trial uses three response windows. See COMBAT_LAB.md for the experiment and its limits. Preserve a no-stakes place to experiment before adding pressure.
+
+## The practice ring and the replay
+
+Let a player learn how to beat a particular rival and show off a hit without risking a trophy run. Preview the first attack and the opponent's actual stats. A free spar uses the current machine. The result gives immediate feedback for a common missed counter or a damaged part. Let the player retry immediately. Reserve loot and the automatic last-fight recording for a real win or loss.
+
+Keep one rolling fight and one deliberate favorite. A knockout shortcut returns to the same result card. A full replay re-simulates tactical decisions, including missed moves and the state of every target. It must show the original fighter after a refit. It must be safe to scrub backward through a payout or to replay a pinned loss with a different tournament open.

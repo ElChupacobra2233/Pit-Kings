@@ -14,6 +14,10 @@ Extract the whole zip. Start CutForParts.exe on Windows or CutForParts.x86_64 on
 
 Press **B** between tournaments in the garage. Pick a finish with left or right, rename with **N**, then choose a bay with **1–3**. **S** stores the current setup. **Enter** loads the selected setup. Replacing a fighter asks first. Keep the name blank for an automatic ring name. On a native controller press **Y** from the garage for Builds and **Y** again for the on-screen keyboard.
 
+## Replay a knockout
+
+Press **H** after a tournament fight to see the finish. In the garage, **F** opens Fight Room. Pick an unlocked cup with Q, W or E, a rival with 1–3 and Enter for free practice. Your cup run stays safe. **R** watches your last tournament bout. **P** pins it and **V** plays your pin. Use Space, arrows, S and Escape to pause, step, change speed and return.
+
 ## Controls
 
 | Action | Key |

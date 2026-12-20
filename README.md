@@ -1,6 +1,6 @@
 # Cut for Parts • Pit Kings
 
-**Playtest 0.7.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
+**Playtest 0.8.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
 
 There’s a freight elevator under Patch’s workshop. Every night it carries a dozen loads of scrap down to the cage. Tonight your best salvage is going down on two feet.
 
@@ -64,6 +64,14 @@ A cup win pays the full purse once and unlocks the next bracket. You can re-ente
 **Browser controls** — Click or tap the garage slots and parts, or use 1–4 for the slots and left or right to cycle collected parts. Enter opens the tournaments. Q, W and E select a cup, as do 1–3 on the tournament screen. During a fight press Escape or P for the move guide. Choose Yard to pause a cup between attempts. Reopen the garage to resume the current bout from full health, or choose Withdraw to change your build.
 
 **Godot controls** — Press G or the left shoulder button from the lot. Choose 1–4 for a slot. Navigate with arrows and Enter or with the D-pad and A. Q, W and E enter cups. Escape or B pauses a bout and offers withdrawal. Enter or A confirms the next bout when available.
+
+## Fight Room
+
+Press **F** in the garage or select Fight Room. Use Q, W and E to choose an unlocked cup. Select a rival with 1, 2 or 3 and press Enter to spar. You can spar even between bouts of a live cup. A practice KO never changes the bracket, your gear or your wallet. The ring gives counter advice and an immediate rematch.
+
+In a real tournament the last finished bout is saved, including a defeat. **H** on the results screen plays the knockout in slow motion. In the Fight Room use **R** for the last fight, **P** to save it as a favorite and **V** to play the favorite. Replacing a pin defaults to keeping the old one. Your build, name and coat in the film stay as they were during that bout.
+
+**During replay** use Space to pause, arrows to step, Home to restart, S to change speed or H for the finish. Click or drag the timeline to jump. Escape returns without changing the result. On a Godot controller use the View button from the garage. Start plays or pauses, the shoulders step, X jumps to the knockout and Y changes speed.
 
 ## Night Market
 
@@ -145,7 +153,7 @@ In the Godot yard, use the controller D-pad to walk, A to enter, Start for Overd
 
 ## Saves
 
-The game saves progress automatically between shifts. The browser uses local storage under `cut_iron_06` with a `cut_iron_06_bak` backup and checks for `cut_iron_05`, `cut_iron_04`, `cut_iron_03` and `cut_iron_02` in that order on first launch. The browser must make the same storage available to both files. A different filename or local file policy may give this version separate storage. Private browsing and blocked storage can prevent saves. The Godot version uses `user://scrapyard6.cfg` and a rolling `.bak` copy and can import versions 5, 4, 3 and 2. An import leaves the old save intact. Browser and Godot profiles are separate. In-flight parts reset when reopening. Cup progress saves between bouts. An unfinished fight restarts at the beginning of that bout. A loss or victory is recorded when the final move resolves. Keep one copy of the game open per profile. If another instance has written a newer save, the stale copy warns you and stops overwriting it. When all available saves are damaged the game can still run in memory.
+The game saves progress automatically between shifts. The browser uses local storage under `cut_iron_06` with a `cut_iron_06_bak` backup and checks for `cut_iron_05`, `cut_iron_04`, `cut_iron_03` and `cut_iron_02` in that order on first launch. The browser must make the same storage available to both files. A different filename or local file policy may give this version separate storage. Private browsing and blocked storage can prevent saves. The Godot version uses `user://scrapyard6.cfg` and a rolling `.bak` copy and can import versions 5, 4, 3 and 2. An import leaves the old save intact. Browser and Godot profiles are separate. In-flight parts reset when reopening. Cup progress saves between bouts. An unfinished fight restarts at the beginning of that bout. A loss or victory is recorded when the final move resolves. Films are optional and are re-simulated against the current rules. Changes to combat can invalidate old recordings without affecting progression. Keep one copy of the game open per profile. If another instance has written a newer save, the stale copy warns you and stops overwriting it. When all available saves are damaged the game can still run in memory.
 
 Older versions did not log the exact pieces that landed in each bin. When importing, the garage credits guaranteed campaign targets and defeated boss cores alongside the starter kit. Optional parts can be recovered by replaying the machines.
 
@@ -201,6 +209,7 @@ node tests/trade.cjs
 node tests/profiles.cjs
 node tests/builds.cjs
 node tests/yard_controls.cjs
+node tests/tape.cjs
 godot --headless --path CutForParts --script ../tests/native_game_test.gd
 godot --headless --path CutForParts --export-pack "Windows Desktop" ../build/CutForParts.pck
 ```
@@ -209,7 +218,7 @@ The parity suite checks one winning route per job with starter equipment and com
 
 For software-rendered layout and interface tests, install `@napi-rs/canvas` (tested with 0.1.100) in Node.js. Run `node tests/preview.cjs` to exercise both layouts and write screenshots to the tests directory. This harness simulates a browser environment. For the gameplay montage, run `bash tests/record.sh` with FFmpeg installed. It records the game at 30 fps, plays intervening jobs and bouts off-camera in one profile, and mixes the 32-second Scrap Circuit theme and sound effects against recorded events.
 
-For real browser playthroughs install Playwright for Python and Node and use Chromium. After building the HTML, run `python3 tests/browser_playtest.py --shots build/playtest-shots` and `node tests/builds_ui.cjs --shots`. For native footage use `bash scripts/showcase.sh --check` to rehearse or `bash scripts/showcase.sh` to encode the game at 1080p30 with FFmpeg, NumPy and SciPy. The script needs a graphical display or Xvfb. See [test results](PLAYTEST_RESULTS.md) for the distinction between emulated and physical devices.
+For real browser playthroughs install Playwright for Python and Node and use Chromium. After building the HTML, run `python3 tests/browser_playtest.py --shots build/playtest-shots`, `node tests/builds_ui.cjs --shots` and `node tests/film_ui.cjs --shots`. For native footage use `bash scripts/showcase.sh --check` to rehearse, `bash scripts/showcase.sh --stills build/stills` to render selected PNGs or `bash scripts/showcase.sh` to encode the game at 1080p30 with FFmpeg, NumPy and SciPy. The script needs a graphical display or Xvfb. See [test results](PLAYTEST_RESULTS.md) for the distinction between emulated and physical devices.
 
 The optional [combat lab](COMBAT_LAB.md) compares untimed, hybrid and real-time response windows on a separate, save-free build.
 
