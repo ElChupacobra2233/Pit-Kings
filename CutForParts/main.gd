@@ -1795,9 +1795,11 @@ func _draw() -> void:
 	if screen!="office" and (not storage_ok or (save_recovered and t<9)):
 		var message:="Recovered a previous save." if storage_ok else "Saving unavailable. Keep this session open."
 		var ink:=AQUA if storage_ok else RED
-		plate(Rect2(430,106,500,42),ink)
-		plate(Rect2(432,108,496,38),INK)
-		text(680,134,message,18,SNOW,UI,1,475)
+		# Keep the recovery notice above the modal title and payout.
+		var y := 14 if screen in ["manual","choice","result"] else 106
+		plate(Rect2(430,y,500,42),ink)
+		plate(Rect2(432,y+2,496,38),INK)
+		text(680,y+28,message,18,SNOW,UI,1,475)
 
 func draw_scene() -> void:
 	if pit_view.visible():
