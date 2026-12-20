@@ -41,7 +41,14 @@ def score(audio):
 def mix(audio, edit):
     freight = edit.get("freight", False)
     roll_call = edit.get("roll_call", False)
-    if roll_call:
+    last_freight = edit.get("last_freight", False)
+    if last_freight:
+        # A complete pass of Black Ledger and four bars in 6/8 at dawn.
+        main = read(audio / "terminus.wav").copy()
+        main[-RATE//3:] *= np.linspace(1, 0, RATE//3)
+        sunrise = read(audio / "daybreak.wav")[:36*RATE//5]
+        music = np.concatenate((main, sunrise))
+    elif roll_call:
         # Window Lights is exactly twelve bars. Keep its complete train pass.
         music = read(audio / "platform.wav")
     elif freight:
@@ -69,6 +76,12 @@ def mix(audio, edit):
         assert [(f, key) for f, key, _, _ in events if key in required] == [
             (0, "train"), (150, "roll0"), (425, "win"), (525, "roll5"),
             (675, "homesix"), (675, "roll5"), (762, "radio")]
+    if last_freight:
+        required = ("lfplate", "lfram", "lfsiphon", "lfpress", "champ",
+                    "sever", "crash", "lfunseal", "lfclasp")
+        assert names.count("crash") == 3 and names.count("champ") == 1
+        assert [f for f, k, _, _ in events if k=="lfunseal"] == [1440]
+        assert [f for f, k, _, _ in events if k=="lfclasp"] in ([1493], [1494])
     for cue in required:
         assert cue in names, f"No {cue} event in native capture"
 
@@ -82,6 +95,9 @@ def mix(audio, edit):
         pans.update(train=-.14, roll0=.18, roll5=.17, radio=.22)
         trim.update(train=-5, sell=-8, toggle=-3, roll0=5, roll5=3, radio=4,
                     win=-2, homesix=1.5, cut=-3.5, pulse=-3, hit=0, bank=-4.5)
+    if last_freight:
+        trim.update(toggle=-8, radio=-3, punch=-1, smash=-2, lfclasp=3, lfunseal=4)
+        pans.update(lfclasp=-.04, lfunseal=-.21, lfplate=.22, lfram=.21, lfsiphon=.12, lfpress=.18)
     cues = {name: read(audio / f"{name}.wav") for name in set(names)}
     effects = np.zeros((len(music), 2))
     duck = np.ones(len(music))
@@ -90,7 +106,7 @@ def mix(audio, edit):
         clip = cues[name]
         if pitch != 1:
             clip = np.interp(np.arange(0, len(clip)-1, pitch), np.arange(len(clip)), clip)
-        if name == "sever" and frame < 50 * 12:
+        if not last_freight and name == "sever" and frame < 50 * 12:
             # The first break shows 0.4 s in half speed. Delay the recorded
             # floor bounce to match, retaining the original sharp impact.
             split = round(.44 * RATE)
@@ -110,7 +126,7 @@ def mix(audio, edit):
                                   [1, .55, .55, 1])
                 duck[a:b] = np.minimum(duck[a:b], curve)
         effects[start:end] += cue[:, None] * np.sqrt([1-pan, 1+pan])
-        if name in ("jackpot", "champ", "sever", "crash", "smash", "weld"):
+        if name in ("jackpot", "champ", "sever", "crash", "smash", "weld", "lfram", "lfpress", "lfsiphon", "lfunseal", "lfclasp"):
             length = min(end-start, RATE)
             envelope = 1 - .34 * np.exp(-np.arange(length) / (.29 * RATE))
             duck[start:start+length] = np.minimum(duck[start:start+length], envelope)

@@ -30,6 +30,8 @@ const ROLL_STILLS := {
 	471: "13-Night-Rate", 563: "14-Boiler-Choir", 627: "15-Stacks",
 	672: "16-Both-Bins", 727: "17-Hold-Order", 833: "18-Car-Seven"
 }
+const RailFilm=preload("showcase_rail.gd")
+var departure:=""
 var roll_call := false
 var routes: Array
 var images := STILLS
@@ -53,6 +55,10 @@ func _initialize():
 			freight=true
 			duration=136*BEAT
 			images=FREIGHT_STILLS
+		if arg.begins_with("--last-freight="):
+			departure=arg.trim_prefix("--last-freight=")
+			duration=RailFilm.LENGTH
+			images=RailFilm.SHOTS
 		if arg=="--roll-call":
 			roll_call=true
 			duration=36*25
@@ -166,7 +172,7 @@ func run():
 	game.set_process(false)
 	game.set_process_input(false) # Script sends real events directly to _input.
 	pit = game.pit_view.pit
-	if not roll_call: game.yard.seed = 49 # Signal Ox. No inventory, currency or equipment edits.
+	if not roll_call and not departure: game.yard.seed = 49 # Signal Ox. No inventory, currency or equipment edits.
 	game.rng.seed = 77423
 	await process_frame
 	if not out.is_empty():
@@ -174,7 +180,8 @@ func run():
 		voice = game.sound_id
 		start_encoder()
 
-	if roll_call: await window_lights()
+	if departure: await RailFilm.run(self,departure)
+	elif roll_call: await window_lights()
 	elif freight: await return_to_sender()
 	else: await payback()
 	await finish()
@@ -551,9 +558,9 @@ func finish():
 		while OS.is_process_running(encoder.pid): await process_frame
 		check(OS.get_process_exit_code(encoder.pid) == 0, "FFmpeg encoding failed")
 		var file := FileAccess.open(out.path_join("events.json"), FileAccess.WRITE)
-		file.store_string(JSON.stringify({"frames":frame, "fps":FPS, "events":events, "freight":freight, "roll_call":roll_call}))
+		file.store_string(JSON.stringify({"frames":frame, "fps":FPS, "events":events, "freight":freight, "roll_call":roll_call, "last_freight":not departure.is_empty()}))
 		file.close()
-	for ext in ["", ".bak"]:
+	for ext in ["", ".bak", ".before-import"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.profile_path+ext))
 	print("Showcase %d frames. %d failures." % [frame, failures])
 	if failures or DisplayServer.get_name() == "headless":

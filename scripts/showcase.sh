@@ -4,14 +4,20 @@
 # Movie capture also needs FFmpeg with libx264, ffprobe, NumPy and SciPy.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-usage='Usage: bash scripts/showcase.sh [--freight | --roll-call] [output.mp4 [--stills directory] | --check | --stills directory]'
+usage='Usage: bash scripts/showcase.sh [--freight | --roll-call | --last-freight] [output.mp4 [--stills directory] | --check | --stills directory]'
 variant=()
+rail=false
 frames=1248
 default_output=Pit-Kings.mp4
 if [[ ${1:-} == --freight ]]; then
   variant=(--freight)
   frames=1632
   default_output=Return-to-Sender.mp4
+  shift
+elif [[ ${1:-} == --last-freight ]]; then
+  rail=true
+  frames=1656
+  default_output=Last-Freight.mp4
   shift
 elif [[ ${1:-} == --roll-call ]]; then
   variant=(--roll-call)
@@ -55,11 +61,17 @@ import sys
 src, dst = map(Path, sys.argv[1:])
 copytree(src / "CutForParts", dst / "CutForParts", ignore=ignore_patterns(".godot"))
 PY
-cp "$root/tests/showcase.gd" "$root/tests/routes.json" "$work/"
+cp "$root/tests/showcase.gd" "$root/tests/showcase_rail.gd" "$root/tests/routes.json" "$work/"
 project="$work/CutForParts"
 if ! godot --headless --path "$project" --import > "$work/import.log" 2>&1 || grep -Eq 'SCRIPT ERROR|ERROR:' "$work/import.log"; then
   cat "$work/import.log" >&2
   exit 1
+fi
+if [[ $rail == true ]]; then
+  cp "$root/tests/"{scene_case,freight_ui,line_ui,tin_shift,roll_call,last_shift}.gd "$root/tests/duels.json" "$work/"
+  godot --headless --path "$project" --script ../last_shift.gd -- "--sample-dir=$work" 2>&1 | tee "$work/shift.log"
+  if grep -Eq 'SCRIPT ERROR|ERROR:' "$work/shift.log" || [[ ! -s "$work/Last-Freight.pitking.json" ]]; then exit 1; fi
+  variant=("--last-freight=$work/Last-Freight.pitking.json")
 fi
 godot --headless --path "$project" --script ../showcase.gd -- "${variant[@]}" 2>&1 | tee "$work/check.log"
 check_run() {
