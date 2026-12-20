@@ -39,11 +39,27 @@ def score(audio):
 
 
 def mix(audio, edit):
-    music = score(audio)
+    freight = edit.get("freight", False)
+    if freight:
+        # Let the radio, coupler and answering horn carry the reveal.
+        # Bring back the arena at bar seven, in time for the pit broadcast.
+        bar = int(1.6 * RATE)
+        intro = read(audio / "workbench.wav").copy()
+        intro[:12*RATE] *= .83
+        intro[22*RATE:24*RATE] *= np.linspace(1, .12, 2*RATE)
+        intro[24*RATE:31*RATE] *= .12
+        intro[31*RATE:] *= np.linspace(.12, 0, RATE)
+        fight = read(audio / "arena.wav")[6*bar:].copy()
+        fight[:RATE//5] *= np.linspace(0, 1, RATE//5)
+        music = np.concatenate((intro, fight))
+    else:
+        music = score(audio)
     events = edit["events"]
     assert len(music) * edit["fps"] == edit["frames"] * RATE
     names = [row[1] for row in events]
-    for cue in ("jackpot", "sever", "champ", "weld", "sell", "crash"):
+    required = ("radio", "hatch", "freight", "champ", "sever", "crash") if freight else (
+        "jackpot", "sever", "champ", "weld", "sell", "crash")
+    for cue in required:
         assert cue in names, f"No {cue} event in native capture"
 
     # Center the music and place a few impacts near their on-screen sources.

@@ -4,9 +4,18 @@
 # Movie capture also needs FFmpeg with libx264, ffprobe, NumPy and SciPy.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-usage='Usage: bash scripts/showcase.sh [output.mp4 | --check | --stills directory]'
+usage='Usage: bash scripts/showcase.sh [--freight] [output.mp4 | --check | --stills directory]'
+variant=()
+frames=1248
+default_output=Pit-Kings.mp4
+if [[ ${1:-} == --freight ]]; then
+  variant=(--freight)
+  frames=1632
+  default_output=Return-to-Sender.mp4
+  shift
+fi
 mode=movie
-output=${1:-"$root/build/Pit-Kings.mp4"}
+output=${1:-"$root/build/$default_output"}
 case "$output" in
   --check) mode=check ;;
   --stills) mode=stills; output=${2:?"$usage"} ;;
@@ -44,10 +53,10 @@ if ! godot --headless --path "$project" --import > "$work/import.log" 2>&1 || gr
   cat "$work/import.log" >&2
   exit 1
 fi
-godot --headless --path "$project" --script ../showcase.gd 2>&1 | tee "$work/check.log"
+godot --headless --path "$project" --script ../showcase.gd -- "${variant[@]}" 2>&1 | tee "$work/check.log"
 check_run() {
   if grep -Eq 'SCRIPT ERROR|ERROR:' "$1"; then exit 1; fi
-  grep -Fq 'Showcase 1248 frames. 0 failures.' "$1"
+  grep -Fq "Showcase $frames frames. 0 failures." "$1"
 }
 check_run "$work/check.log"
 if [[ $mode == check ]]; then exit 0; fi
@@ -64,7 +73,7 @@ if [[ $mode == stills ]]; then
   capture="--stills=$work/stills"
 fi
 "${display[@]}" godot --path "$project" --resolution 1836x1080 --audio-driver Dummy \
-  --fixed-fps 30 --script ../showcase.gd -- "$capture" 2>&1 | tee "$work/capture.log"
+  --fixed-fps 30 --script ../showcase.gd -- "${variant[@]}" "$capture" 2>&1 | tee "$work/capture.log"
 check_run "$work/capture.log"
 if [[ $mode == stills ]]; then
   images=("$work/stills/"*.png)
@@ -81,13 +90,14 @@ ffmpeg -loglevel error -y -i "$work/picture.mp4" -i "$work/mix.wav" -c:v copy \
 ffmpeg -v error -threads 2 -xerror -i "$work/film.mp4" -f null -
 ffprobe -v error -show_streams -of json "$work/film.mp4" | python3 -c '
 import json, sys
+frames=int(sys.argv[1])
 video, audio = json.load(sys.stdin)["streams"]
 assert (video["codec_name"], video["width"], video["height"]) == ("h264",1920,1080)
-assert video["avg_frame_rate"] == "30/1" and int(video["nb_frames"]) == 1248
+assert video["avg_frame_rate"] == "30/1" and int(video["nb_frames"]) == frames
 assert video["display_aspect_ratio"] == "16:9" and video["pix_fmt"] == "yuv420p"
 assert all(video[tag] == "bt709" for tag in ("color_space", "color_transfer", "color_primaries"))
 assert (audio["codec_name"], audio["channels"], audio["sample_rate"]) == ("aac", 2, "48000")
-assert all(abs(float(s["duration"])-41.6) < .033 for s in (audio, video))
-'
+assert all(abs(float(s["duration"])-frames/30) < .033 for s in (audio, video))
+' "$frames"
 mv "$work/film.mp4" "$output"
 printf 'Verified native showcase at %s\n' "$output"

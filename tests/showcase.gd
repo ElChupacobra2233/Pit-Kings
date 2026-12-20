@@ -4,7 +4,7 @@ extends SceneTree
 
 const FPS := 30
 const BEAT := 12 # Scrap Circuit, 150 BPM.
-const FRAMES := 104 * BEAT
+
 const SIZE := Vector2i(1836, 1080)
 const STILLS := {
 	8: "01-Lot", 51: "02-Signal-Ox", 106: "03-Chain", 139: "04-Jackpot",
@@ -13,6 +13,16 @@ const STILLS := {
 	893: "13-Weld", 987: "14-Ice-Viper", 1094: "15-Bay", 1122: "16-Rematch",
 	1187: "17-Payback", 1226: "18-Finale"
 }
+
+const FREIGHT_STILLS := {
+	24: "01-Yard", 90: "02-Call", 166: "03-Motor", 215: "04-Receipt",
+	280: "05-Key", 312: "06-Ratchet", 381: "07-Sever", 451: "08-Recovery",
+	510: "09-Refit", 557: "10-Viper", 601: "11-Conveyor", 843: "12-Arrival",
+	984: "13-Porter", 1070: "14-Decision", 1170: "15-Relay", 1256: "16-Tesla",
+	1383: "17-Refund", 1575: "18-Knockout"
+}
+var freight:=false
+var duration:=104*BEAT
 
 var game
 var pit
@@ -27,6 +37,9 @@ var failures := 0
 
 func _initialize():
 	for arg in OS.get_cmdline_user_args():
+		if arg=="--freight":
+			freight=true
+			duration=136*BEAT
 		if arg.begins_with("--capture="): out = arg.trim_prefix("--capture=")
 		if arg.begins_with("--stills="): stills = arg.trim_prefix("--stills=")
 	run.call_deferred()
@@ -61,7 +74,7 @@ func button(id: int, pressed := true):
 func start_encoder():
 	# Send the original RGBA frame straight to FFmpeg. Keep the whole 17:10
 	# design canvas at full height and pad by 42 pixels on either side.
-	var filter := "pad=1920:1080:42:0:color=0x061020,scale=out_color_matrix=bt709,format=yuv420p,fade=out:s=%d:n=12" % (FRAMES-12)
+	var filter := "pad=1920:1080:42:0:color=0x061020,scale=out_color_matrix=bt709,format=yuv420p,fade=out:s=%d:n=12" % (duration-12)
 	encoder = OS.execute_with_pipe("ffmpeg", PackedStringArray([
 		"-loglevel", "error", "-nostdin", "-y", "-f", "rawvideo", "-pix_fmt", "rgba",
 		"-s", "%dx%d" % [SIZE.x, SIZE.y], "-r", str(FPS), "-i", "pipe:0", "-an",
@@ -91,7 +104,8 @@ func take(beat: float, ticks := 4):
 	while frame < beat * BEAT:
 		advance(ticks)
 		var record := not encoder.is_empty()
-		var still := not stills.is_empty() and STILLS.has(frame)
+		var images:=FREIGHT_STILLS if freight else STILLS
+		var still := not stills.is_empty() and images.has(frame)
 		if record: sounds()
 		if record or still:
 			# A quiet menu otherwise has no new frame to capture.
@@ -105,15 +119,15 @@ func take(beat: float, ticks := 4):
 			if image.get_format() != Image.FORMAT_RGBA8:
 				image.convert(Image.FORMAT_RGBA8)
 			if still:
-				var path := stills.path_join(STILLS[frame] + ".png")
+				var path := stills.path_join(images[frame] + ".png")
 				check(image.save_png(path) == OK, "Could not save " + path)
 			if record and not encoder.stdio.store_buffer(image.get_data()):
 				check(false, "FFmpeg pipe closed unexpectedly")
 				quit(1)
 				return
 		frame += 1
-		if frame % (4 * FPS) == 0 or frame == FRAMES:
-			print("Showcase %d/%d  %s  $%d" % [frame, FRAMES, game.screen, game.yard.cash])
+		if frame % (4 * FPS) == 0 or frame == duration:
+			print("Showcase %d/%d  %s  $%d" % [frame, duration, game.screen, game.yard.cash])
 	check(game.storage_ok, "Profile write failed")
 
 func off_camera(moves: Array):
@@ -141,6 +155,140 @@ func run():
 		voice = game.sound_id
 		start_encoder()
 
+	if freight: await return_to_sender()
+	else: await payback()
+	await finish()
+
+func win_off_camera():
+	for i in 26:
+		if pit.done: break
+		var move:int=4 if pit.energy==3 and pit.target==1 else 1+(pit.intent+2)%3
+		off_camera([move])
+	check(pit.won and game.screen=="pit_result","Earned win against "+pit.enemy.name)
+
+func return_to_sender():
+	# This profile begins at $0. Shots cut away from waiting and the
+	# intervening fights. The real simulation still has to win each one.
+	pointer(Vector2(480,608),true)
+	await take(3)
+	key(KEY_K)
+	await take(10)
+	key(KEY_ENTER)
+	await take(12)
+	key(KEY_4)
+	await take(12.25)
+	skip(6)
+	key(KEY_A)
+	await take(18)
+	skip(440)
+	check(game.rig.captured,"Starter motor")
+	key(KEY_1)
+	skip(780)
+	key(KEY_3)
+	skip(780)
+	check(game.screen=="choice" and game.yard.cash==260,"Played First Light")
+	await take(20)
+	key(KEY_I)
+	key(KEY_L)
+	key(KEY_K)
+	await take(25)
+	key(KEY_ENTER)
+	win_off_camera()
+	button(335)
+	pointer(game.pit_view.target_center(3),true)
+	check(pit.target==3 and pit.enemy.name=="Ratchet","Rival claw")
+	await take(27)
+	key(KEY_3)
+	await take(30)
+	key(KEY_1)
+	await take(31)
+	await take(33,2)
+	await take(34)
+	check(pit.severed==3 and pit.condition==90,"Recovered clean claw")
+	off_camera([4,1,3])
+	key(KEY_4)
+	await take(40)
+	check(pit.won and game.yard.recovery.fresh,"Viper claw belonged to Ratchet")
+	button(335)
+	win_off_camera()
+	key(KEY_ESCAPE)
+	key(KEY_1)
+	button(313)
+	key(KEY_3)
+	button(311)
+	key(KEY_4)
+	button(313,false)
+	await take(42)
+	button(313)
+	await take(44)
+	check(game.yard.fit==[3,0,1,3],"Fitted Fang Viper")
+	key(KEY_Q)
+	button(343)
+	off_camera([1,3,4,3])
+	key(KEY_1)
+	await take(48)
+	check(pit.won and game.yard.viper_win,"Won with fitted claw")
+	for i in 2:
+		button(335)
+		win_off_camera()
+	key(KEY_ESCAPE)
+	key(KEY_L)
+	key(KEY_K)
+	key(KEY_ENTER)
+	await take(50)
+	button(93)
+	await take(54)
+	check(game.yard.lift_ready() and game.yard.cash==1910,"Paid for the conveyor")
+	key(KEY_K)
+	await take(58)
+	button(602)
+	await take(79)
+	check(game.freight.page=="evidence","Doors open")
+	await take(86)
+	key(KEY_ENTER)
+	key(KEY_RIGHT)
+	await take(92)
+	key(KEY_ENTER)
+	check(game.yard.route==2,"Broadcast")
+	await take(95)
+	key(KEY_ENTER)
+	await take(96)
+	key(KEY_ENTER)
+	await take(100)
+	check(game.yard.linked,"Elected to enable the pair")
+	key(KEY_Z)
+	key(KEY_W)
+	win_off_camera()
+	button(335)
+	win_off_camera()
+	button(335)
+	await take(102)
+	button(343)
+	check(pit.rules==2 and pit.enemy.name=="Tesla Fang","High Voltage final")
+	await take(105)
+	key(KEY_2)
+	await take(108)
+	key(KEY_3)
+	await take(112)
+	check(pit.preview(3).refund==1,"Claw refund forecast")
+	await take(114)
+	key(KEY_4)
+	await take(115)
+	await take(117,2)
+	await take(118)
+	check(pit.energy==1 and pit.last.refund==1,"Refunded")
+	key(KEY_1)
+	await take(121)
+	key(KEY_4)
+	await take(125)
+	key(KEY_2)
+	await take(126)
+	await take(130,2)
+	await take(136)
+	check(pit.won and pit.hp==69 and pit.condition==90,"Clean final")
+	check(game.yard.cash==4660 and game.yard.cups[1]==1,"One broadcast prize")
+
+func payback():
 	pointer(Vector2(480, 608), true)
 	await take(2)
 	key(KEY_O)
@@ -277,14 +425,16 @@ func run():
 	await take(104, 2)
 	check(game.pit_view.callsign() == tag and game.yard.paint == 4, "Rematch build identity")
 	check(pit.won and pit.enemy.name == "Ratchet" and pit.severed == 2 and game.yard.bout == 2, "Won rematch using Viper claw")
-	check(frame == FRAMES, "Unexpected runtime")
+
+func finish():
+	check(frame == duration, "Unexpected runtime")
 
 	if not encoder.is_empty():
 		encoder.stdio.close()
 		while OS.is_process_running(encoder.pid): await process_frame
 		check(OS.get_process_exit_code(encoder.pid) == 0, "FFmpeg encoding failed")
 		var file := FileAccess.open(out.path_join("events.json"), FileAccess.WRITE)
-		file.store_string(JSON.stringify({"frames":frame, "fps":FPS, "events":events}))
+		file.store_string(JSON.stringify({"frames":frame, "fps":FPS, "events":events, "freight":freight}))
 		file.close()
 	for ext in ["", ".bak"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.profile_path+ext))
