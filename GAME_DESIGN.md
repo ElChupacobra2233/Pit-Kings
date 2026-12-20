@@ -64,3 +64,20 @@ On the first visit, show the pair the current build would activate before asking
 - Viper refunds one charge on the exchange immediately after breaking the claw, provided the player spends Overdrive. Break too early and there is no burst to refund.
 
 Show the actual amount on the move and again at the moment of impact. Do not count blocked damage after a finishing hit. A trial or spar can run these rules without settling a tournament. Record which rule set the player chose and replay it independently of the current garage switch.
+
+## Clocking In
+
+The first conveyor gives the same cut two consequences. Breaking a claw in the pit can complete a build. Catching a claw on a shift can now supply one of two bins. Flip each gate before leaving. An arm is always plate stock. A motor always supplies a winding. Each winning physical catch routes exactly once. A full bin will divert a mixed catch. Lost volume stays visible in the delivery summary. The purchase receipt changes the garage selection, never the installed fighter.
+
+The visible machine is the control. Click one side of the track to choose that destination or use the center switch. A paddle, material icon and words agree even with reduced motion or no audio. Fixed lines have labels and no focus stops. The last delivery is transient. Stock and decisions are saved independently of the machine animation.
+
+The blueprint book includes every part. In the main view the suggested blueprint prioritizes affordable research, material shortage and then family completion. Players can select any other blueprint and see why it is locked. A price remains visible even if stock is short. The machine confirms each purchase with one stamped receipt. Cycling back through it never pays again.
+
+Foreman Tin was left folded under a broken time clock. The three repairs rebuild his frame, eyes and access to the lift. His second repair lets players leave a standing order for scarce stock while they hunt. His decisions are reproducible. Moving a gate always restores manual control. No stock or wages accumulate while the game is closed.
+
+### Questions for an observed playtest
+
+- After their first cup, do players know how to earn and route a winding?
+- Ask a player to finish the Viper family. Which part feels worth building instead of waiting for another drop?
+- Can players tell when a full bin causes waste? Do they understand that setting an automatic priority changes future drops?
+- When the next repair needs twenty of each resource, do players seek another fight, replay a job, or stop?

@@ -6,6 +6,8 @@ Follow [PLAY.md](PLAY.md) from a fresh save. I opens the Journal, O opens Option
 
 Play Return to Sender with K. Test a new yard and a previous profile. Run `node tests/freight_ui.cjs --shots` and `node tests/link_ui.cjs --shots`. Run the Godot scene with `godot --headless --path CutForParts --script ../tests/freight_ui.gd`. Preserve the two recording versions. Do not resolve a tournament from a replay, trial or spar.
 
-Next give the conveyor a sorting line. Offcuts must come from physical catches in a winning shift. Route plates and windings into missing components or a three-stage rehabilitation of Foreman Tin. Verify capped stock, receipts, pending-cup locks and duplicate-order protection. Next test a separate underground tournament with readable, escalating tells, while preserving existing opponents.
+The 0.12 floor opens with F in the yard. Run `godot --headless --path CutForParts --script ../tests/tin_shift.gd` for the full earned route, `node tests/freight_ui.cjs --workshop --shots` for the focused browser test and `node tests/line_touch.cjs --shots` for the long touch route. Run `node tests/pad_ui.cjs --shots` to verify standard controller focus and hold behavior. The full career must finish at $7,085 and four plates without fabricated funds.
+
+Next add optional crew trips to Dispatch after 18 jobs and a rebuilt town. Preserve receipts and ordinary replay income. Each crew has three unique jobs and one payroll fragment. Connect the seventh crew to Last Freight with three new rival tells. Never let practice, replay, quitting or a duplicate action settle a cup.
 
 See [ROADMAP.md](ROADMAP.md) for the larger sequence. Keep the active branch separate from main. Never publish to a store or change repository visibility as part of development.

@@ -4,7 +4,7 @@ The first release candidate is a self-contained premium game. No account, curren
 
 ## Current priority
 
-Return to Sender now ties First Light to a recoverable claw, a win with the refit, a working lift and two different recovery deals. The next milestone gives that same conveyor a real sorting job. Follow it with the Last Freight tournament and an accessibility pass. Track risks in KNOWN_ISSUES.md.
+Clocking In connects a recovered claw and a cup purse to a working conveyor, missing parts and the repair of Foreman Tin. The current test route repeats Crownjaw four times to finish the airlift. Give those last shifts a purpose by bringing home the missing railway crews. Follow with Last Freight, garage tradeoffs and accessibility work.
 
 ## 1 · Win the part you picked
 
@@ -25,11 +25,11 @@ The Fight Room records knockouts. Nine live sponsor challenges now award three b
 
 ## 4 · Make the yard the reason to fight again
 
-Give the first conveyor a hands-on sorting job. Route salvage into repair stock, contracts and research. Let named workers and new lots change throughput visibly. Price auctions, dealer requests and automated lines against active play before scaling. Avoid idle waits and irreversible debt.
+**Implemented.** The conveyor turns real catches into limited stock. Tin can prioritize a blueprint. The next yard pass should show where workers live and how they change the machinery. Let named workers and new lots change throughput visibly. Price auctions, dealer requests and automated lines against active play before scaling. Avoid idle waits and irreversible debt.
 
 ## 5 · Connect Iron Valley
 
-**Playable.** Patch’s optional radio trail leads to Porter 7 and Gable Marr’s payroll fraud. Either of two routes changes the economy. Next carry the seven crew identities into the restoration of Foreman Tin. Let player decisions change the yard and the final bracket. Plan a finite ending before New Game Plus.
+**Playable.** Patch’s optional radio trail leads to Porter 7 and Gable Marr’s payroll fraud. Either of two routes changes the economy. Recover six crews by taking three-job manifests at Dispatch. Reserve the seventh for Porter’s last trip. Introduce a rival who reads the player's last target and make every dangerous attack answerable at the player's pace. Plan a finite ending before New Game Plus.
 
 ## Release gates across all milestones
 

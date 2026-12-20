@@ -51,3 +51,11 @@
 
 - `4feff20` versions the paired rules, previews the effects and protects old tapes. `1c22597` makes the player's radio route part of the real tournament ledger. `4572536` adds original paint plates, portrait art and radio, lock and train sounds with reproducible generators.
 - `5520238` adds the skippable lift ride and connects the first job, Viper refit, cup, conveyor and route choice in Godot and the browser. A separate garage switch controls the new pair abilities. Keep existing journals, belt progress and pinned replays valid.
+
+## 2026-12-20 · 0.12.0 · Clocking In
+
+- `320edee` records the previous lower rail story as a 54.4-second gameplay video with 56 actual cues. `b86e3a1` and `1fbc13c` add fabrication and automatic priorities in both simulations. `7b78c78` draws the conveyor, bins, gates and Tin's repair stages.
+- `ba09c0c` scores idle and running machinery. `09c36b9` moves two older browser pieces to verified lossless audio copies. `8115264` adds browser gamepad support and a controller name grid.
+- `5ef95c8` opens the Godot workshop. `b1c5e70` pauses the idle renderer. `ce9ac09` fixes keyboard focus and adds the reproducible pace study. `864da04` highlights the exact crafted socket and verifies the entire career from zero stock.
+
+- `05db529` completes the browser workshop, adaptive tall-phone cards, hold guards, comparison and input checks. `d8eccad` and `bbe4b84` add the full paid route to verification and reproduce Linux menu, profile and overlay behavior against a trusted archive. The software renderer now uses the actual embedded PNG for each asset. A receipt offers direct Yard and Gear access.

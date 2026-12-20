@@ -94,3 +94,22 @@ The switch is free between tournaments. It cannot change the winning cut after t
 The depot gives value across several ordinary wins. The broadcast rewards a demanding final, even when the bin is full. Neither channel changes the size or number of Night Market bounties. Track whether high-tier play makes the broadcast automatic. A missed cut should leave a reason to return to the depot.
 
 The [paired equipment study](experiments/traits/README.md) evaluated every four-slot fit. With planned play, ordinary Main Event clears increased from 28 to 87 of 256. That improves the value of early parts but leaves Viper motors covered by a boss alternative. These solver outcomes describe possible finishes, not the odds that a new player succeeds.
+
+## Sorting and fabrication in 0.12
+
+The $750 conveyor opens two bins of 12. The $2,200 smelter increases each to 18 and enables defeated boss designs. The $4,750 airship increases each to 24. These are the same three purchases that improve Overdrive pay.
+
+| Blueprint | Plates | Windings | Price | Requirement |
+| --- | ---: | ---: | ---: | --- |
+| Head | 3 | 6 | $150 | Two known parts of this family |
+| Motor | 2 | 7 | $150 | Same |
+| Arm | 7 | 2 | $150 | Same |
+| Claw | 6 | 3 | $150 | Same |
+| Boss part | Twice its slot | Twice its slot | $300 | Win that hunt and own the smelter |
+| Tin's frame | 10 | 4 | $400 | Conveyor |
+| Switchgear | 6 | 14 | $1,200 | Smelter and frame |
+| Airlift | 20 | 20 | $3,200 | Airship and switchgear |
+
+Only the six physical shapes can be credited. Arms and motors reserve fixed stock first. Heads and claws take the chosen path or divert into free space. In automatic mode prioritize the highest unfilled fraction, then the greater shortage, then the emptier bin. The last manual settings break exact ties. Completed orders revert to balancing. Bonus catch IDs never create another drop. All purchases require a fresh quote with no live tournament or pending relic. A fabricated unlock cannot enter the resale loop. Stock overflow never charges the player.
+
+Use `node tests/foreman_study.cjs --check` to reproduce the pace study from repository root. The starter salvage route took 11 return jobs to finish Airlift after the 18-job campaign, or 10 with Tin. Adding one laser and a rescue sorter lowered those to five and four. The mixed optimizer had enough for Airlift by attempt 17 with either mode. Tin halved manual adjustments there. The modeled mean for an Overdrive target of a missing Stormbell motor fell from 11.22 to 6.97 attempts across 32 starter seeds. These are strategy comparisons on scripted inputs. Difficulty, boredom and perceived fairness still need human sessions.

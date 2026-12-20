@@ -14,6 +14,14 @@ Press **I** in the yard, click **Journal** or press the left stick. Start First 
 4. Defeat Iron Ox to collect $1,200. Return to the garage, choose Claw and fit Viper. Try it on the next rival. S opens Spares. Select a spare with the arrows. R repairs, S sells and Escape goes back. Your permanent collection is safe.
 5. Take the purse to the yard. Try the $750 conveyor at Expand, hunt Crownjaw in the Night Market or start the Iron Valley campaign. On your first job, cut joint 4 and immediately pull left.
 
+## Bring the conveyor to life
+
+Buy the **Conveyor** for $750 at Expand. Press **F** in the yard, click the belt, or choose **X** from the Journal with a controller. Set the two gates before leaving for work. **1** changes where claws go and **2** changes heads. Arms always make plates, motors always make windings. A full bin diverts mixed parts into free space. You keep materials after a win.
+
+Try this first recipe after the claw and the cup. Leave the gates on their original sides. Beat Crownjaw and the first Night Market rival, then finish campaign job 02. With seven plates, two windings and $150 you can make a Viper arm. Use **X** to see all blueprints. Choose the arm and press **Enter** to make it. Open the garage to see the change before you fit it.
+
+Or spend stock on **Foreman Tin**. Press **Y** to repair the next stage. After the switchgear repair press **T** or click the left stick to let him balance the bins, finish his airlift or work toward a blueprint. Moving a switch by hand takes back control.
+
 ## Answer the radio
 
 Choose **Patch** in the yard or press **K** to begin Return to Sender. On a controller press the left stick and then **Y** in the Journal. Complete First Light, win any tournament bout with the Viper claw fitted and build the conveyor. The radio remembers what you have already done. Finish or withdraw from a live cup before changing routes.
@@ -46,6 +54,9 @@ In the yard press **I**, then **O** for Options. On a controller press the left 
 | --- | --- |
 | Walk and enter | WASD or arrows, E |
 | Garage, Night Market, campaign, Overdrive | G, N, C, O |
+| Sorting line and blueprints | F from the yard, then X |
+| Step through missing parts | [ or ] |
+| Fabricate, restore, set priority | Enter, Y, T |
 | Aim in a bout | T or click a part |
 | Jab, Smash, Guard, Overdrive | 1, 2, 3, 4 |
 | Pause a fight | Escape |
