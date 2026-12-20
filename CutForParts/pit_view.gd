@@ -110,7 +110,9 @@ func commit(move:int) -> void:
 		return
 	ui.notice=""
 	turn_time=0
-	if film.practice: return
+	if film.practice:
+		film.inspect_exchange(pit)
+		return
 	film.logger.record(pit)
 	if pit.done:
 		# Resolve before the animation ends so quitting cannot duplicate a purse.
@@ -307,6 +309,7 @@ func input(e:InputEvent) -> bool:
 				ui.menu_key=310+yard.fit[slot]
 			elif key in [KEY_Q,KEY_W,KEY_E]: hit(320+[KEY_Q,KEY_W,KEY_E].find(key))
 		elif ui.screen=="pit_result" and key==KEY_H: hit(448)
+		elif ui.screen=="arena" and key==KEY_F and film.practice: film.open(self,false)
 		elif ui.screen=="arena" and key==KEY_T: aim(pit.target%3+1)
 		elif ui.screen=="arena" and key>=KEY_1 and key<=KEY_4: hit(330+key-KEY_1)
 	if e is InputEventJoypadButton and e.pressed:
@@ -805,8 +808,8 @@ func draw_overlay() -> void:
 		second="No prizes, no lost parts. Practice as often as you like."
 		if not pause:
 			title="ROUND WON" if pit.won else "KNOCKED OUT"
-			first="%d turns   /   %d HP left   /   %d damage dealt"%[pit.turn,pit.hp,pit.enemy_stats.hp-pit.foe]
-			second="Try another target, or switch rivals in the Fight Room."
+			first="%d turns   /   %d counters   /   %d HP left"%[pit.turn,film.counters,pit.hp]
+			second=film.tip(pit)
 			right="SPAR AGAIN"
 	ui.box(0,0,1360,800,Color(INK,.77))
 	frame(Rect2(331,165,698,462),c,Color("#0c182d"))

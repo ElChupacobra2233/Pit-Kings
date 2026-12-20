@@ -38,8 +38,12 @@ func run():
 	win(3)
 	await shot("practice-result")
 	check(f.last.is_empty() and y.dump()==initial,"No practice tape or settlement")
+	check(f.counters>0 and f.tip(v.pit).contains("90%"),"Clean cut coaching")
 	key(KEY_ENTER)
-	check(v.pit.bout==1 and not v.pit.done and f.practice,"Rematch")
+	check(v.pit.bout==1 and not v.pit.done and f.practice and f.counters==0,"Rematch")
+	key(KEY_2) # Ratchet parries the opening Smash.
+	advance(130)
+	check(f.tip(v.pit).begins_with("Guard parries"),"Teach the missed counter")
 	key(KEY_ESCAPE)
 	await shot("practice-pause")
 	click(336)

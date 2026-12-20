@@ -13,6 +13,8 @@ var pinned: Dictionary = {}
 var selected := 0
 var opponent := 0
 var practice := false
+var counters := 0
+var missed := [0,0,0]
 var confirm_pin := false
 var message := ""
 var preview := [{},{}]
@@ -67,8 +69,23 @@ func spar(v) -> void:
 	var rival = Tape.practice(selected,opponent,v.yard.fit)
 	if not rival: return
 	practice=true
+	counters=0
+	missed=[0,0,0]
 	v.pit=rival
 	v.enter_ring()
+
+func inspect_exchange(p) -> void:
+	if p.last.counter: counters+=1
+	elif p.last.dealt==0 and p.last.taken>0: missed[p.last.intent]+=1
+
+func tip(p) -> String:
+	var move:=missed.find(missed.max())
+	if missed[move]>0:
+		return ["Guard parries a Jab and hits back.","Jab interrupts a Smash.","Smash breaks through a Guard."][move]
+	if p.severed<0: return "Target the arm to weaken your rival’s punches."
+	if p.condition<p._joints.clean: return "Counter to cut the joint without damaging the part."
+	if not p.won: return "Try more guard to absorb damage on a counter."
+	return "Your clean break would keep %d%% condition in a cup."%p.condition
 
 func _pin(v) -> void:
 	if last.is_empty(): return
