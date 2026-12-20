@@ -52,15 +52,23 @@ function nameFighter(){
   $('name-help').textContent=apply.disabled?'Use A–Z, numbers, spaces and hyphens only.':
    'A–Z, 0–9, spaces or hyphens. '+field.value.length+' / 14'
  }
+ // Chromium can leave an autofocus field active until its next paint when
+ // a modal opened from the document body closes. Restore the canvas now,
+ // including for Esc, so a quick Save or Back reaches the garage.
+ const closeName=()=>{
+  popup.close()
+  canvas.focus({preventScroll:true})
+ }
  const setName=name=>{
   if(!yard.brand(name,yard.paint))return
-  popup.close()
+  closeName()
   save()
   buildFeedback(yard.callsign?'RENAMED':'AUTO NAME','Ring name set to '+buildName(yard)+'.','forge')
  }
  field.value=yard.callsign;field.placeholder=callSign(yard.fit)
  field.oninput=validate;validate()
- popup.onkeydown=e=>e.stopPropagation()
+ popup.onkeydown=e=>{if(popup.open)e.stopPropagation()}
+ popup.oncancel=e=>{e.preventDefault();closeName()}
  popup.querySelector('form').onsubmit=e=>{e.preventDefault();setName(field.value)}
  // The game opens the modal on pointerdown. Mobile Chromium retargets
  // the same tap's closing click to the newly exposed Apply button.
@@ -69,7 +77,7 @@ function nameFighter(){
  popup.onpointerdown=()=>{pressedHere=true}
  popup.onclick=e=>{
   if(e.detail&&!pressedHere){e.preventDefault();field.focus();return}
-  if(e.target.id==='cancel-name')popup.close()
+  if(e.target.id==='cancel-name')closeName()
   if(e.target.id==='auto-name')setName('')
  }
  popup.showModal();field.select()

@@ -1,6 +1,6 @@
 # Cut for Parts • Pit Kings
 
-**Playtest 0.10.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
+**Playtest 0.10.1** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
 
 There’s a freight elevator under Patch’s workshop. Every night it carries a dozen loads of scrap down to the cage. Tonight your best salvage is going down on two feet.
 
