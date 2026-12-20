@@ -83,3 +83,13 @@ Foreman Tin was left folded under a broken time clock. The three repairs rebuild
 - Ask a player to finish the Viper family. Which part feels worth building instead of waiting for another drop?
 - Can players tell when a full bin causes waste? Do they understand that setting an automatic priority changes future drops?
 - When the next repair needs twenty of each resource, do players seek another fight, replay a job, or stop?
+
+## An empty train
+
+The first campaign payoff still belongs to the rebuilt town. The return train rolls past six working buildings. The tower spells SOS. Reduced motion keeps the beacon lit and describes the signal in text. The player can answer the call immediately, keep exploring or come back from the yard.
+
+Roll Call is a collection of six people and their crews. A ticket shows the stranded captain, three jobs and a personal reason to get home. Each route crosses all three campaign pages. A successful trip changes that captain’s expression, lights a seal and reveals one payroll slip. The slip belongs to that crew and stays readable. Six voices, a station tune and the last whistle make it possible to hear which ticket is selected and when the last crew returns.
+
+Only one crew is tracked. Switching preserves the other stops. The next objective follows the player into the job, relic receipt, yard and Journal. An abandoned job can lose a haul in progress. A confirmed landing stays banked. Six arrivals expose a seventh seal, a missing porter and the payroll fraud.
+
+The first test for this chapter is whether a player leaves the board with a favorite crew. The second is whether they volunteer for a second rescue after reading a slip. Count voluntary returns and ask who the player thinks received the wages. Check that the clue is legible with no sound and no animation.

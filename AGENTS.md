@@ -25,6 +25,7 @@ This repository contains the editable Cut for Parts game. Check PLAYTEST_RESULTS
 | Startup and menus | CutForParts/main.gd | web/game.js, web/night.js, web/overdrive.js |
 | Lower rail and relay | CutForParts/freight.gd, freight_layout.gd, link_view.gd | web/freight.js and web/link.js |
 | Sorting and fabrication | CutForParts/fabrication.gd, line_shop.gd, line_layout.gd | web/fabrication.js, line.js, line_view.js |
+| Roll Call and the six manifests | CutForParts/roll_call.gd, roll_layout.gd, yard.gd and economy.json | web/roll.js and web/yard.js |
 | Standard controller | Godot input per scene | web/gamepad.js, CONTROLS.md |
 | Balance and story data | CutForParts/orders.json, economy.json, journal.json, freight.json and pit.json | Same sources, embedded at build time |
 

@@ -8,6 +8,8 @@ Play Return to Sender with K. Test a new yard and a previous profile. Run `node 
 
 The 0.12 floor opens with F in the yard. Run `godot --headless --path CutForParts --script ../tests/tin_shift.gd` for the full earned route, `node tests/freight_ui.cjs --workshop --shots` for the focused browser test and `node tests/line_touch.cjs --shots` for the long touch route. Run `node tests/pad_ui.cjs --shots` to verify standard controller focus and hold behavior. The full career must finish at $7,085 and four plates without fabricated funds.
 
-Next add optional crew trips to Dispatch after 18 jobs and a rebuilt town. Preserve receipts and ordinary replay income. Each crew has three unique jobs and one payroll fragment. Connect the seventh crew to Last Freight with three new rival tells. Never let practice, replay, quitting or a duplicate action settle a cup.
+Roll Call is playable from the yard with R after the train departs. Run `godot --headless --path CutForParts --script ../tests/roll_call.gd` and `node tests/roll_ui.cjs --shots`. To export a sample with all 18 jobs earned and six trips untouched, pass `-- --sample=/absolute/new-file.pitking.json` to that Godot command. Use a fresh file in an existing directory. Test it with `node tests/roll_sample.cjs Cut_for_Parts_Pit_Kings.html /absolute/new-file.pitking.json`. Importing in the game replaces progress. Keep a separate backup.
+
+Connect Porter’s seventh seal to Last Freight. Stage three rivals with visible counters, a film separate from paid tournaments and a final reunion. Check saves with partial and completed routes. Never let practice, replay, quitting or a duplicate action settle a cup.
 
 See [ROADMAP.md](ROADMAP.md) for the larger sequence. Keep the active branch separate from main. Never publish to a store or change repository visibility as part of development.

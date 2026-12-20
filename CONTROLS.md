@@ -4,7 +4,8 @@ Connect a standard-mapped gamepad. Tap a button, then release it. The control st
 
 | Screen | Controls |
 |---|---|
-| Yard | Walk with the left stick or D-pad. A enters the current station. Y starts the campaign job, X opens the guide, LB opens the garage, RB opens the Night Market, L3 opens the journal, R3 opens the radio, Start starts Overdrive. |
+| Yard | Walk with the left stick or D-pad. A enters the current station. Y starts the campaign job, X opens the guide, LB opens the garage, RB opens the Night Market, L3 opens the journal, R3 opens the radio, Start starts Overdrive. After the train departs, View opens Roll Call. |
+| Roll Call | Select a ticket with the D-pad or LB and RB. A or Start takes the next stop. X parks the current trip. B or View goes back. The seventh seal wakes after six returns. |
 | Salvage | Left and right select an available joint. A cuts. Up and down flip the left and right bumpers. LB and RB pulse the magnet left and right. X opens jobs or gear. B or Start pauses. |
 | Pause | A, B or Start resumes. X opens jobs, gear or contracts. Y returns to the yard. |
 | Relic | Select Restore or Sell with the D-pad, then release and press A. |

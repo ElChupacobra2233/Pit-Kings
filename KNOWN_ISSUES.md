@@ -8,6 +8,7 @@
 - Replay versions 1 and 2 preserve the original and relay rules. Broken records fail independently of the wallet. Future stat changes must retain old match data or explicitly migrate recordings. A pre-relay save keeps its parts but cannot prove a previous Viper win. Repeat one tournament bout to supply the missing clue.
 - The 24-place bin leaves excess duplicates behind. The player can always keep a new unlock. The bench always yields a positive return after repair. Test this against situations where holding cash matters.
 
+- Six crews and their payroll slips are playable. The seventh seal points to Tin and Patch. The confrontation with Marr is still in development. Trip objectives use familiar boards. Watch how long players stay engaged after the second return and whether a payroll slip is enough incentive to bring all six back.
 - The scripted fresh career with the Viper arm and all repairs ends with four consecutive Crownjaw rematches. The campaign-only route without upgrades takes more repeat jobs. Use existing payouts for new return trips and measure how they affect this repetition before changing prices.
 - A full fixed bin can lose stock even if the other bin has space. The tall phone shows the actual next destination and the delivery reports lost items. Test whether shorter displays need a stronger warning.
 

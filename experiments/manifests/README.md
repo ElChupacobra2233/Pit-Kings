@@ -15,7 +15,7 @@ Each trip takes one job from each page of the campaign. Each crew visits three d
 
 ## Dispatch integration
 
-This patch provides the rules and data for a future board. It leaves navigation, scene transitions and the choice to start a trip to the UI.
+The Roll Call board is in `CutForParts/roll_call.gd` and `web/roll.js`. Both use the ordinary job and relic screens. These rules keep the two implementations in sync.
 
 - Show the optional board after all 18 jobs and all six restorations. The pilot works with a salvage-only save. No tournament, research, expansion or real-world date is required.
 - Read `yard.manifests[i]` for the crew name, brief, three zero-based job IDs and payslip text. Reveal the slip only at `yard.dispatch.legs[i] == 3`. Keep rescued crews readable afterward.

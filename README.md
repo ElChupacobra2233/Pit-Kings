@@ -1,8 +1,10 @@
 # Cut for Parts • Pit Kings
 
-**Playtest 0.12.0 · Clocking In** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
+**Playtest 0.13.0 · Roll Call** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
 
 A time clock is ticking under your scrapyard. The seven crews on its books were sold for parts. Their pay still goes to the man who runs the pit.
+
+The night train has left the station. The crew cars are empty. Once you’ve cleared all 18 jobs and restored Iron Valley’s six buildings, press **R** in the yard for **Roll Call**. Pick one of six crews, recover its three shipments and read the payroll slip it brings back.
 
 Buy the conveyor after your first Scrapyard Cup. Press **F** at the yard to route incoming parts, fabricate missing gear or restore Foreman Tin. Every physical catch on a winning shift contributes one plate or winding while there is room. Standard gamepads now work in the [browser build](CONTROLS.md).
 

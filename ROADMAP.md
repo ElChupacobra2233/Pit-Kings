@@ -4,7 +4,7 @@ The first release candidate is a self-contained premium game. No account, curren
 
 ## Current priority
 
-Clocking In connects a recovered claw and a cup purse to a working conveyor, missing parts and the repair of Foreman Tin. The current test route repeats Crownjaw four times to finish the airlift. Give those last shifts a purpose by bringing home the missing railway crews. Follow with Last Freight, garage tradeoffs and accessibility work.
+Roll Call brings six crews home. The seventh car is still sealed. Next, make Last Freight playable after repairing Tin and following Patch’s radio. Give its three rivals different counterplay, a payoff for the payroll slips and a replayable ending. Keep this route open to players who prefer fighting. Follow with build tradeoffs, remapping and ways for a rescued crew to put surplus materials to work.
 
 ## 1 · Win the part you picked
 
@@ -29,7 +29,7 @@ The Fight Room records knockouts. Nine live sponsor challenges now award three b
 
 ## 5 · Connect Iron Valley
 
-**Playable.** Patch’s optional radio trail leads to Porter 7 and Gable Marr’s payroll fraud. Either of two routes changes the economy. Recover six crews by taking three-job manifests at Dispatch. Reserve the seventh for Porter’s last trip. Introduce a rival who reads the player's last target and make every dangerous attack answerable at the player's pace. Plan a finite ending before New Game Plus.
+**Playable.** Patch’s optional radio trail leads to Porter 7 and Gable Marr’s payroll fraud. Either of two routes changes the economy. Taking three-job manifests in Roll Call returns six crews. Reserve the seventh for Porter’s last trip. Introduce a rival who reads the player's last target and make every dangerous attack answerable at the player's pace. Plan a finite ending before New Game Plus.
 
 ## Release gates across all milestones
 

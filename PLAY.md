@@ -32,6 +32,14 @@ Press **Enter** or **A** to follow a clue or skip the lift ride. Afterward choos
 
 In the garage press **Z** or click the right stick to see the family relay. It starts off. Press Enter or A to enable it between cups. Match two standard parts to activate a bonus. The head wins ties. For example, fit a Viper head and claw. Target Tin Lizzy’s claw, then Jab, Guard and use Overdrive immediately. Look for the extra charge. A delayed burst loses the refund.
 
+## Bring the crews home
+
+Clear the 18 jobs and restore all six town buildings. Sold a relic you still need? Replay its job and install the next copy. When the train pulls out, answer the signal or press **R** in the yard. On a controller use **View**.
+
+Pick a ticket or its brass seal. Use 1–6, the arrows, Tab, D-pad or a shoulder button to choose. Press Enter, Space, A on a controller or Start to launch the highlighted stop. Each trip takes three wins in order. A failed shift costs no money. You can park the trip with P or controller X and finish another crew’s route first. The Journal tracks the active stop. Open a returned crew’s ticket to read their slip.
+
+Use Escape, R, L, B on a controller or View to leave the board. When all six are home, select the winged seal or press 7 to hear from Porter.
+
 ## Save your favorite fighter
 
 Press **B** between tournaments in the garage. Pick a finish with left or right, rename with **N**, then choose a bay with **1–3**. **S** stores the current setup. **Enter** loads the selected setup. Replacing a fighter asks first. Keep the name blank for an automatic ring name. On a native controller press **Y** from the garage for Builds and **Y** again for the on-screen keyboard.
@@ -56,6 +64,7 @@ In the yard press **I**, then **O** for Options. On a controller press the left 
 | --- | --- |
 | Walk and enter | WASD or arrows, E |
 | Garage, Night Market, campaign, Overdrive | G, N, C, O |
+| Roll Call after the train departs | R from the yard, 1–6, Enter. P parks the trip. |
 | Sorting line and blueprints | F from the yard, then X |
 | Step through missing parts | [ or ] |
 | Fabricate, restore, set priority | Enter, Y, T |

@@ -64,3 +64,8 @@
 
 - Verified all 0.12.0 downloads from a frozen archive. Rechecked the previous Linux save and its old knockout. Hardened X11 file selection and key repeats.
 - Put First Light on the fresh yard, added a short slow-motion pull beside the motor, and made haul messages show whether the player still needs money or more cuts. Protected the underlying result buttons from repeat taps on a relic. Added keyboard and controller focus and expanded the portrait garage target.
+
+## 2026-12-20 · 0.13.0 · Roll Call
+
+- `30f50b3` records six three-stop return routes with the normal replay wallet. `6457385` and `59a649d` bring the station to life with clockwork tickets, rescue portraits, seals, an original score and crew calls. `f424c01` connects the six manifests in both engines. The first full test run passed.
+- `77d7e69`, `700b885` and `162e47d` improve idle drawing, pointer focus, intercom releases and the recovery notice. `0cb52e2` closes an Overdrive retry loophole during the reveal delay. `39a37bd` puts an SOS on the train, keeps the active crew in the Journal and protects the next ticket. A reproducible campaign save can now be exported through the regular verification path.
