@@ -79,16 +79,22 @@ function reunionDraw(){
  const story=FREIGHT.reunion
  rect(0,0,w,h,grad(0,h,'#142641','#071424','#070e1a'))
  if(mobile){
+  const extra=h-1430
+  const reply=1135+extra*.875
   big('IRON VALLEY    /    DAWN',34,80,45,G)
   tool('audio',551,27,112)
   button('reunionYard',681,27,252,112,'ESC    YARD',B,46)
-  big(story.title,w/2,228,80,W,'center',897)
-  reunionScene(311)
-  for(let i=0;i<7;i++)rollSeal(i,120+i*120,811,102)
-  big(story.arrival,w/2,944,77,C,'center',892)
-  label(story.caption,w/2,1029,36,S,'center')
-  wrap('“'+porterLine()+'”',w/2,1135,834,46,57,W)
-  button('reunionPlatform',38,1265,884,128,'ENTER    PLATFORM',G,53)
+  big(story.title,w/2,228+extra*.17,80,W,'center',897)
+  reunionScene(311+extra*.32)
+  for(let i=0;i<7;i++)rollSeal(i,120+i*120,811+extra*.49,102)
+  big(story.arrival,w/2,944+extra*.57,77,C,'center',892)
+  label(story.caption,w/2,1029+extra*.63,36,S,'center')
+  if(extra>244){
+   rect(84,reply-160,w-168,3,'#365777')
+   big('PORTER 7    /    '+FREIGHT.routes[yard.route-1][0],w/2,reply-91,40,G,'center')
+  }
+  wrap('“'+porterLine()+'”',w/2,reply,834,46,57,W)
+  button('reunionPlatform',38,h-165,884,128,'ENTER    PLATFORM',G,53)
  }else{
   big(story.title,31,42,46)
   big('IRON VALLEY    /    DAWN',629,42,27,G)

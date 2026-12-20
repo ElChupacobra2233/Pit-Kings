@@ -22,6 +22,8 @@ func _initialize():
 			var stock=load("res://art/%s.svg"%key)
 			check(painter.texture(key,family,0,stock)==stock,"Original plate "+key)
 			for color in range(1,painter.coats.size()):
+				if total==painter.LIMIT:
+					painter.texture("f0_head",0,1,null)
 				var id:="%s-%d"%[key,color]
 				var texture=painter.texture(key,family,color,stock)
 				check(texture!=stock and texture.get_size()==Vector2(painter.BOARD),"Painted "+id)
@@ -35,6 +37,8 @@ func _initialize():
 						original.generate_mipmaps()
 						check(image.get_data()==original.get_data(),"Exact mip chain "+id)
 				total+=1
+				if total==painter.LIMIT+1:
+					check(painter._textures.has("f0_head-1"),"Keep the active bay while painting the next")
 	check(total==175,"All 35 plates in five alternate colors")
 	check(painter._textures.size()<=painter.LIMIT,"Bounded plate cache")
 	check(painter._source.is_empty()==packed,"Use the intended rendering path")

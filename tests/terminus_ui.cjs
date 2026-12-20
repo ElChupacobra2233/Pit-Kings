@@ -151,6 +151,13 @@ async function exercise(browser,url,touch){
  await read('clock+=.08;pollPad();draw()')
  await ok("crossing.met&&crewCue==='lfclasp'&&$('access').textContent.includes('paid silence')")
  await shot('dawn')
+ if(touch){
+  await ok("h>=1600")
+  await page.setViewportSize({width:360,height:520})
+  await read('size();draw()')
+  await ok("h===1430&&buttons.find(b=>b.id==='reunionPlatform').y===1265")
+  await shot('compact')
+ }
  await hit('reunionPlatform','Enter')
  await ok("shape==='terminus'&&platform.rival===2&&crewCue!=='lfclasp'")
  await hit('termReturn','r')

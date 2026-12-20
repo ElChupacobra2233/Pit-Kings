@@ -409,7 +409,7 @@ function fx(key){
  a.start()
 }
 let fullHeight=false
-const tallPanel=()=>shape==='line'||shape==='roll'||shape==='terminus'
+const tallPanel=()=>shape==='line'||shape==='roll'||shape==='terminus'||shape==='reunion'
 function size(){
  const css=getComputedStyle(document.body)
  let X=document.body.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),Y=document.body.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)

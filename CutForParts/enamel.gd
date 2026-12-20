@@ -50,7 +50,13 @@ static func packed_image(code:String) -> Image:
 func texture(key:String, family:int, color:int, original:Texture2D) -> Texture2D:
 	if color<=0 or color>=coats.size(): return original
 	var code:="%s-%d"%[key,color]
-	if _textures.has(code): return _textures[code]
+	if _textures.has(code):
+		# Protect textures referenced earlier in this draw. Loading a later
+		# bay can evict a hit before the GPU consumes the queued rectangle.
+		var hit:Texture2D=_textures[code]
+		_textures.erase(code)
+		_textures[code]=hit
+		return hit
 	var image:=packed_image(code)
 	if not image: image=raster(key,family,color)
 	if not image: return original
