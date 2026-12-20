@@ -22,6 +22,16 @@ func duel(n:int):
 	click(210+n)
 	shift([0,2,1] if n else [1,4,3])
 
+func double_click(at:Vector2):
+	for i in 2:
+		var e=InputEventMouseButton.new()
+		e.position=at
+		e.pressed=true
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.double_click=i>0
+		game._input(e)
+		advance(9)
+
 func project_proof():
 	# A separate late save fixture exercises every stage without changing the
 	# playing profile or rolling back any costs between consecutive purchases.
@@ -37,6 +47,13 @@ func project_proof():
 		key(KEY_F)
 		advance(84)
 		await shot("restore%d"%i)
+		if i==2:
+			key(KEY_T)
+			double_click(Vector2(975,386))
+			check(y.line.stage==2 and y.cash==5400 and y.foreman.mode=="balance","Balance never double-clicks through to Restore")
+			key(KEY_T)
+			double_click(Vector2(554,484))
+			check(y.foreman.mode=="project","Priority never double-clicks through to a manual gate")
 		var money:int=y.cash
 		pad(JOY_BUTTON_Y)
 		pad(JOY_BUTTON_Y)

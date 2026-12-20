@@ -93,6 +93,22 @@ static func _options(ui,o) -> void:
 	if o.previous: _button(ui,511,"UNDO LAST IMPORT",Color.TRANSPARENT,23)
 	else: ui.text(680,580,"The file holds your yard, fighter builds, belts and replays.",20,ui.FOG,ui.UI,1)
 
+static func _sorting(ui,d:Dictionary,x:int) -> void:
+	ui.box(x-178,462,356,2,EDGE)
+	if not d.expansion:
+		ui.text(x,518,"Conveyor offline",22,ui.FOG,ui.UI,1)
+		return
+	var a:Dictionary=d.foreman
+	var g:Array=d.line.gates
+	var mode:String="Claw to %s    /    Head to %s"%["winding" if g[0] else "plate","winding" if g[1] else "plate"]
+	if a.mode=="balance": mode="Auto    /    Balance"
+	elif a.mode=="project": mode="Auto    /    Airlift"
+	elif a.mode=="part": mode="Auto    /    "+ui.workshop.part_name(ui,4*int(a.family)+int(a.slot))
+	var stock:Array=d.line.stock
+	var totals:String="%s   ·   %s   ·   Tin %d/3"%[ui.workshop.amount(stock[0],0),ui.workshop.amount(stock[1],1),d.line.stage]
+	ui.text(x,497,totals,21,ui.SNOW,ui.UI,1,376)
+	ui.text(x,534,mode,19,ui.FOG,ui.UI,1,376)
+
 static func _compare(ui,o) -> void:
 	ui.text(680,112,"UNDO LAST IMPORT?" if o.undo else "REPLACE YOUR SAVE?",52,ui.SNOW,ui.TITLE,1)
 	ui.text(680,154,"Sound and motion settings stay on this computer.",20,ui.FOG,ui.UI,1)
@@ -102,22 +118,23 @@ static func _compare(ui,o) -> void:
 		var fighter:String=d.callsign if d.callsign else ui.pit_view.auto_name(d.fit)
 		var parts:=0
 		for row in d.rack: parts+=row.count(true)
-		_frame(ui,Rect2(x-206,191,412,328))
+		_frame(ui,Rect2(x-206,178,412,380))
 		var tag:String=("PREVIOUS" if o.undo else "FROM FILE") if i else "CURRENT"
-		ui.text(x,230,tag,24,ui.AQUA if i else ui.GOLD,ui.TITLE,1)
-		ui.text(x,281,fighter,41,ui.SNOW,ui.TITLE,1,373)
+		ui.text(x,213,tag,24,ui.AQUA if i else ui.GOLD,ui.TITLE,1)
+		ui.text(x,257,fighter,41,ui.SNOW,ui.TITLE,1,373)
 		var builds:=0
 		for bay in d.builds:
 			if bay.has("fit"): builds+=1
 		var coat:String=ui.pit_view.roster.enamel.coats[d.paint].name
 		var note:String=coat+"   /   "+str(builds)+(" build" if builds==1 else " builds")
-		ui.text(x,323,note,20,ui.FOG,ui.UI,1,378)
-		ui.text(x,377,"$%d"%d.cash,40,ui.SNOW,ui.TITLE,1,370)
-		ui.text(x,428,"%d / 18 jobs     ·     %d / 28 parts"%[d.cleared.count(true),parts],21,ui.SNOW,ui.UI,1,378)
+		ui.text(x,297,note,20,ui.FOG,ui.UI,1,378)
+		ui.text(x,347,"$%d"%d.cash,40,ui.SNOW,ui.TITLE,1,370)
+		ui.text(x,396,"%d / 18 jobs     ·     %d / 28 parts"%[d.cleared.count(true),parts],21,ui.SNOW,ui.UI,1,378)
 		var cups:int=d.cups[0]+d.cups[1]+d.cups[2]
 		var detail:String="%s   /   Bout %d"%[ui.pit_view.pit.cups[d.tier].name,d.bout+1] if d.tier>=0 else ("1 cup won" if cups==1 else "%d cups won"%cups)
 		if d.pending>=0: detail="Unclaimed relic"
-		ui.text(x,481,detail,23,ui.FOG,ui.UI,1,376)
-	ui.text(680,569,"This replaces your progress. You can undo it in Options.",22,ui.SNOW,ui.UI,1,856)
+		ui.text(x,437,detail,23,ui.FOG,ui.UI,1,376)
+		_sorting(ui,d,x)
+	ui.text(680,595,"This replaces your progress. You can undo it in Options.",22,ui.SNOW,ui.UI,1,856)
 	_button(ui,509,"KEEP CURRENT",ui.AQUA)
 	_button(ui,510,"REPLACE SAVE")

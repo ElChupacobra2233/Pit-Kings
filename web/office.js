@@ -28,10 +28,17 @@ function officeRecord(y){
  const n=y.cups.reduce((a,b)=>a+b,0)
  return n===1?'1 cup won':n+' cups won'
 }
+function sortingSummary(y){
+ if(!y.expansion)return ['Conveyor offline','']
+ const a=y.foreman,gate=y.line.gates.map(i=>i?'winding':'plate')
+ let routes='Claw to '+gate[0]+'   /   Head to '+gate[1]
+ if(a.mode!=='off')routes='Auto   /   '+(a.mode==='part'?lineName(a.family*4+a.slot):a.mode==='project'?'Airlift':'Balance')
+ return [lineAmount(y.line.stock[0],0)+'   ·   '+lineAmount(y.line.stock[1],1)+'   ·   Tin '+y.line.stage+'/3',routes]
+}
 function officeConfirm(incoming,source){
  if(shape!=='office'||office.tab!=='options'||office.pending)return
  office.pending={yard:incoming,source};focus='';yardFocus='keepCopy'
- const summary=y=>buildName(y)+', '+officePaint(y)+', $'+y.cash+', '+y.cleared.filter(Boolean).length+' jobs, '+y.rack.flat().filter(Boolean).length+' parts. '+officeRecord(y)+'.'
+ const summary=y=>buildName(y)+', '+officePaint(y)+', $'+y.cash+', '+y.cleared.filter(Boolean).length+' jobs, '+y.rack.flat().filter(Boolean).length+' parts. '+officeRecord(y)+'. '+sortingSummary(y).join('. ')+'.'
  ann((source==='previous'?'Undo last import? ':'Replace your save? ')+
   'Current game. '+summary(yard)+' Incoming game. '+summary(incoming)+
   ' Enter keeps the current game. Right arrow selects replacement. Escape cancels.')
@@ -65,6 +72,7 @@ function officeAction(id){
 // Navigate only the visible buttons. Up and down preserve the nearest column.
 // Moving the pointer clears yardFocus, so Enter never confirms a hover.
 function officeKey(k,reverse){
+ if(!office.pending&&office.tab==='journal'&&['f','k'].includes(k)){act('back');act(k==='f'?'sorting':'freight');return}
  const fallback=office.pending?'keepCopy':office.tab==='journal'?'follow':'options'
  const current=buttons.find(b=>b.id===yardFocus)||buttons.find(b=>b.id===fallback)
  if(!current)return
@@ -137,14 +145,18 @@ function officeComparison({row,body,action}){
  big(previous?'UNDO LAST IMPORT?':'REPLACE YOUR SAVE?',450,row(77),m?64:55,W,'center')
  ;[yard,incoming].forEach((y,i)=>{
   const x=235+i*430
-  rect(x-204,row(132),408,row(379),'#102941','#496986',3,10)
-  big(!i?'CURRENT':previous?'BEFORE IMPORT':'FROM FILE',x,row(162),m?33:28,i?C:G,'center')
-  big(buildName(y),x,row(214),m?51:42,W,'center',371)
-  body(officePaint(y),x,260,S,378,'center')
-  big('$'+y.cash,x,row(311),m?48:43,W,'center',371)
-  body(y.cleared.filter(Boolean).length+' / 18 jobs',x,363,W,382,'center')
-  body(y.rack.flat().filter(Boolean).length+' / 28 parts',x,413,W,382,'center')
-  body(officeRecord(y),x,466,S,382,'center')
+  rect(x-204,row(114),408,row(407),'#102941','#496986',3,10)
+  big(!i?'CURRENT':previous?'BEFORE IMPORT':'FROM FILE',x,row(142),m?33:28,i?C:G,'center')
+  big(buildName(y),x,row(189),m?51:42,W,'center',371)
+  body(officePaint(y),x,229,S,378,'center')
+  big('$'+y.cash,x,row(274),m?48:43,W,'center',371)
+  body(y.cleared.filter(Boolean).length+' / 18 jobs',x,317,W,382,'center')
+  body(y.rack.flat().filter(Boolean).length+' / 28 parts',x,353,W,382,'center')
+  body(officeRecord(y),x,389,S,382,'center')
+  rect(x-179,row(413),358,2,'#476782')
+  const [stock,mode]=sortingSummary(y)
+  label(stock,x,row(mode?446:466),m?31:24,y.expansion?W:S,'center','Ui',382)
+  if(mode)label(mode,x,row(486),m?29:22,S,'center','Ui',382)
  })
  body(previous?'Restore progress from before your last import?':'Importing replaces your current progress.',450,549,W,805,'center')
  body('Your sound and motion settings stay the same.',450,596,S,805,'center')

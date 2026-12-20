@@ -278,10 +278,14 @@ function fx(key){
  activeFX.add(a);a.onended=()=>activeFX.delete(a)
  a.start()
 }
+let fullHeightLine=false
 function size(){
  const css=getComputedStyle(document.body)
  let X=document.body.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),Y=document.body.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)
  mobile=X/Y<1.14;w=mobile?960:1360;h=mobile?1430:800;ox=mobile?0:400;oy=mobile?278:0
+ fullHeightLine=shape==='line'
+ if(fullHeightLine)lineDesk.dirty=true
+ if(mobile&&fullHeightLine)h=Math.min(1960,Math.max(h,Math.floor(Y*w/X-pad.height())))
  let fit=Math.min(X/w,Y/(h+pad.height()))
  pad.resize(fit)
  canvas.style.width=w*fit+'px';canvas.style.height=h*fit+'px'
@@ -777,7 +781,7 @@ function dialog(){
   middle('$'+g.score+'   /   $'+j.target,506,50,g.score>=j.target?C:G)
   line(!g.captured?(g.needed==='Claw'?'Free a claw before you cut its arm.':'Pulse the marked part toward a side bin.'):'A motor pays $200. The upper unit pays $150.',579,W)
   line('Retry for free. Your wallet is unchanged.',619)
-  button('yard',30,667,270,88,'YARD',B,38);button('again',315,667,554,88,'TRY AGAIN',G,41)
+  button('home',30,667,270,88,'YARD',B,38);button('again',315,667,554,88,'TRY AGAIN',G,41)
  }
  if(shape==='loot'){
   let idx=yard.pending,r=yard.relics[idx],owned=yard.installed[idx],c=rankColor(idx)
@@ -804,7 +808,7 @@ function dialog(){
   middle(yard.complete()?'18 JOBS COMPLETE    /    6 SITES RESTORED':yard.count()+' / 6 RESTORED    •    $'+yard.cash+' IN THE YARD',516,42,W)
   const replay=yard.complete()?'Iron Valley is restored. Replay a job to beat your best.':'Find the missing parts by replaying earlier jobs.'
   line(done?'The mountain pass is open. The night train rolls again.':end?replay:'Next up   /   '+g.jobs[g.job+1].name+'   •   '+titleOf(g.jobs[g.job+1]),594,W,27)
-  button('again',30,662,204,91,'REPLAY',B,36);button('yard',248,662,232,91,'YARD',B,36)
+  button('again',30,662,204,91,'REPLAY',B,36);button('home',248,662,232,91,'YARD',B,36)
   button('next',494,662,375,91,end||done?'BROWSE JOBS':j.rig===g.jobs[g.job+1].rig?'NEXT DECK   ›':'NEXT JOB   ›',G,38)
   if(done&&!reduced)for(let i=0;i<55;i++)dot(40+(i*173)%820,179+(i*79+clock*73)%269,2+i%3,[C,G,W][i%3])
  }
@@ -866,11 +870,13 @@ function consume(){
  }g.events.length=0
 }
 function draw(){
+ if(fullHeightLine!==(shape==='line'))size()
  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
  rect(0,0,w,h,K);buttons=[]
  if(inPit())pitDraw()
  else if(shape==='night')nightDraw()
  else if(shape==='freight')freightDraw()
+ else if(shape==='line')lineDraw()
  else{
   if(street)streetDraw();else{board();panel()}
   if(shape){
@@ -896,6 +902,8 @@ function frame(now){
   if(previousPanel!==ringPanel)syncMusic()
  }
  if(shape==='freight')freightTick(now)
+ // Keep polling controllers and audio without repainting idle machinery.
+ const repaint=shape!=='line'||lineTick(dt)
  if(street&&!shape&&!document.hidden)move(dt,pad.x,pad.y)
  if(!street&&over&&g.rush&&!shape&&clock>=closeAt){shape='rushResult';syncMusic()}
  if(!street&&!paused&&!over){
@@ -907,7 +915,8 @@ function frame(now){
  for(let a of arcs)a.life-=dt
  lasers=lasers.filter(b=>b.end>t);sparks=sparks.filter(a=>a.life>0);floaters=floaters.filter(a=>a.life>0);arcs=arcs.filter(a=>a.life>0)
  }
- draw();requestAnimationFrame(frame)
+ if(repaint)draw()
+ requestAnimationFrame(frame)
 }
 function saveIndex(){
  if(street||g.rush)return career
@@ -938,6 +947,8 @@ function act(id){
  }
  else if(shape==='office')officeAction(id)
  else if(shape==='freight')freightAction(id)
+ else if(shape==='line')lineAction(id)
+ else if(id==='sorting')openLine()
  else if(inPit())pitAction(id)
  else if(id==='garage')openGarage()
  else if(shape==='loot'){
@@ -1000,7 +1011,14 @@ function act(id){
 
 function cursor(e){let r=canvas.getBoundingClientRect();return hit((e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height)}
 canvas.addEventListener('pointermove',e=>{yardFocus='';focus=cursor(e);canvas.style.cursor=focus?'pointer':'default'})
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();focus='';canvas.focus({preventScroll:true});let id=cursor(e);if(!id)walkClick(e);act(id)})
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();focus='';canvas.focus({preventScroll:true});let id=cursor(e)
+ // Compare the time of contact, so a stalled frame cannot turn buffered taps
+ // on the old sheet into an unintended purchase on the one underneath it.
+ const now=performance.now(),pressedAt=Math.min(e.timeStamp||now,now)
+ if(shape==='line'&&pressedAt<lineDesk.ignoreSpend&&(/^sortGate[0-5]$/.test(id)||['buildTin','makeSocket'].includes(id)))return
+ if(!id)walkClick(e)
+ act(id)
+})
 canvas.addEventListener('pointerleave',()=>focus='')
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||usingPad()&&pad.naming)return
@@ -1008,6 +1026,8 @@ window.addEventListener('keydown',e=>{
  if(shape==='office'){e.preventDefault();officeKey(k,e.shiftKey);return}
  if(k==='f2'&&shape!=='arena'){e.preventDefault();act('motion');return}
  if(shape==='freight'){e.preventDefault();freightKey(k);return}
+ if(shape==='line'){e.preventDefault();lineKey(k);return}
+ if(street&&(!shape||shape==='build')&&k==='f'){e.preventDefault();act('sorting');return}
  if(inPit()){e.preventDefault();pitKey(k);return}
  if((shape==='yard'||shape==='build')&&yardKey(k,e.shiftKey)){e.preventDefault();return}
  if(k==='g'&&(street||over)&&yard.pending<0){e.preventDefault();act('garage');return}

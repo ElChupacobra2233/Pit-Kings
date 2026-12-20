@@ -12,6 +12,7 @@ Connect a standard-mapped gamepad. Tap a button, then release it. The control st
 | Dispatch and upgrades | LB and RB change tabs. In Jobs, left and right page, up and down select a job and A starts. In Gear and Expand, select a row then press A. B goes back. |
 | Night Market | LB and RB change tabs. The D-pad selects an unlocked duel or a blueprint. A starts the contract, finds, forges or equips the selected design. B returns to the yard. |
 | Journal and Options | LB opens the journal and RB opens options. Navigate with the D-pad and confirm with A. Y answers the radio. B goes back. Use Enter or a real click to open browser file actions. |
+| Sorting line | In the journal press X, or Y in Expand after building a conveyor. D-pad selects and routes, LB and RB change the blueprint. X opens all plans, Y restores Foreman Tin, A confirms, L3 opens automatic routing at stage 2. B returns. |
 | Patch’s lift | A advances. Choose a route with the D-pad, then press A. X changes the route, Y replays the lift and B returns to the yard. |
 | Garage | LB and RB change slot. The D-pad previews a part. A fits it or heads to its source. X opens spares, Y opens builds, R3 opens Relay, View opens the Fight Room and Start opens tournaments. B returns to the yard. |
 | Builds | LB and RB change paint. Choose a bay with the D-pad. A loads, X stores, Y edits the name. B goes back. |

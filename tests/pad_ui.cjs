@@ -240,9 +240,69 @@ async function exercise(browser,url,mobile){
  const final=await progress()
  await reload()
  assert.deepEqual(await progress(),final)
+
+ // A stocked workshop. Holding X from the journal must not open the
+ // catalogue immediately, and holding A on a plan must not fabricate it.
+ await read(`yard.restore({seed:74,unlocked:1,cash:6000,expansion:3,
+  rack:[[],[],[],[false,false,false,true]],line:{stock:[24,24],gates:[0,1],stage:1}})
+  sponsors.restore(yard);save();draw()`)
+ await drive("press('L3');held('X');repeat(5);held()")
+ await check("shape==='line'&&lineDesk.page==='workshop'&&lineDesk.selection===13")
+ // Keep polling through three seconds of idle frames, then move focus
+ // with the D-pad. This counts actual canvas redraws at both resolutions.
+ const paints=await page.evaluate(()=>{
+  const render=lineDraw
+  let count=0
+  try{
+   window.lineDraw=()=>{count++;render()}
+   control.repeat(180,16)
+   const idle=count
+   control.press('DOWN')
+   return [idle,count>idle]
+  }finally{window.lineDraw=render}
+ })
+ assert.deepEqual(paints,[0,true])
+ if(mobile){
+  // Inspect the four rendered destinations, not just the sorting model.
+  // These fixture stocks only live during a synchronous draw. No saving.
+  await check('lineBand()>0&&!lineDesk.delivery')
+  const forecasts=await page.evaluate(()=>{
+   const original=yard.line,image=lineImage,text=label,bins=[]
+   try{
+    window.lineImage=key=>{if(binArt.includes(key))bins.push(binArt.indexOf(key))}
+    window.label=caption=>{if(caption==='FULL')bins.push(-1)}
+    return [[[24,24],[1,0]],[[24,11],[0,0]],[[3,24],[1,1]],[[2,3],[1,0]]].map(([stock,gates])=>{
+     yard.line={...original,stock,gates}
+     lineReceiptRail()
+     return bins.splice(0)
+    })
+   }finally{window.lineImage=image;window.label=text;yard.line=original;draw()}
+  })
+  // Claw, head, arm, motor. Only mixed parts may fall back to the other bin.
+  assert.deepEqual(forecasts,[[-1,-1,-1,-1],[1,1,-1,1],[0,0,0,-1],[1,0,0,1]])
+ }
+ await press('RIGHT DOWN A LEFT RB')
+ await check("yard.line.gates.join('')==='10'&&lineDesk.selection===14&&yard.cash===6000")
+ await shot('sorting')
+ await press('LB X RIGHT')
+ await check("lineDesk.page==='catalogue'&&lineDesk.cursor==="+(mobile?14:17))
+ await press('LEFT DOWN')
+ assert.equal(await read('lineDesk.cursor'),mobile?17:14)
+ await drive("press('UP');held('A');repeat(10);held()")
+ await check("lineDesk.page==='workshop'&&lineDesk.selection===13&&yard.cash===6000")
+ await drive("held('A');repeat(10);held()")
+ await check("lineDesk.page==='receipt'&&yard.rack[1][3]&&yard.cash===5850")
+ await drive("press('B');held('Y');repeat(10);held()")
+ await check("lineDesk.page==='receipt'&&yard.line.stage===2&&yard.cash===4650")
+ await press('B L3 DOWN DOWN A B')
+ await check("!shape&&street&&yard.foreman.mode==='project'")
+ const ordered=await progress()
+ await reload();await walkTo(3);await press('Y')
+ await check("shape==='line'&&lineDesk.page==='workshop'")
+ assert.deepEqual(await progress(),ordered)
  assert.deepEqual(faults,[])
  await page.close()
- console.log(device+' standard gamepad, travel, salvage, purchases, garage, combat, belts, tapes, sale, handoff and held-button guards passed.')
+ console.log(device+' standard gamepad, travel, salvage, sorting, purchases, garage, combat, belts, tapes, sale, handoff and held-button guards passed.')
 }
 async function run(){
  const html=fs.readFileSync(file)

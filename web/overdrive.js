@@ -173,7 +173,7 @@ function streetDraw(){
   button('night',797,721,237,64,yard.wanted>=0?'MARKET   /   2×':'NIGHT MARKET',pink,30)
   button('garage',1045,721,287,64,yard.tier>=0?'RESUME CUP   ›':'PIT GARAGE   ›',C,33)
  }
- if(!shape)freightDock()
+ if(!shape){freightDock();if(yard.expansion)lineDock()}
  if(!storageOK||saveRecovered&&clock<9){
   rect(w/2-350,dy+120,700,50,K,R,2,8);label(storageOK?'Recovered a previous save.':'Saving is off. Keep this session open.',w/2,dy+145,26,W,'center')
  }
@@ -193,11 +193,12 @@ function buildScreen(mid,line){
   rect(28,y,844,131,owned?'#12393f':'#142f49',active?purple:'#34536c',2,8)
   big('0'+(i+1),52,y+63,51,owned?C:active?G:S)
   big(p.name.toUpperCase(),132,y+39,38,W,'left',447)
-  label(p.detail,133,y+87,23,S,'left','Ui',442)
+  const note=['Sort scrap and forge parts. 12 per bin.','Forge boss parts and repair Tin. 18 per bin.','Finish Tin’s airlift. 24 per bin.'][i]
+  label(note,133,y+87,23,S,'left','Ui',442)
   if(active)button('buildnow',603,y+25,243,78,'BUILD  $'+p.cost,yard.cash>=p.cost?G:B,36)
   else big(owned?'BUILT   +25%':'LOCKED   $'+p.cost,728,y+64,31,owned?C:S,'center',234)
  })
- line(clock<noticeEnd?notice:mobile||yard.expansion===3?'Each build adds 25 percentage points to Overdrive pay.':'↑ ↓  Select     •     Enter  Build     •     +25% base pay per build',649,C,25)
+ line(clock<noticeEnd?notice:yard.expansion&&!mobile?'F or gamepad Y   Sorting line    •    +25% base pay per build':'Each build adds 25 percentage points to Overdrive pay.',649,C,25)
  button('back',30,694,840,68,'BACK TO YARD',B,35)
 }
 function guideScreen(mid,line){

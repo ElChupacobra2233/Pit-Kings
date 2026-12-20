@@ -58,6 +58,7 @@ const pad=(()=>{
    case 'fightRoom':return 'room'+!!room.replace
    case 'spares':return 'spares'+spareSerial
    case 'freight':return 'freight'+freight.page
+   case 'line':return 'line'+lineDesk.page
    default:return shape
   }
  }
@@ -219,7 +220,7 @@ const pad=(()=>{
    officeKey('enter')
   }
   return [['DIR','Select',face],['A','Confirm',choose],['LB','Journal','journal'],['RB','Options','options'],
-   ['Y','Radio',()=>{act('back');return 'freight'}],back]
+   office.tab==='journal'&&['X','Line',()=>{act('back');return 'sorting'}],['Y','Radio',()=>{act('back');return 'freight'}],back]
  }
  function bindings(){
   if(!shape){
@@ -242,7 +243,7 @@ const pad=(()=>{
     }else if(tab==='work')keys.push(list(choices(/^buy\d$/),'','Upgrade'),['A','Buy',confirm])
     return [...keys,back]
    }
-   case 'build':return [has('buildnow')&&list(['buildnow'],'','Select'),visible(pick,'Build'),back]
+   case 'build':return [yard.expansion>0&&['Y','Line','sorting'],has('buildnow')&&list(['buildnow'],'','Select'),visible(pick,'Build'),back]
    case 'loot':return [list(choices(/^(install|sell)$/),'','Choose relic use'),['A','Confirm',confirm]]
    case 'receipt':return [['A','Continue','next'],['X','Replay','again'],has('garage')&&['Y','Garage','garage'],home]
    case 'miss':return [['A','Retry','again'],['X','Gear','yard'],home]
@@ -256,6 +257,15 @@ const pad=(()=>{
     return [tabs,list(rows,rows[0],'Contract'),visible(pick,'Enter'),back]
    }
    case 'office':return records()
+   case 'line':{
+    const dir=['DIR','Select',k=>lineKey('arrow'+k.toLowerCase())],ok=['A','Choose',()=>lineKey('enter')]
+    const leave=['B','Back','sortBack']
+    if(lineDesk.page==='receipt')return [['A',lineDesk.ticket.project?'Yard':'Garage','sortContinue'],leave]
+    if(lineDesk.page!=='workshop')return [dir,ok,leave]
+    return [dir,['LR','Blueprint',k=>lineKey(k==='LB'?'[':']')],['X','Plans','plans'],
+     ['A',['Gate','Gate','Restore','Make'][lineDesk.focus]||'Make',()=>lineKey(' ')],
+     ['Y','Restore','buildTin'],yard.line.stage>=2&&['L3','Auto','routeAuto'],leave]
+   }
    case 'freight':{
     if(freight.page==='choice')return [['DIR','Choose',k=>freightKey('arrow'+k.toLowerCase())],
      ['A','Route','route'+freight.choice],['B','Yard','leaveRadio']]

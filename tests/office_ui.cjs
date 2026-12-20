@@ -206,6 +206,7 @@ async function exercise(browser,url,mobile,blocked=false){
   await check("shape==='office'&&office.tab==='options'&&!office.pending&&!portReview")
  }
  await review(fresh);await shot('compare')
+ await check("$('access').textContent.includes('Tin 0/3')&&$('access').textContent.includes('Conveyor offline')")
  await keys('Enter')
  await check('!office.pending&&!portReview')
  await review(fresh);await keys('ArrowRight','Escape')

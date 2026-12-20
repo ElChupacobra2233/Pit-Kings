@@ -73,6 +73,12 @@ async function exercise(browser,mobile){
  await radio('claw');await follow();await fight(2)
  await radio('ratchet');await follow();await fight(3)
  await radio('resume');await follow();await fight(1)
+ if(process.argv.includes('--workshop')){
+  await require('./line_ui.cjs')({read,check,keys,reload,click,shot,mobile,step,wait})
+  assert.deepEqual(faults,[])
+  await page.close()
+  return
+ }
  await radio('fit');await follow();await click('fit3')
  await click('slot0');await click('fit3')
  await click('slot2');await click('fit1')

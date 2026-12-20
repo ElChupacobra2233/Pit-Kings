@@ -71,6 +71,7 @@ func open(ui) -> void:
 		ui.notice="Build the conveyor to open your sorting line."
 		return
 	ui.set_screen("line")
+	ignore_spend_until=0.0
 	page="workshop"
 	pad=false
 	selection=suggest(ui.yard)
@@ -218,6 +219,9 @@ func buy(ui,project:bool) -> void:
 	ui.sound("tinready" if project and y.line.stage==3 else "stamp")
 
 func return_to_line(ui) -> void:
+	# Protect the press and switches revealed under an overlapping selector.
+	# Keyboard commands keep their own one-press semantics.
+	if page in ["priority","catalogue"]: ignore_spend_until=ui.t+.4
 	if page=="receipt" and not ticket.project: selection=suggest(ui.yard)
 	page="workshop"
 	ticket={}
@@ -234,8 +238,6 @@ func activate(ui,id:int) -> void:
 		else: return_to_line(ui)
 	elif id>=740:
 		selection=id-740
-		# A second tap on a lower blueprint can overlap the newly revealed press.
-		ignore_spend_until=ui.t+.4
 		return_to_line(ui)
 		focus=3
 	elif id in [714,715]:
@@ -268,7 +270,9 @@ func input(ui,e:InputEvent) -> bool:
 		if e is InputEventMouseButton and e.pressed:
 			pad=false
 			focus=-1
-			if ui.t<ignore_spend_until and page=="workshop" and (FORGE.has_point(e.position) or RESTORE.has_point(e.position)): return true
+			if ui.t<ignore_spend_until and page=="workshop":
+				var id:int=ui.button_id(e.position)
+				if id>=702 and id<=709: return true
 		return false
 	var k:=-1
 	if e is InputEventKey and e.pressed and not e.echo:
