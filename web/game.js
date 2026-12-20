@@ -2,29 +2,106 @@ const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d',{alpha:f
 const $=id=>document.getElementById(id)
 const g=new Rig(),yard=new Yard(), G='#ffbe34',C='#54f7e1',W='#fff6db',K='#071424',B='#142f48',S='#aac5da',R='#ff6951'
 let art={},sounds={},audio=null,t=0,last=0,acc=0,paused=false,shape='',muted=false,focus='',shove=0,tip='',tipEnd=0,over=false,best=false,started=false,buttons=[],sparks=[],floaters=[],arcs=[],mobile=false,h=800,w=1360,scale=1,ox=400,oy=0
-const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)')
+let motionPreference=null,reduced=motionQuery.matches
+motionQuery.addEventListener?.('change',e=>{if(motionPreference===null)reduced=e.matches})
 const names=['claw','arm','head','motor','arm','claw']
 const machines=['MINER','MAMMOTH','ATLAS','VIPER'],faces=['Head','Turbine','Stacks']
 const num=n=>String(n).padStart(2,'0')
 const task=()=>g.jobs[g.job],titleOf=j=>machines[j.machine]+'  /  DECK '+(j.deck+1)+' OF '+(j.machine+1)
 const partName=n=>n==='Head'?faces[task().deck]:n
 let page=0,equipped=[0,0,0],tab='work',music=null,musicGain=null,clock=0,notice='',noticeEnd=0,banked=0,discovery=false,settled='',startDeck=0,prevDeck=null,storageOK=true
+// A current snapshot must preserve its saved state under normal loading.
+// Incomplete profiles must not silently reset a wallet or duplicate a receipt.
+const profileKey='cut_iron_06',backupKey=profileKey+'_bak'
+let observedSave=null,saveBlocked=false,saveRecovered=false
+function sameProfileValue(saved,clean){
+ if(Array.isArray(clean))return Array.isArray(saved)&&saved.length===clean.length&&
+  clean.every((v,i)=>sameProfileValue(saved[i],v))
+ if(clean&&typeof clean==='object')return !!saved&&typeof saved==='object'&&
+  Object.keys(clean).every(k=>sameProfileValue(saved[k],clean[k]))
+ return saved===clean
+}
+function decodeProfile(raw,version=6){
+ if(raw==null)return null
+ let o
+ try{o=JSON.parse(raw)}catch{return null}
+ if(!o||!o.yard||!Number.isSafeInteger(o.yard.cash)||o.yard.cash<0)return null
+ if(o.job!=null&&(!Number.isInteger(o.job)||o.job<0||o.job>=18))return null
+ if(version<6)return o.version==null||o.version===version?o:null
+ if(o.version!==6||!Number.isInteger(o.job)||o.job>o.yard.unlocked)return null
+ if(typeof o.muted!=='boolean'||(o.reduced!=null&&typeof o.reduced!=='boolean'))return null
+ if(!Number.isSafeInteger(o.banked)||o.banked<0||typeof o.best!=='boolean'||typeof o.discovery!=='boolean')return null
+ let clean
+ try{clean=new Yard(o.yard).dump()}catch{return null}
+ for(const key of ['cash','seed','pending','unlocked','levels','installed','seen','cleared','best',
+  'wins','built','mod','deal','wanted','rank','high','expansion','spins','pots',
+  'rack','fit','cups','tier','bout','spares','spare_serial']){
+  if(!sameProfileValue(o.yard[key],clean[key]))return null
+ }
+ return o
+}
+function readProfile(){
+ saveRecovered=false;saveBlocked=false;storageOK=true
+ let skipped=false
+ try{
+  for(const key of [profileKey,backupKey,'cut_iron_05','cut_iron_04','cut_iron_03','cut_iron_02']){
+   const raw=localStorage.getItem(key)??null
+   if(key===profileKey)observedSave=raw
+   if(raw===null)continue
+   const profile=decodeProfile(raw,key===backupKey?6:Number(key.slice(-2)))
+   if(profile){saveRecovered=skipped||key===backupKey;return profile}
+   skipped=true
+  }
+ }catch{skipped=true}
+ // An unavailable store or an unreadable set of saves is not a fresh start.
+ // Keep the game playable in memory and preserve all existing copies.
+ saveBlocked=skipped;storageOK=!skipped
+ return skipped?null:{}
+}
 function loadState(){
- let o={}
- try{o=JSON.parse(localStorage.getItem('cut_iron_05')||localStorage.getItem('cut_iron_04')||localStorage.getItem('cut_iron_03')||localStorage.getItem('cut_iron_02')||'{}')||{}}catch{storageOK=false}
+ const o=readProfile()
+ if(!o){if(!started){paused=true;halt()}return false}
  muted=!!o.muted
+ motionPreference=typeof o.reduced==='boolean'?o.reduced:null
+ reduced=motionPreference??motionQuery.matches
  yard.restore(o.yard||{})
  equipped=[...yard.levels]
  career=cap(o.job|0,0,yard.unlocked)
  g.reset(career,...equipped);over=false;shape='';settled='';street=true;paused=true;halt()
+ banked=Number.isSafeInteger(o.banked)&&o.banked>=0?o.banked:0;discovery=!!o.discovery;best=!!o.best
  if(yard.pending>=0){
-  street=false;paused=false;over=true;shape='loot';banked=o.banked|0;discovery=!!o.discovery;best=!!o.best
-  g.done=g.won=g.captured=true;g.score=banked;g.cuts=0
+  street=false;paused=false;over=true;shape='loot'
+  g.done=g.won=g.captured=g.settled=true;g.score=banked;g.cuts=0
  }
+ return true
 }
 function save(job=saveIndex()){
- try{localStorage.setItem('cut_iron_05',JSON.stringify({version:5,muted,job,banked,discovery,best,yard:yard.dump()}));storageOK=true}
- catch{storageOK=false}
+ storageOK=false
+ if(saveBlocked)return false
+ try{
+  const next=JSON.stringify({version:6,muted,reduced:motionPreference,job,banked,discovery,best,yard:yard.dump()})
+  const primary=localStorage.getItem(profileKey)??null,backup=localStorage.getItem(backupKey)
+  // Avoid overwriting progress from another tab. Rotate only distinct,
+  // verified primary snapshots so a reload never replaces a good backup.
+  if(primary!==observedSave||!decodeProfile(next))return false
+  const keep=primary!==next&&decodeProfile(primary)?primary:decodeProfile(backup)?backup:next
+  if(backup!==keep){
+   localStorage.setItem(backupKey,keep)
+   if(localStorage.getItem(backupKey)!==keep)return false
+  }
+  if(primary!==next){
+   localStorage.setItem(profileKey,next)
+   if(localStorage.getItem(profileKey)!==next)return false
+  }
+  observedSave=next;storageOK=true
+ }catch{storageOK=false}
+ return storageOK
+}
+function setReduced(value){
+ motionPreference=typeof value==='boolean'?value:null
+ reduced=motionPreference??motionQuery.matches
+ return save()
 }
 function syncMusic(){
  if(!audio)return
@@ -591,12 +668,21 @@ function consume(){
 }
 function draw(){
  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
- rect(0,0,w,h,K);buttons=[];if(inPit()){pitDraw();return}if(shape==='night'){nightDraw();return}
- if(street)streetDraw();else{board();panel()}
- if(shape){buttons=[];dialog()}
+ rect(0,0,w,h,K);buttons=[]
+ if(inPit())pitDraw()
+ else if(shape==='night')nightDraw()
+ else{
+  if(street)streetDraw();else{board();panel()}
+  if(shape){buttons=[];dialog()}
+ }
+ if((!storageOK||saveRecovered&&clock<9)&&(shape||!street)){
+  const y=mobile?126:108
+  rect(w/2-345,y,690,44,K,storageOK?C:R,2,6)
+  label(storageOK?'Recovered a previous save.':'Saving unavailable. Keep this session open.',w/2,y+22,mobile?29:21,W,'center','Ui',665)
+ }
 }
 function frame(now){
- let dt=last?Math.min(.07,(now-last)/1000):0;last=now
+ let dt=last?Math.min(shape==="arena"?.20:.07,(now-last)/1000):0;last=now
  clock+=dt
  if(shape==="arena")ringTick()
  if(street&&!shape&&!document.hidden)move(dt)
@@ -633,6 +719,11 @@ function act(id){
  if(!id)return
  focus=''
  if(id==='audio'){muted=!muted;save(saveIndex());fx('toggle')}
+ else if(id==='motion'){
+  setReduced(motionPreference===null?!reduced:motionPreference!==motionQuery.matches?motionQuery.matches:null)
+  ann('Motion '+(reduced?'reduced':'full')+(motionPreference===null?' from system preferences':''))
+  fx('toggle')
+ }
  else if(inPit())pitAction(id)
  else if(id==='garage')openGarage()
  else if(shape==='loot'){
@@ -700,6 +791,7 @@ canvas.addEventListener('pointerleave',()=>focus='')
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
  let k=e.key.toLowerCase()
+ if(k==='f2'&&shape!=='arena'){e.preventDefault();act('motion');return}
  if(inPit()){e.preventDefault();pitKey(k);return}
  if(k==='g'&&(street||over)&&yard.pending<0){e.preventDefault();act('garage');return}
  if(k==='n'){e.preventDefault();act('night');return}

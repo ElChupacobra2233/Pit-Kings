@@ -3,14 +3,22 @@
 const pit=new Pit(),slots=['HEAD','MOTOR','ARM','CLAW']
 const familyInk=['#fec040','#ff894b','#8adfff','#a3f54c','#ffce57','#5ae4ff','#ff7758']
 const cupInk=['#ffbc46','#6ff5ed','#ff83bf']
-const inPit=()=>['garage','cups','arena'].includes(shape)
+const inPit=()=>['garage','cups','arena','spares'].includes(shape)
 const callSign=parts=>['DUST','IRON','ICE','FANG','GOLD','STORM','EMBER'][parts[0]]+' '+['JACK','TANK','FIST','VIPER','KING','SURGE','BLAZE'][parts[3]]
 let rackSlot=0,inspect=0,mountedAt=-10,turnAt=-10,ringPanel='',ringSound=0
 const familyName=i=>pit.families[i].toUpperCase()
 const freshName=()=>{let [s,f]=yard.fresh[0];return familyName(f)+' '+slots[s]}
 const owned=()=>yard.rack.flat().filter(Boolean).length
-const animTime=()=>clock-turnAt
+let cornerAt=0
+const animTime=()=>(ringPanel==='pause'?cornerAt:clock)-turnAt
 const strikeLen=()=>reduced?.18:.86
+const counterTime=a=>a.action===2||a.intent===2?.27:.63
+const floorTime=()=> (pit.won?.27:counterTime(pit.last))+.37
+const ringTarget=slot=>slot===1?'BODY':slots[slot]
+const severEffect=slot=>'−'+pit.penalty[slot]+' '+(slot===2?'POWER':'GUARD')
+const prizeName=r=>familyName(r.family)+' '+slots[r.slot]
+const prizeGrade=r=>['COMMON','RARE','LEGENDARY'][r.rarity]
+const prizeText=r=>r.fresh?'Patch restored it for free.':r.id?'Repair or sell it in the garage.':'No room. Sell spares in the garage.'
 function openGarage(){
  if(yard.pending>=0)return
  if(!street&&!g.rush)career=saveIndex()
@@ -19,35 +27,56 @@ function openGarage(){
  rackSlot=yard.fresh.length?yard.fresh[0][0]:0
  inspect=yard.fresh.length?yard.fresh[0][1]:yard.fit[rackSlot]
  if(yard.tier>=0){shape='cups';inspect=yard.fit[rackSlot]}
- save();fx('toggle');ann('Pit garage. '+owned()+' parts collected.')
+ save();fx('toggle')
+ ann(yard.tier>=0?'Cup in progress. Enter to resume or X to withdraw.':'Pit garage. '+owned()+' parts collected.')
 }
 function openRing(){
  if(yard.tier<0||!pit.start(yard.tier,yard.bout,yard.fit))return
  shape='arena';ringPanel='';turnAt=-10;ringSound=0;focus=''
- save();fx('bell');ann('Bout '+(pit.bout+1)+' against '+pit.enemy.name+'. Incoming '+pit.moves[pit.intent])
+ save();fx('bell')
+ ann('Bout '+(pit.bout+1)+' against '+pit.enemy.name+'. Incoming '+pit.moves[pit.intent]+'. T cycles body, arm and claw. 1 Jab, 2 Smash, 3 Guard, 4 Overdrive.')
+}
+function aimAt(slot){
+ if(ringPanel||pit.done||pit.severed!==-1||animTime()<strikeLen()||!pit.aim(slot))return
+ fx('toggle')
+ const target=slot===1?'Body. Full damage.':prizeName({slot,family:pit.enemy.parts[slot]})+
+  '. '+pit.durability[slot]+' integrity. Break to reduce '+(slot===2?'power':'guard')+' by '+pit.penalty[slot]+'.'
+ ann('Targeting '+target+' Incoming '+pit.moves[pit.intent]+'.')
 }
 function strike(i){
  if(ringPanel||pit.done||animTime()<strikeLen()||!pit.can_act(i))return
  if(!pit.act(i))return
  focus='';turnAt=clock;ringSound=0
  if(pit.done){yard.resolve_bout(pit);save()}
- ann(pit.last.message+' Your HP '+pit.hp+'. Rival HP '+pit.foe+(pit.done?'':'. Incoming '+pit.moves[pit.intent]))
+ const a=pit.last,damage=a.broken>0?slots[a.broken]+' severed. '+severEffect(a.broken)+'. ':
+  a.joint_damage?slots[a.target]+' integrity '+pit.durability[a.target]+'. ':''
+ ann(a.message+'. '+damage+'Your HP '+pit.hp+'. Rival HP '+pit.foe+(pit.done?'':'. Incoming '+pit.moves[pit.intent]))
 }
 function ringTick(){
  if(!pit.turn||ringPanel)return
  let n=animTime()/strikeLen(),a=pit.last
- if(n>=.27&&ringSound===0){
-  ringSound=1;fx(a.action===2?'guard':a.action===0?'punch':'smash')
+ if(n>=.27&&!(ringSound&1)){
+  ringSound|=1
+  if(a.broken>0)fx('sever')
+  else if(!reduced||!pit.done)fx(a.action===2||a.intent===2&&!a.dealt?'guard':a.action===0?'punch':'smash')
  }
- if(n>=.64&&ringSound===1){
-  ringSound=2
-  if(a.taken&&a.action!==2)fx(a.intent===1?'smash':'punch')
+ if(n>=.63&&!(ringSound&2)){
+  ringSound|=2
+  if(!reduced&&a.taken&&counterTime(a)===.63)fx(a.intent===1?'smash':'punch')
+ }
+ if(pit.done&&n>=floorTime()&&!(ringSound&4)){
+  ringSound|=4
+  if(!reduced||a.broken<0)fx('crash')
  }
  if(pit.done&&n>=1.24){
   ringPanel='result';fx(pit.won?(pit.bout===2?'champ':'win'):'miss')
+  const loot=yard.recovery
+  ann((pit.won?'Knockout! ':'Knocked out. ')+(loot.slot?prizeGrade(loot)+' '+prizeName(loot)+'. '+loot.condition+'% condition. '+prizeText(loot):'')+
+   (pit.won&&pit.bout===2?' Cup champion! Won $'+pit.cups[pit.cup].prize+'.':'')+' Enter to continue.'+(yard.tier<0?' G to open the garage.':' L for the yard.'))
  }
 }
 function pitAction(id){
+ if(shape==='spares'){spareAction(id);return}
  if(shape==='arena'){
   if(ringPanel==='result'){
    if(id==='proceed'){
@@ -56,15 +85,17 @@ function pitAction(id){
    }else if(id==='garage'&&yard.tier<0)openGarage()
    else if(id==='home')home()
   }else if(ringPanel){
-   if(id==='resume'||id==='back')ringPanel=''
+   if(id==='resume'||id==='back'){turnAt+=clock-cornerAt;ringPanel=''}
    if(id==='home')home()
   }else if(id==='back'||id==='pause'){
-   if(!pit.done)ringPanel='pause'
+   if(!pit.done){ringPanel='pause';cornerAt=clock}
   }else if(/^attack[0-3]$/.test(id))strike(+id[6])
+  else if(/^aim[1-3]$/.test(id))aimAt(+id[3])
   return
  }
  if(id==='home'){home();return}
  if(shape==='garage'){
+  if(id==='spares'&&yard.tier<0){shape='spares';selectSpare();return}
   if(id==='back'){home();return}
   if(/^slot[0-3]$/.test(id)){rackSlot=+id[4];inspect=yard.fit[rackSlot];fx('toggle')}
   if(/^fit[0-6]$/.test(id)){
@@ -86,14 +117,19 @@ function pitAction(id){
  }
  if(/^cup[0-2]$/.test(id)&&yard.enter(+id[3]))openRing()
  else if(id==='resume'&&yard.tier>=0)openRing()
- else if(id==='withdraw'){ringPanel='withdraw';fx('toggle')}
- else if(id==='cancel')ringPanel=''
- else if(id==='retire'){yard.retire();save();openGarage()}
+ else if(id==='withdraw'&&yard.tier>=0){
+  ringPanel='withdraw';fx('toggle')
+  ann('Leave this cup? Escape to stay in or Enter to withdraw. You keep your parts and cash.')
+ }
+ else if(id==='cancel'){ringPanel='';ann('Cup in progress. Enter to resume or X to withdraw.')}
+ else if(id==='retire'&&ringPanel==='withdraw'){yard.retire();save();openGarage()}
 }
 function pitKey(k){
  let cmd=''
  if(k==='m')cmd='audio'
+ else if(shape==='spares')cmd=({arrowleft:'prevPart',arrowright:'nextPart',l:'home',escape:'back',g:'back',n:'more',s:'trade',r:'repair'})[k]
  else if(shape==='garage'){
+  if(k==='s')cmd='spares'
   if(/^[1-4]$/.test(k))cmd='slot'+(+k-1)
   if(k==='arrowup'||k==='arrowdown')cmd='slot'+((rackSlot+(k==='arrowup'?3:1))%4)
   if(k==='arrowleft'||k==='arrowright'){
@@ -104,23 +140,47 @@ function pitKey(k){
   if(k==='enter'||k==='t')cmd='cups'
   if(k==='escape'||k==='l')cmd='home'
  }else if(shape==='cups'){
-  if(ringPanel==='withdraw')cmd=k==='escape'?'cancel':''
+  if(ringPanel==='withdraw')cmd=k==='escape'?'cancel':k==='enter'?'retire':''
   else if(k==='escape'||k==='g')cmd='back'
   else if(k==='l')cmd='home'
-  else if(yard.tier>=0)cmd=k==='enter'?'resume':''
+  else if(yard.tier>=0)cmd=k==='enter'?'resume':k==='x'?'withdraw':''
   else if(/^[1-3qwe]$/.test(k))cmd='cup'+('123qwe'.indexOf(k)%3)
- }else if(ringPanel==='result')cmd=k==='enter'?'proceed':k==='escape'?'home':''
+ }else if(ringPanel==='result')cmd=k==='enter'?'proceed':k==='escape'||k==='l'?'home':k==='g'?'garage':''
  else if(k==='escape'||k==='p')cmd=ringPanel?'resume':'pause'
+ else if(k==='t'&&!ringPanel)cmd='aim'+(pit.target%3+1)
+ else if(k==='l'&&ringPanel==='pause')cmd='home'
  else if(/^[1-4]$/.test(k))cmd='attack'+(+k-1)
  if(cmd)act(cmd)
 }
 function pitDraw(){
+ if(shape==='spares')spareDraw()
  if(shape==='garage')garageDraw()
  if(shape==='cups')cupsDraw()
  if(shape==='arena')arenaDraw()
 }
-function plate(key){
- ctx.drawImage(art[key],0,0,420,400)
+// Chromium replays the vector paths for each rotating part on every frame.
+// Rasterize on first use at the current display scale. Bounds include all
+// seven families with a gutter around the ink in the 420 × 400 rig space.
+const plateBounds={
+ arm:[12,84,250,214],claw:[192,142,178,148],head:[84,0,210,150],
+ motor:[24,12,256,300],leg:[28,226,168,174],pit:[0,0,1360,800]
+}
+let pitScale=0
+const pitCache=new Map()
+function plate(key,dx=0,dy=0){
+ const src=art[key],density=Math.max(1,Math.min(2,Math.ceil(scale*2)/2))
+ const zoom=key==='pit'?density:Math.max(1.5,density)
+ if(density!==pitScale){pitScale=density;pitCache.clear()}
+ if(!document.createElement){ctx.drawImage(src,dx,dy);return}
+ const [x,y,bw,bh]=plateBounds[key.split('_').pop()]
+ let cv=pitCache.get(key)
+ if(!cv){
+  cv=document.createElement('canvas')
+  cv.width=bw*zoom;cv.height=bh*zoom
+  cv.getContext('2d').drawImage(src,-x*zoom,-y*zoom,src.naturalWidth*zoom,src.naturalHeight*zoom)
+  pitCache.set(key,cv)
+ }
+ ctx.drawImage(cv,x+dx,y+dy,bw,bh)
 }
 function partThumb(slot,model,x,y,sz){
  const [cx,cy,side]=[[197,78,175],[180,186,253],[155,193,213],[270,219,170]][slot]
@@ -131,16 +191,70 @@ function ringShadow(x,y,s,col){
  ctx.save();ctx.translate(x,y);ctx.scale(1*s,.165*s);dot(17,4,165,'#00081972',col+'72',4)
  dot(15,4,127,'#0009178f');ctx.restore()
 }
+// Damage stays in the component's local frame as the arm winds up and recoils.
+function scorch(x,y,wear){
+ ctx.save();ctx.translate(x,y)
+ ctx.lineJoin='round'
+ const scar=points=>{
+  path(points,null,'#240f1f',11)
+  path(points,null,'#e74618',5)
+  path(points,null,'#ffe487',1.7)
+ }
+ glow(0,0,39,'#e8362388')
+ scar([-30,9,-11,-2,-6,7,10,-13,17,-1,29,-5])
+ if(wear>.42)scar([-6,6,-6,15,3,14,-7,27])
+ if(wear>.71)scar([11,-9,-6,-20,-14,-12,-19,-26])
+ ctx.restore()
+}
+function ventSmoke(x,y,scale){
+ if(reduced)return
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale)
+ for(let i=0;i<9;i++){
+  const t=(clock*.88+i/9)%1,r=8+t*21
+  const dx=10*Math.sin(t*9+i*4)-t*20,dy=-145*t
+  ctx.globalAlpha=.7*(1-t)
+  dot(dx,dy,r,'#14182b')
+  dot(dx+4,dy-r*.36,r*.77,'#45465b')
+ }
+ ctx.restore()
+}
+function strippedSocket(x,y,r){
+ ctx.save();ctx.translate(x,y);ctx.scale(r/27,r/27)
+ ctx.lineCap='round'
+ dot(0,0,33,'#756478',K,6)
+ dot(0,0,26,'#170d1c','#f58c45',4)
+ for(let i=0;i<6;i++){
+  ctx.rotate(Math.PI/3)
+  dot(0,29,2.3,K)
+ }
+ glow(0,0,42,'#f54d1799')
+ for(let i=0;i<3;i++){
+  const dx=(i-1)*27+6+(reduced?0:6*Math.sin(clock*4+i)),dy=56+i%2*22
+  ctx.beginPath();ctx.moveTo((i-1)*10,1)
+  ctx.bezierCurveTo(39-i*17,15,dx-26,dy-20,dx,dy)
+  ctx.lineWidth=10;ctx.strokeStyle=K;ctx.stroke()
+  ctx.lineWidth=4;ctx.strokeStyle=['#ff6849','#59c5ff','#ffc54c'][i];ctx.stroke()
+  path([dx,dy,dx+5,dy+3],null,'#ffedb0',3)
+  if(!reduced&&Math.sin(17*clock+5*i)>.6){
+   glow(dx+5,dy+3,24,'#71f5ffbc')
+   path([dx+5,dy+3,dx+18,dy+6,dx+12,dy+14,dx+27,dy+22],null,'#56f5ff',4)
+   dot(dx+5,dy+3,4,W)
+  }
+ }
+ ctx.restore()
+}
 // Joint transforms are around each shoulder, waist and boot, so the torso
 // can recoil while the feet stay planted. The off hand follows in guard.
 function fighter(parts,x,y,sz,side,phase,pose={}){
  let {attack=-1,fist=0,wind=0,block=0,hurt=0,down=0,step=0,fit=-1}=pose
- if(reduced){fist*=.2;wind=0;step=0;hurt*=.35}
+ const {lost=-1,armWear=0,clawWear=0,wear=0}=pose
+ if(reduced)fist=wind=step=hurt=block=0
  const idle=reduced?0:Math.sin(clock*4.7+phase)
  const part=(which,key)=>plate('f'+parts[which]+'_'+key)
  const anchor=(x,y,a)=>{ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y)}
  const limb=(rear)=>{
-  let armPower=(attack===0?rear:!rear)?1:attack===3?.84:.18
+  if(!rear&&lost===2){strippedSocket(121,161,29);return}
+  let armPower=(attack===0||lost>0?rear:!rear)?1:attack===3?.84:.18
   let jab=fist*armPower,load=wind*armPower,guard=block*(rear?.75:1)
   ctx.save()
   if(rear){ctx.translate(90,-45);ctx.globalAlpha*=.85}
@@ -148,27 +262,44 @@ function fighter(parts,x,y,sz,side,phase,pose={}){
   anchor(121,161,angle)
   ctx.save();ctx.translate(121,161)
   ctx.scale(1+.31*jab,1);ctx.translate(-121,-161)
-  part(2,'arm');ctx.restore()
+  part(2,'arm')
+  if(!rear&&armWear)scorch(112,145,armWear)
+  ctx.restore()
   ctx.translate(jab*35,0)
   anchor(232,235,-angle*.72-.17*jab)
-  if(fit===3)glow(270,220,105,'#52fffcbb')
-  part(3,'claw')
+  if(!rear&&lost===3)strippedSocket(238,234,20)
+  else{
+   if(fit===3)glow(270,220,105,'#52fffcbb')
+   part(3,'claw')
+   if(!rear&&clawWear)scorch(276,218,clawWear)
+  }
   ctx.restore()
  }
  ctx.save();ctx.translate(x,y);ctx.scale(sz*side,sz);ctx.translate(-180,-390)
- anchor(142,390,-1.20*down)
- ctx.save();ctx.translate(88,0);ctx.globalAlpha*=.86;anchor(141,269,-step*.29);part(1,'leg');ctx.restore()
- ctx.save();anchor(141,268,step*.32);part(1,'leg');ctx.restore()
+ // The legs fold forward at the ankle. The torso pivots at the moving hip
+ // so even a tall, horned chassis lands within the rail in portrait.
+ ctx.save();ctx.translate(88-32*down,0);ctx.globalAlpha*=.86;anchor(176,389,down*.89);anchor(141,269,-step*.29);part(1,'leg');ctx.restore()
+ ctx.save();anchor(176,389,down*.76);anchor(141,268,step*.32);part(1,'leg');ctx.restore()
+ ctx.translate(62*down,24*down)
+ anchor(180,263,-1.32*down)
  ctx.translate(idle*2,3*idle+wind*9+block*6+hurt*4+step*6)
  anchor(180,263,.125*fist-.19*wind-.24*hurt-.06*block)
+ if(!down&&wear>.55)ventSmoke(86,79,.65+.4*wear)
  limb(true)
  if(fit===1)glow(180,190,134,'#5efdeaa3')
  part(1,'motor')
+ if(wear>.48)scorch(206,181,wear)
  ctx.save();anchor(189,129,.022*idle-.15*hurt+.11*block)
  if(fit===0)glow(194,84,113,'#5efdeaa3')
- part(0,'head');ctx.restore()
+ part(0,'head')
+ if(wear>.74)scorch(169,69,wear)
+ ctx.restore()
  if(fit===2)glow(144,191,110,'#5efdeaa3')
  limb(false)
+ if(!down){
+  if(lost===2||armWear>.4)ventSmoke(85,134,.74)
+  if(lost===3||clawWear>.4)ventSmoke(248,210,.54)
+ }
  ctx.restore()
 }
 function newBit(s,i){return yard.fresh.some(pair=>pair[0]===s&&pair[1]===i)}
@@ -191,7 +322,8 @@ function garageDraw(){
  if(mob)ctx.drawImage(art.garage,-400,16,1360,800)
  else ctx.drawImage(art.garage,0,0,1360,800)
  rect(0,0,w,h,'#070e2326')
- pitHeader('PIT GARAGE','Choose a slot, then fit a salvaged part.')
+ pitHeader('PIT GARAGE','')
+ if(!mob)button('spares',473,15,280,57,'S   SPARES    '+yard.spares.length,yard.spares.length?G:B,27)
  let cx=mob?252:603,fy=mob?550:621,sc=mob?.96:1.11
  let f=clock-mountedAt<.46&&!reduced?slot:-1
  ringShadow(cx,fy,sc,C)
@@ -250,8 +382,7 @@ function garageDraw(){
   zone('fit'+i,x,y,bw,bh)
  }
  if(mob){
-  rect(718,986,219,139,'#141d37','#3f4864',2,6)
-  big('CUPS WON',827,1026,28,S,'center');big(yard.cups.reduce((a,b)=>a+b,0)+'',827,1080,58,G,'center')
+  button('spares',718,986,219,139,'SPARES   '+yard.spares.length,yard.spares.length?G:B,34)
  }
  const desc=locked?familyName(model)+' '+slots[slot]+'   /   LOCKED':newBit(slot,model)?'NEW   /   '+familyName(model)+' '+slots[slot]:'PARTS COLLECTION'
  big(desc,mob?480:525,mob?1170:691,mob?35:25,locked?G:C,mob?'center':'left',mob?912:453)
@@ -304,7 +435,7 @@ function cupsDraw(){
   else {rect(bx,by,bw2,mob?78:60,'#16253f','#344769',2,8);big(text,bx+bw2/2,by+(mob?38:30),mob?33:27,S,'center',bw2-15)}
  }
  const y=mob?1233:704
- button(active?'withdraw':'garage',25,y,mob?385:300,mob?103:74,active?'WITHDRAW':'‹   GARAGE',B,mob?38:34)
+ button(active?'withdraw':'garage',25,y,mob?385:300,mob?112:74,active?'X   WITHDRAW':'‹   GARAGE',B,mob?38:34)
  const st=pit.stats(yard.fit)
  big(callSign(yard.fit),mob?457:363,y+(mob?19:16),mob?45:35,C)
  label(st.hp+' HP    •    '+st.power+' POWER    •    '+st.guard+' GUARD',mob?457:363,y+(mob?82:56),mob?28:19,W,'left','Ui',mob?462:430)
@@ -312,12 +443,12 @@ function cupsDraw(){
  label(txt,mob?w/2:w-28,mob?1382:y+38,mob?29:21,W,mob?'center':'right','Ui',mob?920:551)
  if(ringPanel==='withdraw'){
   buttons=[];rect(0,0,w,h,'#030e22d9')
-  let x=w/2-419,y=h/2-172
-  rect(x,y,838,344,'#11233d','#8273a0',3,14)
-  big('LEAVE THE CUP?',w/2,y+70,58,G,'center')
-  label('You lose the current run. Your robot and cash stay safe.',w/2,y+155,26,W,'center','Ui',787)
-  button('cancel',x+30,y+224,380,87,'STAY IN',C,37)
-  button('retire',x+428,y+224,380,87,'WITHDRAW',B,37)
+  const bw=mob?914:838,bh=mob?428:344,x=(w-bw)/2,y=(h-bh)/2,btn=(bw-78)/2
+  rect(x,y,bw,bh,'#11233d','#8273a0',3,14)
+  big('LEAVE THE CUP?',w/2,y+bh*.21,mob?70:58,G,'center')
+  label('You lose this run. Your parts, robot and cash stay safe.',w/2,y+bh*.46,mob?32:26,W,'center','Ui',bw-48)
+  button('cancel',x+30,y+bh*.65,btn,mob?112:87,'ESC   STAY IN',C,mob?42:37)
+  button('retire',x+48+btn,y+bh*.65,btn,mob?112:87,'ENTER   WITHDRAW',B,mob?42:37)
  }
 }
 const ringRed='#ff8265'
@@ -341,31 +472,99 @@ function flash(x,y,n,col,superhit){
  dot(0,0,radius*.34*v,'#fffddf')
  ctx.restore()
 }
+function metalSpray(x,y,progress,floor,amount=28){
+ if(reduced||progress<0||progress>=1)return
+ ctx.save();ctx.translate(x,y);ctx.lineCap='round'
+ ctx.globalAlpha=1-progress
+ for(let i=0;i<amount;i++){
+  const phase=(i*2.405)%Math.PI
+  const a=floor?phase:i*2.405
+  const velocity=54+(i*133%194)
+  const dx=Math.cos(a)*velocity*(floor?1.4:1),dy=-Math.sin(a)*velocity*(floor?.67:1)
+  const gravity=floor?150:185
+  const v=progress+.067
+  const py=dy*v+gravity*v*v
+  if(floor&&py>0)continue
+  const line=[dx*progress,dy*progress+gravity*progress*progress,dx*v,py]
+  path(line,null,'#ff8115',i%2?5:3);path(line,null,'#fffaad',1.8)
+  dot(dx*v,py,2.7,W)
+ }
+ ctx.restore()
+}
+function loosePart(slot,n,origin,target,floor,s){
+ const arm=slot===2,t=reduced?2:n-.27
+ if(t<0)return
+ // The first contact is 490 ms after the strike, in step with sever.wav.
+ // Closed form flight and rebound keep the endpoint independent of frame rate.
+ const u=unit(t*.86/.49),v=unit((t*.86-.49)/.125)
+ const dx=arm?4:-90,dy=arm?190:169,rest=arm?80:56
+ const x=origin+dx*s+(target-origin-dx*s)*u
+ const y=floor-s*(dy+(rest-dy)*u+4*(arm?89:117)*u*(1-u)+56*v*(1-v))
+ const spin=(arm?3.49:5.83)*u-.09*v
+ const scaleY=arm?.105:.135
+ ctx.save();ctx.translate(x,floor);ctx.scale(s,scaleY*s)
+ dot(0,0,arm?141:77,'#030b1c99');ctx.restore()
+ ctx.save();ctx.translate(x,y);ctx.rotate(spin)
+ ctx.scale(-s,s);ctx.translate(arm?-178:-270,arm?-201:-221)
+ if(arm)plate('f'+pit.enemy.parts[2]+'_arm')
+ plate('f'+pit.enemy.parts[3]+'_claw')
+ if(arm)scorch(112,145,.8)
+ else scorch(276,218,.8)
+ ctx.restore()
+ metalSpray(x,floor,(t*.86-.49)/.24,true,17)
+}
+function sight(x,y,r){
+ ctx.save();ctx.translate(x,y);ctx.lineJoin='round'
+ glow(0,0,r*1.4,'#ffbe3451')
+ for(let i=0;i<4;i++){
+  ctx.rotate(Math.PI/2)
+  const edge=[r*.44,r,r,r,r,r*.44]
+  path(edge,null,K,10);path(edge,null,G,5)
+  path([r*.74,0,r*1.25,0],null,K,9)
+  path([r*.74,0,r*1.25,0],null,W,4)
+ }
+ ctx.restore()
+}
+function markTargets(x,y,s){
+ const armX=x+66*s,armY=y-243*s,clawX=x-94*s,clawY=y-171*s
+ zone('aim1',x-110*s,y-365*s,144*s,220*s)
+ zone('aim2',armX-66*s,armY-54*s,128*s,186*s)
+ zone('aim3',clawX-69*s,clawY-64*s,128*s,124*s)
+ const hover=focus==='aim2'||focus==='aim3'?+focus[3]:pit.target
+ if(hover===2)sight(armX,armY,61*s)
+ if(hover===3)sight(clawX,clawY,53*s)
+}
 function fightWorld(n){
- let p=pit,L=p.last,dy=mobile?225:0,sz=mobile?.89:1.04
- let x1=mobile?205:348,x2=w-x1,y=dy+595
- let active=n<1&&n>=0,boost=active&&L.action===3
- let left=active?sweep(n,.075,.275,.333,.61):0,right=active&&L.taken&&L.action!==2?sweep(n,.41,.631,.68,.96):0
+ let p=pit,L=p.last,dy=mobile?225:0,sz=mobile?.89:.987
+ let x1=mobile?205:348,x2=w-x1,y=mobile?820:561
+ const before=n<.27,lost=before&&L.broken>0?-1:p.severed
+ const wear=i=>1-(p.durability[i]+(before&&L.target===i?L.joint_damage:0))/p.integrity_max[i]
+ let active=n<1&&n>=0,boost=active&&L.action===3&&!reduced
+ let left=active?sweep(n,.075,.275,.333,.61):0,right=active&&L.taken&&counterTime(L)===.63?sweep(n,.41,.631,.68,.96):0
  let parry=active&&L.action===2?sweep(n,0,.195,.38,.65):0
- let counterjab=active&&L.action===2&&L.intent===0?sweep(n,.02,.22,.3,.61):0
+ let counterjab=active&&L.action===2&&L.intent!==2?sweep(n,.02,.22,.3,.61):0
  let guard=active&&L.intent===2?sweep(n,.01,.2,.37,.65):0
  let recoil=active&&L.dealt?sweep(n,.26,.35,.39,.63):0
- let pain=active&&L.taken?sweep(n,.62,.69,.725,.98):0
- let ko=p.done?smooth((n-(p.won?.31:.65))/.41):0
+ let pain=active&&L.taken?sweep(n-counterTime(L),0,.07,.095,.35):0
+ const impact=n-floorTime()
+ let ko=p.done?(reduced?Number(impact>=0):smooth((impact+.35)/.35)-.1*sweep(impact,0,.07,.09,.2)):0
  const lunge=(x2-x1)-sz*313
  let x=x1+left*lunge*(L.action===2?.36:1)-pain*48*sz,y1=y
  let xx=x2-right*lunge+recoil*50*sz-counterjab*lunge*.66
- const shock=active&&!reduced?Math.max(recoil,pain)*Math.sin(n*89)*(boost?11:5):0
+ const tremor=p.done?sweep(impact,-.015,.01,.04,.19):0
+ const shock=!reduced?Math.max(recoil,pain,tremor)*Math.sin(n*89)*(boost||p.done||L.broken>0?9:4):0
  if(reduced){x=x1;xx=x2}
  ctx.save();ctx.translate(shock,shock*.3)
- if(mobile){rect(0,0,w,h,'#061126');ctx.drawImage(art.pit,-200,dy,1360,800)}
- else ctx.drawImage(art.pit,0,0,1360,800)
+ if(mobile)rect(0,0,w,h,'#061126')
+ plate('pit',mobile?-200:0,dy)
  if(!reduced)for(let i=0;i<40;i++){
   const px=(137*i+clock*5)%w,py=dy+235+(37*i)%208
   let a=.5+.5*Math.sin(i*7+clock*4)
   if(a>.79)glow(px,py,14*a,'#d6f9ff89')
  }
- let impactX=x2-155*sz,impactY=y-227*sz
+ const origin=x2-(L.action===2&&L.intent!==2&&!reduced?lunge*.66:0)
+ const impactX=L.target===2?origin+61*sz:L.target===3?origin-93*sz:L.action===2?w/2:x2-155*sz
+ const impactY=y-(L.target===3?171:227)*sz
  if(boost){
   rect(0,dy,w,800,'#1c103ca2');glow(x,y-180,530,'#ff9e16c0')
   for(let i=0;i<19;i++){
@@ -374,21 +573,34 @@ function fightWorld(n){
   }
  }
  ringShadow(x,y,sz,C);ringShadow(xx,y,sz,R)
- const p1={attack:L.action,fist:left,wind:active?sweep(n,0,.07,.1,.22):0,block:parry,hurt:pain,step:left,down:p.won?0:ko}
- const p2={attack:L.intent,fist:Math.max(right,counterjab),wind:active&&L.taken?sweep(n,.31,.4,.45,.59):0,block:guard,hurt:recoil,step:right+counterjab,down:p.won?ko:0}
+ const drop=()=>loosePart(lost,L.broken>0?n:2,origin,x2-(lost===2?308:216)*sz,y,sz)
+ const flying=L.broken>0&&n<.84&&!reduced
+ if(lost>0&&!flying)drop()
+ const p1={attack:L.action,fist:left,wind:active?sweep(n,0,.07,.1,.22):0,block:parry,hurt:pain,step:left,down:p.won?0:ko,
+  wear:1-(p.hp+(n<counterTime(L)?L.taken:0))/p.player_stats.hp}
+ const p2={attack:L.intent,fist:Math.max(right,counterjab),wind:right?sweep(n,.31,.4,.45,.59):0,block:guard,hurt:recoil,step:right+counterjab,down:p.won?ko:0,
+  wear:1-(p.foe+(before?L.dealt:0))/p.enemy_stats.hp,lost,armWear:wear(2),clawWear:wear(3)}
  const player=()=>fighter(p.parts,x,y1,sz,1,0,p1)
  const enemy=()=>fighter(p.enemy.parts,xx,y,sz,-1,2.8,p2)
  if(right>.05){player();enemy()}else{enemy();player()}
- if(active&&L.action===2){
+ if(lost>0&&flying)drop()
+ if(!active&&!p.done&&lost<0)markTargets(xx,y,sz)
+ if(active&&L.action===2&&!reduced){
   ctx.save();ctx.globalAlpha=parry*.89;ctx.translate(x+161*sz,y-211*sz);ctx.scale(.44,1)
   dot(0,0,127,'#61eaff42',C,9);dot(0,0,110,null,W,4);ctx.restore()
  }
- if(active){
-  if(L.dealt)flash(L.action===2?w/2:impactX,impactY,(n-.26)/.43,boost?G:C,boost)
-  if(L.taken&&L.action!==2)flash(x1+157*sz,impactY,(n-.63)/.36,ringRed,false)
-  for(const [value,start,px,color] of [[L.dealt,.27,x2,G],[L.taken,L.action===2?.3:.63,x1,ringRed]]){
+ if(p.done&&impact>=0){
+  const crashX=p.won?xx+79*sz:x-79*sz
+  metalSpray(crashX,y,impact/.35,true,45)
+  ventSmoke(crashX,y-73*sz,1.17)
+ }
+ if(active&&!reduced){
+  if(L.dealt)flash(impactX,impactY,(n-.26)/.43,L.joint_damage||boost?G:C,boost||L.broken>0)
+  if(L.joint_damage)metalSpray(impactX,impactY,(n-.27)/.57,false,L.broken>0?43:15)
+  if(L.taken)flash(x1+157*sz,y-227*sz,(n-counterTime(L))/.36,ringRed,false)
+  for(const [value,start,px,color] of [[L.dealt,.27,x2,G],[L.taken,counterTime(L),x1,ringRed]]){
    if(value&&n>=start){
-    let yy=dy+220-(n-start)*83
+    let yy=dy+224-(n-start)*54
     ctx.save();ctx.font='72px Rig';ctx.strokeStyle=K;ctx.lineWidth=11;ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeText('−'+value,px,yy)
     big('−'+value,px,yy,72,color,'center');ctx.restore()
    }
@@ -405,12 +617,74 @@ function hudBar(x,y,bw,who,left,max,col){
  if(left)rect(x+4,y+30,n,mob?32:21,grad(y+25,y+63,W,col,col),null,0,4)
  for(let i=1;i<10;i++)rect(x+bw*i/10,y+28,3,mob?37:25,'#050c2449')
 }
+// The target strip is also the combat log. Keep the break consequence
+// visible through the rest of the fight, including in reduced motion.
+function aimStrip(n,running){
+ const p=pit,a=p.last,mob=mobile,before=running&&n<.27
+ const broken=before&&a.broken>0?-1:p.severed
+ const live=p.done&&n>=(p.won?.27:counterTime(a)),chosen=before?a.target:p.target
+ const y=mob?842:568
+ rect(0,y,w,h-y,grad(y,h,'#071326ed','#0a1427','#061426'))
+ rect(0,y,w,2,'#365170')
+ let info=p.turn?a.message.toUpperCase():'READ THEIR MOVE. PICK YOUR COUNTER.'
+ let detail='Target a joint to salvage it on a win.'
+ if(chosen>1){
+  const family=p.enemy.parts[chosen]
+  const owned=yard.rack[chosen][family],full=owned&&yard.spares.length>=yard.capacity
+  info=familyName(family)+' '+ringTarget(chosen)+(owned?'':'   + NEW')
+  detail=full?'Spare rack full. Sell parts in the garage.':p.energy===3?'Aim at the body to avoid Overdrive wear.':'Counter to keep the part in good condition.'
+  if(a.joint_damage&&a.target===chosen&&!before)info+='    −'+a.joint_damage+' INTEGRITY'
+ }
+ if(broken>0){
+  info=a.broken>0?slots[broken]+' SEVERED!':info
+  const blocked=p.done&&p.won?!yard.recovery.id:yard.spares.length>=yard.capacity&&yard.rack[broken][p.enemy.parts[broken]]
+  detail=blocked?'Spare rack full. No room for this part.':'Win the bout to claim this part.'
+ }
+ if(live){
+  info=p.won?'KNOCKOUT!':'DOWN FOR THE COUNT'
+  detail=p.won?cupFinish(p):'Your robot and cash stay safe.'
+ }
+ big(info,mob?w/2:23,mob?869:593,mob?37:29,broken>0||live?G:W,mob?'center':'left',mob?913:449)
+ label(detail,mob?w/2:23,mob?910:627,mob?28:20,S,mob?'center':'left','Ui',mob?910:450)
+ if(broken>0){
+  const x=mob?23:503,top=mob?942:578,bw=w-x-(mob?23:22),bh=mob?113:66
+  rect(x,top,bw,bh,'#282238','#f2984e',2,8)
+  partThumb(broken,p.enemy.parts[broken],x+(mob?65:47),top+bh/2,mob?108:73)
+  big(familyName(p.enemy.parts[broken])+' '+slots[broken]+'   /   '+p.condition+'%',x+(mob?130:95),top+bh/2,mob?36:29,W,'left',mob?453:389)
+  big('RIVAL   '+severEffect(broken),x+bw-21,top+bh/2,mob?35:29,G,'right',mob?297:276)
+  return
+ }
+ if(!mob){
+  rect(486,581,36,31,'#11283c','#61859a',2,5)
+  big('T',504,596,25,W,'center')
+  big('AIM',504,630,20,S,'center')
+ }
+ for(let slot=1;slot<=3;slot++){
+  const id='aim'+slot,on=chosen===slot,body=slot===1
+  const x=(mob?23:541)+(slot-1)*(mob?308:269),top=mob?945:578,bw=mob?299:259,bh=mob?110:67
+  const hot=focus===id,mid=top+bh/2,col=on?G:hot?W:'#4a6880'
+  rect(x,top,bw,bh,on?'#352819':hot?'#26425a':'#12283e',col,on||hot?3:2,8)
+  const sx=x+(mob?104:77),full=p.integrity_max[slot]
+  const left=p.durability[slot]+(before&&a.target===slot?a.joint_damage:0)
+  partThumb(slot,p.enemy.parts[slot],x+(mob?54:41),mid,mob?92:64)
+  big(ringTarget(slot),sx,mid-(mob?24:14),mob?36:25,on?G:W)
+  if(!body)big(left+' / '+full,x+bw-15,mid-(mob?24:14),mob?28:21,on?G:S,'right')
+  big(body?'FULL DAMAGE':severEffect(slot),sx,mid+(mob?14:10),mob?27:20,on?W:S)
+  const strip=body?1:left/full
+  rect(sx,top+bh-(mob?17:10),bw-(sx-x)-16,mob?7:4,'#030b1b')
+  rect(sx,top+bh-(mob?17:10),(bw-(sx-x)-16)*strip,mob?7:4,on?G:'#7eb4d8')
+  if(!running&&!p.done)zone(id,x,top,bw,bh)
+ }
+}
+function cupFinish(p){
+ return p.bout===2?'Cup champion   +$'+p.cups[p.cup].prize:'Next opponent   /   '+p.cups[p.cup].bouts[p.bout+1].name
+}
 function arenaDraw(){
  let mob=mobile,n=animTime()/strikeLen(),running=pit.turn&&n<1
  let p=pit,L=p.last,enemy=p.enemy.name.toUpperCase(),cup=p.cups[p.cup],turn=p.turn+(running||p.done?0:1)
  fightWorld(n)
  const incoming=p.moves[running?L.intent:p.intent].toUpperCase()
- const hp=p.hp+(running&&n<(L.action===2?.3:.63)?L.taken:0)
+ const hp=p.hp+(running&&n<counterTime(L)?L.taken:0)
  const foe=p.foe+(running&&n<.27?L.dealt:0)
  let name=callSign(p.parts)
  if(mob){
@@ -424,7 +698,7 @@ function arenaDraw(){
   big('CHARGE',26,316,33,C)
   for(let i=0;i<3;i++)rect(155+i*53,298,44,34,p.energy>i?G:'#37435c',p.energy>i?W:'#637491',2,5)
   big('TURN   '+turn,485,316,35,S,'center')
-  big(p.done?'KNOCKOUT':'NEXT   /   '+incoming,930,316,38,ringRed,'right',299)
+  big(!hp||!foe?'KNOCKOUT':'NEXT   /   '+incoming,930,316,38,ringRed,'right',299)
  }else{
   rect(0,0,w,142,grad(0,140,'#0b192c','#0b1830','#101732ee'))
   hudBar(26,37,489,name,hp,p.player_stats.hp,C)
@@ -435,17 +709,10 @@ function arenaDraw(){
   big('CHARGE',26,117,23,S)
   for(let i=0;i<3;i++)rect(112+i*69,108,62,17,p.energy>i?G:'#37435c',p.energy>i?W:'#637491',1.5,3)
   if(p.energy===3)big('READY',335,117,23,G)
-  big(p.done?'KNOCKOUT':'INCOMING    /    '+incoming,844,117,27,ringRed)
+  big(!hp||!foe?'KNOCKOUT':'INCOMING    /    '+incoming,844,117,27,ringRed)
   tool('audio',1220,94,44);tool('pause',1288,94,44)
  }
- const by=mob?941:640,info=p.done?(p.won?'KNOCKOUT!':'DOWN FOR THE COUNT'):(p.turn?L.message.toUpperCase():'READ THEIR MOVE. PICK YOUR COUNTER.')
- rect(0,by-44,w,h-by+44,grad(by-44,h,'#071326e8','#0a1427','#061426'))
- if(mob){
-  big(info,480,957,47,p.done?G:C,'center',897)
-  label('Counters earn two charges. Spend three on Overdrive.',480,1024,29,W,'center','Ui',915)
- }else{
-  big(info,680,622,31,p.done?G:W,'center',780)
- }
+ aimStrip(n,running)
  let titles=['JAB','SMASH','GUARD','OVERDRIVE'],fns=['Stops Smash','Breaks Guard','Parries Jab',p.energy===3?'Strike and block':p.energy+' / 3 charges'],inks=[C,'#ff9358','#96bdff',G]
  for(let i=0;i<4;i++){
   let bx=mob?23+(i%2)*464:21+i*332,btop=mob?1076+Math.floor(i/2)*167:657
@@ -463,38 +730,52 @@ function arenaDraw(){
 }
 function ringOverlay(){
  buttons=[]
- const mid=w/2,y=h/2-335,x=mid-417
+ const m=mobile,mid=w/2,bw=m?914:834,bh=m?900:670,y=(h-bh)/2,x=(w-bw)/2
+ const row=v=>y+v*bh/670,buttonHeight=m?112:87
  rect(0,0,w,h,'#02091cc9')
- rect(x,y,834,670,grad(y,y+670,'#172b4b','#0b172e','#0e2437'),'#456584',3,18)
- stripe(x+16,y+6,802,10,G)
+ rect(x,y,bw,bh,grad(y,y+bh,'#172b4b','#0b172e','#0e2437'),'#456584',3,18)
+ stripe(x+16,y+6,bw-32,10,G)
  let p=pit,champ=p.won&&p.bout===2,slot=p.cups[p.cup]
  if(ringPanel==='pause'){
-  big('CORNER BREAK',mid,y+72,53,C,'center')
-  label('Choose a move after reading the incoming attack.',mid,y+142,28,W,'center','Ui',755)
+  big('CORNER BREAK',mid,row(72),m?66:53,C,'center')
+  label('Tap a target or press T. Sever one part and win to keep it.',mid,row(142),m?33:27,W,'center','Ui',bw-62)
   ;[['JAB','Interrupts a Smash.'],['SMASH','Breaks through Guard.'],['GUARD','Parries a Jab and hits back.'],['OVERDRIVE','Blocks and strikes at full charge.']].forEach(([title,body],i)=>{
-   let yy=y+207+i*65
-   rect(x+33,yy-28,768,55,'#193650',null,0,6)
-   big(title,x+53,yy,28,G);label(body,x+261,yy,25,W,'left','Ui',502)
+   const yy=row(207+i*65),rh=m?73:55
+   rect(x+33,yy-rh/2,bw-66,rh,'#193650',null,0,6)
+   big(title,x+53,yy,m?36:28,G);label(body,x+261,yy,m?32:25,W,'left','Ui',bw-316)
   })
-  label('Counters give two charges. Other moves give one.',mid,y+471,26,C,'center','Ui',765)
-  label('Leaving for the yard restarts this bout on return.',mid,y+518,24,S,'center','Ui',755)
-  button('home',x+23,y+554,222,87,'YARD',B,35)
-  button('resume',x+262,y+554,548,87,'RESUME   ›',C,38)
+  label('Counters give two charges and protect salvage value.',mid,row(471),m?32:25,C,'center','Ui',bw-68)
+  label('Leaving for the yard restarts this bout on return.',mid,row(518),m?30:24,S,'center','Ui',bw-70)
+  button('home',x+23,row(554),222,buttonHeight,'L   YARD',B,m?42:35)
+  button('resume',x+262,row(554),bw-286,buttonHeight,'ESC   RESUME   ›',C,m?45:38)
   return
  }
- const col=champ?G:p.won?C:ringRed
- big(slot.name.toUpperCase()+'    /    BOUT  '+(p.bout+1)+' OF 3',mid,y+59,33,col,'center')
- big(champ?'CUP CHAMPION':p.won?'KNOCKOUT!':'KNOCKED OUT',mid,y+129,70,W,'center')
- glow(mid,y+290,194,col+'70')
+ const col=champ?G:p.won?C:ringRed,loot=yard.recovery,hasLoot=p.won&&loot.slot>0
+ big(slot.name.toUpperCase()+'    /    BOUT  '+(p.bout+1)+' OF 3',mid,row(59),m?43:33,col,'center')
+ big(champ?'CUP CHAMPION':p.won?'KNOCKOUT!':'KNOCKED OUT',mid,row(129),m?84:70,W,'center')
+ const winnerX=hasLoot?x+166:mid-16,s=m?(hasLoot?.72:.77):.58
+ glow(winnerX,row(290),m?223:194,col+'70')
  if(champ&&!reduced)for(let i=0;i<64;i++){
   let v=(i*79+clock*105)%450
-  rect(x+45+i*137%734,y+90+v,5,10,[G,W,C,pink][i%4])
+  rect(x+45+i*137%(bw-100),row(90+v),5,10,[G,W,C,pink][i%4])
  }
- ringShadow(mid-16,y+405,.58,col)
- fighter(p.won?p.parts:p.enemy.parts,mid-16,y+405,.58,1,1)
- big(p.won?(champ?'WINNINGS    +$'+slot.prize:p.enemy.name.toUpperCase()+' DEFEATED'):p.enemy.name.toUpperCase()+' WINS',mid,y+457,42,col,'center',756)
- const extra=champ?'Trophies   '+yard.cups[p.cup]+'      •      Wallet   $'+yard.cash+(p.cup<2?'      •      '+p.cups[p.cup+1].name+' open':'      •      Pit King'):p.won?'Full repair   /   Next opponent   '+slot.bouts[p.bout+1].name:'Try stronger parts. You keep your robot and cash.'
- label(extra,mid,y+511,26,W,'center','Ui',770)
- button(yard.tier>=0?'home':'garage',x+24,y+553,293,87,yard.tier>=0?'YARD':'GARAGE',B,35)
- button('proceed',x+330,y+553,480,87,p.won&&!champ?'NEXT BOUT   ›':'TOURNAMENTS  ›',p.won?col:G,38)
+ ringShadow(winnerX,row(405),s,col)
+ fighter(p.won?p.parts:p.enemy.parts,winnerX,row(405),s,1,1,p.won?{}:{lost:p.severed})
+ if(hasLoot){
+  const accent=loot.id?[C,'#d394ff',G][loot.rarity]:ringRed,px=x+362,py=row(178),pw=bw-392
+  rect(px,py,pw,row(422)-py,grad(py,row(422),'#233754','#061225'),accent,2,12)
+  stripe(px+10,py+5,pw-20,6,accent+'88')
+  glow(px+85,row(280),96,accent+'66')
+  partThumb(loot.slot,loot.family,px+82,row(277),150)
+  big(loot.fresh?'NEW UNLOCK':loot.id?'SPARE STORED':'SPARES FULL',px+164,row(228),m?35:27,accent)
+  big(prizeName(loot),px+164,row(275),m?46:39,W,'left',pw-177)
+  big(prizeGrade(loot)+'   /   '+loot.condition+'%',px+164,row(321),m?33:28,accent)
+  rect(px+19,row(355),pw-38,2,'#476383')
+  label(prizeText(loot),px+pw/2,row(387),m?30:23,W,'center','Ui',pw-24)
+ }
+ big(p.won?(champ?'WINNINGS    +$'+slot.prize:p.enemy.name.toUpperCase()+' DEFEATED'):p.enemy.name.toUpperCase()+' WINS',mid,row(457),m?51:42,col,'center',bw-78)
+ const extra=champ?'Trophies   '+yard.cups[p.cup]+'      •      Wallet   $'+yard.cash+(p.cup<2?'      •      '+p.cups[p.cup+1].name+' open':'      •      Pit King'):p.won?'Full repair   /   Next opponent   '+slot.bouts[p.bout+1].name:p.severed>0?'No loot this time. Win to keep the part.':'Try stronger parts. You keep your robot and cash.'
+ label(extra,mid,row(511),m?32:26,W,'center','Ui',bw-64)
+ button(yard.tier>=0?'home':'garage',x+24,row(553),293,buttonHeight,yard.tier>=0?'L   YARD':'G   GARAGE',B,m?42:35)
+ button('proceed',x+330,row(553),bw-354,buttonHeight,p.won&&!champ?'NEXT BOUT   ›':'TOURNAMENTS  ›',p.won?col:G,m?45:38)
 }
