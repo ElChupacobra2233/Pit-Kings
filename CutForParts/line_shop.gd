@@ -277,7 +277,7 @@ func input(ui,e:InputEvent) -> bool:
 		pad=true
 		match e.button_index:
 			JOY_BUTTON_B,JOY_BUTTON_BACK: k=KEY_ESCAPE
-			JOY_BUTTON_A: k=KEY_ENTER
+			JOY_BUTTON_A: k=KEY_SPACE
 			JOY_BUTTON_X: k=KEY_X
 			JOY_BUTTON_Y: k=KEY_Y
 			JOY_BUTTON_LEFT_SHOULDER: k=KEY_BRACKETLEFT
@@ -318,5 +318,6 @@ func input(ui,e:InputEvent) -> bool:
 				if focus in [0,1]: route(ui,focus,int(k==KEY_RIGHT))
 				else: browse(ui,1 if k==KEY_RIGHT else -1)
 			KEY_BRACKETLEFT,KEY_BRACKETRIGHT: browse(ui,1 if k==KEY_BRACKETRIGHT else -1)
-			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE: activate(ui,[703,706,708,709][maxi(0,focus)] if focus!=-1 else 709)
+			KEY_ENTER,KEY_KP_ENTER: activate(ui,709)
+			KEY_SPACE: activate(ui,[703,706,708,709][focus])
 	return true

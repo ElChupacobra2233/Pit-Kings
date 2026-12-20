@@ -93,7 +93,7 @@ static func gate(ui,f,which:int,bin:int) -> void:
 	ui.plate(r.grow(-3),ui.STEEL if highlighted else HULL)
 	ui.plate(Rect2(349,y-25,40,50),RIM)
 	ui.plate(Rect2(351,y-23,36,46),DARK)
-	ui.text(369,y+12,str(which+1),32,ui.SNOW,ui.TITLE,1)
+	ui.text(369,y+12,"A" if f.pad and f.focus==which else str(which+1),32,ui.SNOW,ui.TITLE,1)
 	ui.icon("robot_head" if which else "robot_claw",Vector2(437,y),76)
 	ui.text(485,y-1,"HEADS" if which else "CLAWS",32,ui.SNOW,ui.TITLE)
 	ui.text(485,y+30,BIN[bin],24,COLOR[bin],ui.TITLE,0,120)
@@ -175,8 +175,10 @@ static func card(ui,f,is_part:bool) -> void:
 	var label:="ALL PARTS BUILT" if is_part else "FOREMAN RESTORED"
 	var ready:bool=not complete and q.ready
 	if not complete:
-		var key:String=("A" if f.pad else "ENTER") if is_part else "Y"
-		label="%s    %s    $%d"%[key,"FABRICATE" if is_part else "RESTORE",q.cost]
+		var key:String="A" if f.pad else "ENTER"
+		if f.pad and f.focus in [0,1,2]: key=""
+		if not is_part: key="Y"
+		label=("" if key.is_empty() else key+"    ")+("FABRICATE" if is_part else "RESTORE")+"    $%d"%q.cost
 		if q.reason=="owned": label="IN THE GARAGE"
 	ui.button(f.RESTORE,label,id,tint if ready else ui.STEEL,ui.INK if ready else ui.FOG,29)
 	ui.draw_set_transform(Vector2.ZERO)
