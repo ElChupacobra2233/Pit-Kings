@@ -16,7 +16,8 @@ const BG := preload("res://art/foundry.png")
 const SIZES := {"arm":Vector2(138,146),"claw":Vector2(122,137),"head":Vector2(190,141),
 	"body":Vector2(254,176),"frame":Vector2(210,140),"motor":Vector2(128,118)}
 const TYPES := ["claw","arm","head","motor","arm","claw"]
-var profile_path := "user://scrapyard5.cfg"
+var profile_path := "user://scrapyard6.cfg"
+var pit_profile_path := "user://scrapyard5.cfg"
 var previous_profile_path := "user://scrapyard4.cfg"
 var overdrive_profile_path := "user://scrapyard3.cfg"
 var legacy_profile_path := "user://scrapyard2.cfg"
@@ -43,6 +44,7 @@ const NEON := Color("#ccff64")
 const VIOLET := Color("#d794ff")
 const HUB_ORIGIN := Vector2(172,616)
 const HUB_SITES := ["OVERDRIVE","WORKSHOP","DISPATCH","EXPAND"]
+const HUB_MOTION := Rect2(1001,24,200,52)
 const HUB_SOUND := Rect2(1218,24,118,52)
 const HUB_RUSH := Rect2(24,721,226,60)
 const HUB_STORY := Rect2(265,721,222,60)
@@ -97,6 +99,9 @@ var sound_id := 0
 var muted := false
 var reduced := false
 var profile := ConfigFile.new()
+var profile_store := preload("res://profile_store.gd").new()
+var storage_ok := true
+var save_recovered := false
 var accumulator := 0.0
 var t := 0.0
 var particles := []
@@ -120,6 +125,9 @@ var order: Dictionary
 var music: AudioStreamPlayer
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless":
+		get_tree().auto_accept_quit = false
+		get_window().close_requested.connect(_close_game,CONNECT_ONE_SHOT)
 	get_window().title="Cut for Parts • Pit Kings"
 	rig = load("res://rig.gd").new()
 	yard = load("res://yard.gd").new()
@@ -146,13 +154,14 @@ func _ready() -> void:
 		var player := AudioStreamPlayer.new()
 		add_child(player)
 		voices.append(player)
-	var read_path := profile_path if FileAccess.file_exists(profile_path) else previous_profile_path
-	if not FileAccess.file_exists(read_path): read_path=overdrive_profile_path
-	if not FileAccess.file_exists(read_path): read_path=legacy_profile_path
-	if profile.load(read_path) == OK:
-		yard.restore(profile.get_value("iron","yard",{}))
-		reduced = bool(profile.get_value("iron","reduced",false))
-		muted = bool(profile.get_value("iron","silent",false))
+	profile = profile_store.read(profile_path, [pit_profile_path, previous_profile_path,
+		overdrive_profile_path, legacy_profile_path])
+	save_recovered = profile_store.recovered
+	storage_ok = not profile_store.blocked
+	if profile.has_section_key("iron","yard"):
+		yard.restore(profile.get_value("iron","yard"))
+		reduced = profile.get_value("iron","reduced",false)
+		muted = profile.get_value("iron","silent",false)
 	load_music()
 	rng.randomize()
 	var n := clampi(profile.get_value("iron","job",0),0,yard.unlocked)
@@ -164,6 +173,7 @@ func _ready() -> void:
 		rig.captured = true
 		rig.done = true
 		rig.won = true
+		rig.settled = true
 		result_delay = 0.0
 		next_job = n
 		set_screen("choice")
@@ -176,7 +186,8 @@ func load_art(key:String) -> void:
 	var path := "res://art/"+key+".svg"
 	if ResourceLoader.exists(path): sprites[key] = load(path)
 
-func save_profile() -> void:
+func save_profile() -> bool:
+	profile.set_value("iron","version",profile_store.VERSION)
 	profile.set_value("iron","yard",yard.dump())
 	profile.set_value("iron","silent",muted)
 	profile.set_value("iron","reduced",reduced)
@@ -184,7 +195,8 @@ func save_profile() -> void:
 	if yard.pending>=0:
 		profile.set_value("receipt","score",rig.score)
 		profile.set_value("receipt","caught",rig.caught)
-	profile.save(profile_path)
+	storage_ok = profile_store.write(profile_path, profile)
+	return storage_ok
 
 func set_screen(mode:String) -> void:
 	screen = mode
@@ -215,7 +227,7 @@ func reset_job(n:int) -> void:
 	load_section(n)
 	update_music()
 	next_job = n
-	lift = .65 if travel else 0.0
+	lift = .65 if travel and not reduced else 0.0
 	save_profile()
 
 func settle(install:bool) -> void:
@@ -385,6 +397,7 @@ func lot_input(e:InputEvent) -> bool:
 			KEY_ENTER,KEY_SPACE,KEY_E: interact()
 			KEY_N: open_night(0)
 			KEY_G: pit_view.garage()
+			KEY_F2: activate(94)
 			KEY_O: run_rush()
 			KEY_C: run_campaign()
 			KEY_M,KEY_Y,KEY_J: return false
@@ -401,6 +414,7 @@ func lot_input(e:InputEvent) -> bool:
 		if not e.pressed: return true
 		match key:
 			JOY_BUTTON_RIGHT_SHOULDER: open_night(0)
+			JOY_BUTTON_RIGHT_STICK: activate(94)
 			JOY_BUTTON_LEFT_SHOULDER: pit_view.garage()
 			JOY_BUTTON_A: interact()
 			JOY_BUTTON_B: destination=Vector2(-1,-1); walking_site=-1
@@ -457,7 +471,7 @@ func consume() -> void:
 		var color := AQUA if e.kind in ["bank","pulse","win"] else GOLD
 		if e.kind == "crunch": color = RED
 		if e.kind in ["chain","unlock"]: color = NEON
-		if e.kind in ["bank","cut","crunch","pulse","hit","chain","unlock"]:
+		if not reduced and e.kind in ["bank","cut","crunch","pulse","hit","chain","unlock"]:
 			var amount := 7 if e.kind == "hit" else 24
 			for i in amount:
 				var v := Vector2.RIGHT.rotated(rng.randf_range(-PI,PI))*rng.randf_range(70,350)
@@ -530,7 +544,7 @@ func open_buttons() -> Dictionary:
 	match screen:
 		"night": return night_buttons()
 		"lot":
-			var sites := {91:HUB_RUSH,92:HUB_STORY,200:HUB_MARKET,300:HUB_PIT,22:HUB_SOUND}
+			var sites := {91:HUB_RUSH,92:HUB_STORY,200:HUB_MARKET,300:HUB_PIT,22:HUB_SOUND,94:HUB_MOTION}
 			for i in 4: sites[80+i] = Rect2(340*i,111,340,379)
 			sites[84] = Rect2(0,490,1360,214)
 			return sites
@@ -565,6 +579,9 @@ func open_buttons() -> Dictionary:
 	return {20: PAUSE,21: RETRY,22: SOUND,23: GARAGE,24: ORDERS,90:TO_LOT,10: LEFT,11: RIGHT}
 
 func button_id(p: Vector2) -> int:
+	if screen=="arena":
+		var target_id:int=pit_view.joint_at(p)
+		if target_id>=0: return target_id
 	var buttons := open_buttons()
 	for id in buttons:
 		if buttons[id].has_point(p): return id
@@ -633,6 +650,10 @@ func activate(id: int) -> void:
 		sound("toggle")
 	elif yard.pending>=0:
 		if id in [50,51]: settle(id==51)
+	elif id==94 and screen=="lot":
+		reduced=not reduced
+		save_profile()
+		sound("toggle")
 	elif id>=300: pit_view.hit(id)
 	elif id>=200: night_click(id)
 	elif lot_button(id): pass
@@ -1333,13 +1354,13 @@ func draw_lot() -> void:
 		draw_arc(Vector2.ZERO,31+sin(t*8)*3,0,TAU,36,AQUA,4,true)
 		draw_set_transform(Vector2.ZERO)
 	var size := .88+clampf((walker.y-515.0)/167.0,0,1)*.16
-	var frame := int(stride)%6+1 if walking else 0
+	var frame := int(stride)%6+1 if walking and not reduced else 0
 	var worker := "worker%d"%frame
 	draw_set_transform(walker,0,Vector2(1,.24))
 	draw_circle(Vector2.ZERO,45*size,Color(INK,.56),true,-1,true)
 	draw_set_transform(walker,0,Vector2(face*size,size))
 	if sprites.has(worker):
-		draw_texture_rect(sprites[worker],Rect2(-64,-140+(.0 if walking else sin(t*3.)*1.3),128,144),false)
+		draw_texture_rect(sprites[worker],Rect2(-64,-140+(.0 if walking or reduced else sin(t*3.)*1.3),128,144),false)
 	else: cog(Vector2(0,-50),34,GOLD,t)
 	draw_set_transform(Vector2.ZERO)
 	for i in 4:
@@ -1364,12 +1385,13 @@ func draw_lot() -> void:
 	cog(Vector2(58,50),31,GOLD,-.36,9)
 	text(105,66,"CUT FOR",46,SNOW,TITLE)
 	text(253,66,"PARTS",46,GOLD,TITLE)
-	for i in 4:
+	for i in 3:
 		var x := 413+i*200
 		box(x-18,25,2,51,STEEL)
-		text(x,40,["WALLET","STREAK","EXPANSIONS","YARD BONUS"][i],17,FOG,TITLE)
-		var amount:String = ["$%d"%yard.cash,"%d   /   %d BEST"%[yard.rank-1,yard.high],"%d / 3"%yard.expansion,"+%d%%"%(yard.expansion*25)][i]
+		text(x,40,["WALLET","STREAK","YARD BONUS"][i],17,FOG,TITLE)
+		var amount:String = ["$%d"%yard.cash,"%d   /   %d BEST"%[yard.rank-1,yard.high],"+%d%%"%(yard.expansion*25)][i]
 		text(x,76,amount,30,[GOLD,NEON,SNOW,AQUA][i],TITLE,0,168)
+	button(HUB_MOTION,"F2    MOTION    /    "+("LOW" if reduced else "FULL"),94,STEEL,AQUA,20)
 	button(HUB_SOUND,"M    MUTED" if muted else "M    AUDIO",22,STEEL,SNOW,20)
 	box(0,704,1360,96,INK)
 	box(0,704,1360,2,STEEL)
@@ -1385,7 +1407,7 @@ func draw_lot() -> void:
 	if expansion_time>0 and yard.expansion>0:
 		# Keep the newly built conveyor, furnace and airship in view.
 		var alpha := minf(1.0,expansion_time*2.5)
-		for i in 34:
+		for i in (0 if reduced else 34):
 			var p:=Vector2(1025+sin(i*13.0)*309,150+fposmod(i*78.0+(2.2-expansion_time)*204,232))
 			diamond(p,3+i%6,Color(GOLD if i%2 else AQUA,alpha))
 		plate(Rect2(736,248,578,67),Color(INK,alpha*.94))
@@ -1520,8 +1542,19 @@ func rush_result() -> void:
 
 func _draw() -> void:
 	if not rig: return
+	draw_scene()
+	if not storage_ok or (save_recovered and t<9):
+		var message:="Recovered a previous save." if storage_ok else "Saving unavailable. Keep this session open."
+		var ink:=AQUA if storage_ok else RED
+		plate(Rect2(430,106,500,42),ink)
+		plate(Rect2(432,108,496,38),INK)
+		text(680,134,message,18,SNOW,UI,1,475)
+
+func draw_scene() -> void:
+	if pit_view.visible():
+		pit_view.draw()
+		return
 	match screen:
-		"garage","arena","pit_pause","pit_result": pit_view.draw()
 		"night": draw_night()
 		"lot": draw_lot()
 		"expand": expansion_shop()
@@ -1854,3 +1887,17 @@ func fight_result() -> void:
 	button(NIGHT_RETRY,"REMATCH" if rig.won else "HOW TO PLAY",209,STEEL,SNOW,24)
 	button(NIGHT_ACTION,"BLACK MARKET" if rig.won else "TRY AGAIN",40,NIGHT_PINK if rig.won else GOLD,INK,26)
 	button(NIGHT_OFFICE,"VIEW CONTRACTS",200,STEEL,SNOW,23)
+
+func _close_game() -> void:
+	# audio playback is released by the mixer on its next block.
+	process_mode = PROCESS_MODE_DISABLED
+	var pending: Array[WeakRef] = []
+	for player in voices + [music]:
+		if player and player.has_stream_playback():
+			pending.append(weakref(player.get_stream_playback()))
+			player.stop()
+	var tree := get_tree()
+	var deadline := Time.get_ticks_msec()+250
+	while Time.get_ticks_msec()<deadline and pending.any(func(ref:WeakRef): return ref.get_ref()!=null):
+		await tree.process_frame
+	tree.quit()

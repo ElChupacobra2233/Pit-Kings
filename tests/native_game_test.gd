@@ -4,7 +4,7 @@ extends SceneTree
 
 var m
 var issues := 0
-var path := "user://cfp-test-%d.cfg"%Time.get_ticks_usec()
+var path := "user://cfp-test-%d-%d.cfg"%[OS.get_process_id(),Time.get_ticks_usec()]
 var routes
 
 func _initialize():
@@ -34,10 +34,15 @@ func click(p):
 	e.pressed=true
 	m._input(e)
 
+func clear_current_profile():
+	for file in [path,path+".bak"]:
+		if FileAccess.file_exists(file): DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+
 func reload_game():
 	if m: m.free()
 	m=load("res://main.tscn").instantiate()
 	m.profile_path=path
+	m.pit_profile_path=path+".v5"
 	m.previous_profile_path=path+".old"
 	m.overdrive_profile_path=path+".older"
 	m.legacy_profile_path=path+".legacy"
@@ -203,13 +208,14 @@ func go():
 	check(m.rig.cuts==5 and m.rig.pulses==3 and m.rig.rescues==2,"Reload upgrades")
 	m.free()
 	m=null
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	clear_current_profile()
 	await overdrive()
 	await night_market()
 	await pit_kings()
+	await profile_migration()
 	print("Native UI: 18 wins, replay, receipt restore, ending, purchases, hub, upgrade migration, Overdrive, jackpot, expansions, losses, controls, six Night Market wins, fabrication, equipped mods, garage, three cups, nine knockouts and saves. %d failures."%issues)
 	m.free()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	clear_current_profile()
 	quit(1 if issues else 0)
 
 func overdrive():
@@ -283,7 +289,7 @@ func overdrive():
 func night_market():
 	m.free()
 	m=null
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	clear_current_profile()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path+".older"))
 	var legacy=ConfigFile.new()
 	legacy.set_value("iron","yard",{"cash":57,"unlocked":1})
@@ -404,7 +410,7 @@ func exchange(winning:bool):
 func pit_kings():
 	m.free()
 	m=null
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	clear_current_profile()
 	var prev=ConfigFile.new()
 	prev.set_value("iron","yard",{"cash":1800,"wins":[1],"levels":[2,2,2]})
 	prev.save(path+".old")
@@ -490,3 +496,36 @@ func pit_kings():
 			check(cash==m.yard.cash,"Final prize paid once")
 	await reload_game()
 	check(m.yard.cups==[1,1,1] and m.yard.cash==cash and m.yard.tier==-1,"Trophies persisted")
+
+func profile_migration():
+	# Preserve a v5 profile with all trophies and a locked build in progress.
+	var data:Dictionary=m.yard.dump()
+	data.erase("spares")
+	data.erase("spare_serial")
+	data.tier=2
+	data.bout=1
+	var previous:=ConfigFile.new()
+	previous.set_value("iron","yard",data)
+	previous.set_value("iron","silent",true)
+	previous.set_value("iron","job",0)
+	previous.save(path+".v5")
+	var old:=FileAccess.get_file_as_string(path+".v5")
+	clear_current_profile()
+	await reload_game()
+	check(m.storage_ok and m.muted and m.yard.spares.is_empty(),"Migrate v5 settings")
+	check(m.yard.tier==2 and m.yard.bout==1 and m.yard.fit==data.fit,"Migrate v5 locked build")
+	check(m.yard.cash==data.cash and m.yard.cups==data.cups,"Migrate v5 trophies and wallet")
+	m.reduced=true
+	check(m.save_profile(),"Save motion preference")
+	await reload_game()
+	check(m.storage_ok and m.reduced,"Restore motion preference")
+	var kept:=FileAccess.get_file_as_string(path+".bak")
+	var broken:=FileAccess.open(path,FileAccess.WRITE)
+	broken.store_string("[iron]\nyard={")
+	broken.close()
+	await reload_game()
+	check(m.save_recovered and m.storage_ok and m.yard.cash==data.cash,"Recover backup at startup")
+	check(m.yard.tier==2 and m.yard.bout==1,"Recovered cup progress")
+	check(FileAccess.get_file_as_string(path+".bak")==kept,"Malformed primary cannot replace backup")
+	check(FileAccess.get_file_as_string(path+".v5")==old,"v5 profile left intact")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path+".v5"))

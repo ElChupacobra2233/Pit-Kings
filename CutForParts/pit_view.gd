@@ -2,6 +2,8 @@
 ## Fight rules and persistent trophies live in pit.gd and yard.gd.
 extends RefCounted
 
+const Wreck := preload("res://wreckage.gd")
+const MOTION := Rect2(505,444,350,42)
 const INK := Color("#061020")
 const STEEL := Color("#223950")
 const SNOW := Color("#fffdf1")
@@ -34,6 +36,7 @@ const WRIST := Vector2(232,235)
 const FACE := Vector2(197,80)
 const SOURCE_BOXES := [Rect2(116,14,166,132),Rect2(72,104,216,178),Rect2(58,98,217,177),Rect2(211,147,144,151)]
 
+var desk := preload("res://spares_view.gd").new()
 var ui
 var yard
 var pit
@@ -43,6 +46,8 @@ var rack_change := -1.0
 var start_time := -1.0
 var result_time := -1.0
 var prior_energy := 0
+var break_time := -1.0
+var paused_at := 0.0
 
 func _init(owner) -> void:
 	ui=owner
@@ -56,7 +61,7 @@ func in_ring() -> bool:
 	return ui.screen in ["arena","pit_result","pit_pause"]
 
 func visible() -> bool:
-	return ui.screen=="garage" or in_ring()
+	return ui.screen in ["garage","spares"] or in_ring()
 
 func callsign() -> String:
 	return ["DUST","IRON","ICE","FANG","GOLD","STORM","EMBER"][yard.fit[0]]+" "+["JACK","TANK","FIST","VIPER","KING","SURGE","BLAZE"][yard.fit[3]]
@@ -77,6 +82,7 @@ func begin(cup:int) -> void:
 	if not pit.start(cup,yard.bout,yard.fit): return
 	turn_time=TURN_DURATION
 	start_time=ui.t
+	break_time=-1
 	ui.set_screen("arena")
 	ui.save_profile()
 	ui.sound("bell")
@@ -98,9 +104,14 @@ func commit(move:int) -> void:
 func tick(dt:float) -> void:
 	if turn_time>=TURN_DURATION: return
 	var prev:=turn_time
-	turn_time=minf(TURN_DURATION,turn_time+dt)
+	turn_time=minf(TURN_DURATION,turn_time+dt*(3.5 if ui.reduced else 1.0))
 	if prev<IMPACT and turn_time>=IMPACT:
-		ui.sound(["punch","smash","guard","smash"][pit.last.action])
+		if pit.last.broken>0:
+			break_time=ui.t-(turn_time-IMPACT)
+			ui.sound("sever")
+		else: ui.sound(["punch","smash","guard","smash"][pit.last.action])
+	var floor_time:float=(IMPACT if pit.won else REPLY)+.28
+	if pit.done and prev<floor_time and turn_time>=floor_time: ui.sound("crash")
 	if prev<REPLY and turn_time>=REPLY and pit.last.taken>0:
 		ui.sound("smash" if pit.last.intent==1 else "punch")
 	if turn_time>=TURN_DURATION and pit.done:
@@ -120,26 +131,66 @@ func cup_rect(i:int) -> Rect2:
 func move_rect(i:int) -> Rect2:
 	return Rect2(28+330*i,660,314,114)
 
+func aim_rect(i:int) -> Rect2:
+	return Rect2(469+(i-1)*142,508,137,86)
+
+func target_center(i:int) -> Vector2:
+	var offset:=0.0 if ui.reduced else 62*(1-smoothstep(0,.42,ui.t-start_time))
+	return [Vector2.ZERO,Vector2(991,301),Vector2(1049,386),Vector2(904,427)][i]+Vector2(offset,0)
+
+func joint_at(p:Vector2) -> int:
+	if pit.done or pit.severed>0 or turn_time<TURN_DURATION: return -1
+	for i in [3,2,1]:
+		if p.distance_to(target_center(i))<65: return 340+i
+	return -1
+
+func draw_reticle() -> void:
+	var i:int=pit.target
+	var pointer:=joint_at(ui.hover)
+	if pointer>=0: i=pointer-340
+	if i==1: return
+	var center:=target_center(i)
+	var d:=50.0 if ui.reduced else 50.0+sin(ui.t*5)*2
+	for x in [-1,1]:
+		for y in [-1,1]:
+			var p:=center+Vector2(x*d,y*d)
+			var points:=PackedVector2Array([p-Vector2(x*19,0),p,p-Vector2(0,y*19)])
+			ui.draw_polyline(points,INK,9,true)
+			ui.draw_polyline(points,GOLD if i==pit.target else SNOW,4,true)
+
+func aim(i:int) -> void:
+	if turn_time<TURN_DURATION or pit.done or pit.severed>0: return
+	if pit.aim(i):
+		ui.notice=""
+		ui.sound("toggle")
+
 func buttons() -> Dictionary:
+	if ui.screen=="spares": return desk.buttons(ui)
 	var options:={}
 	match ui.screen:
 		"garage":
 			for i in 4: options[301+i]=slot_rect(i)
 			for i in 7: options[310+i]=family_rect(i)
 			for i in 3: options[320+i]=cup_rect(i)
+			options[350]=desk.OPEN
 			options[90]=LEAVE
 		"arena":
 			for i in 4: options[330+i]=move_rect(i)
 			options[334]=PAUSE
+			if turn_time>=TURN_DURATION and not pit.done and pit.severed<0:
+				for i in range(1,4): options[340+i]=aim_rect(i)
 		"pit_pause","pit_result":
 			options[335]=PRIMARY
 			options[336]=SECONDARY
+			if ui.screen=="pit_pause": options[344]=MOTION
 	return options
 
 func hit(id:int) -> void:
-	if id==300: garage()
+	if ui.screen=="spares": desk.hit(ui,id)
+	elif id==300: garage()
 	elif ui.screen=="garage":
-		if id in range(301,305):
+		if id==350: desk.open(ui)
+		elif id in range(301,305):
 			slot=id-301
 			ui.notice=""
 			ui.sound("toggle")
@@ -156,9 +207,18 @@ func hit(id:int) -> void:
 		elif id in range(320,323): begin(id-320)
 	elif ui.screen=="arena":
 		if id in range(330,334): commit(id-330)
-		elif id==334 and not pit.done: ui.set_screen("pit_pause")
+		elif id in range(341,344): aim(id-340)
+		elif id==334 and not pit.done:
+			paused_at=ui.t
+			ui.set_screen("pit_pause")
 	elif ui.screen=="pit_pause":
-		if id==335: ui.set_screen("arena")
+		if id==344:
+			ui.reduced=not ui.reduced
+			ui.save_profile()
+			ui.sound("toggle")
+		elif id==335:
+			if break_time>=0: break_time+=ui.t-paused_at
+			ui.set_screen("arena")
 		elif id==336:
 			yard.retire()
 			ui.save_profile()
@@ -169,6 +229,7 @@ func hit(id:int) -> void:
 
 func back() -> void:
 	match ui.screen:
+		"spares": hit(351)
 		"garage": ui.enter_lot()
 		"arena": hit(334)
 		"pit_pause": hit(335)
@@ -187,14 +248,18 @@ func input(e:InputEvent) -> bool:
 		if key==KEY_M: ui.activate(22)
 		elif key in [KEY_ESCAPE,KEY_P]: back()
 		elif key in [KEY_SPACE,KEY_ENTER]: confirm()
+		elif ui.screen=="spares" and key in [KEY_LEFT,KEY_RIGHT,KEY_R,KEY_S,KEY_N]:
+			hit({KEY_LEFT:352,KEY_RIGHT:353,KEY_R:354,KEY_S:355,KEY_N:356}[key])
 		elif key in [KEY_LEFT,KEY_UP]: ui.advance_menu(-1)
 		elif key in [KEY_RIGHT,KEY_DOWN,KEY_TAB]: ui.advance_menu(1)
 		elif ui.screen=="garage":
 			if key==KEY_L: ui.enter_lot()
+			elif key==KEY_S: hit(350)
 			elif key>=KEY_1 and key<=KEY_4:
 				hit(301+key-KEY_1)
 				ui.menu_key=310+yard.fit[slot]
 			elif key in [KEY_Q,KEY_W,KEY_E]: hit(320+[KEY_Q,KEY_W,KEY_E].find(key))
+		elif ui.screen=="arena" and key==KEY_T: aim(pit.target%3+1)
 		elif ui.screen=="arena" and key>=KEY_1 and key<=KEY_4: hit(330+key-KEY_1)
 	if e is InputEventJoypadButton and e.pressed:
 		match e.button_index:
@@ -203,7 +268,9 @@ func input(e:InputEvent) -> bool:
 			JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP: ui.advance_menu(-1)
 			JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN: ui.advance_menu(1)
 			JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER:
-				if ui.screen=="garage": hit(301+posmod(slot+(1 if e.button_index==JOY_BUTTON_RIGHT_SHOULDER else -1),4))
+				if ui.screen=="spares": hit(353 if e.button_index==JOY_BUTTON_RIGHT_SHOULDER else 352)
+				elif ui.screen=="arena": aim(1+posmod(pit.target-1+(1 if e.button_index==JOY_BUTTON_RIGHT_SHOULDER else -1),3))
+				elif ui.screen=="garage": hit(301+posmod(slot+(1 if e.button_index==JOY_BUTTON_RIGHT_SHOULDER else -1),4))
 	return true
 
 func label(x:float,y:float,s:String,sz:int,c:Color=SNOW,align:int=0,w:float=900) -> void:
@@ -223,7 +290,8 @@ func backdrop(id:String) -> void:
 	if ui.sprites.has(id): ui.draw_texture_rect(ui.sprites[id],Rect2(0,0,1360,800),false)
 
 func draw() -> void:
-	if ui.screen=="garage": draw_garage()
+	if ui.screen=="spares": desk.draw(self)
+	elif ui.screen=="garage": draw_garage()
 	else:
 		draw_arena()
 		if ui.screen in ["pit_pause","pit_result"]: draw_overlay()
@@ -256,13 +324,14 @@ func draw_garage() -> void:
 	label(207,62,"GARAGE",48,SNOW)
 	var found:=0
 	for row in yard.rack: found+=row.count(true)
-	var titles:=["PARTS FOUND","CUPS WON","WALLET"]
-	var counts:=["%d / 28"%found,"%d / 3"%(3-yard.cups.count(0)),"$%d"%yard.cash]
-	for i in 3:
-		var x:=483+i*215
+	var titles:=["PARTS FOUND","WALLET"]
+	var counts:=["%d / 28"%found,"$%d"%yard.cash]
+	ui.button(desk.OPEN,"S   SPARES   %d"%yard.spares.size(),350,GOLD if yard.spares.size()>0 else STEEL,INK if yard.spares.size()>0 else SNOW,23)
+	for i in 2:
+		var x:=483+i*430
 		ui.box(x-22,22,2,51,STEEL)
 		label(x,37,titles[i],17,FOG)
-		label(x,70,counts[i],29,[CYAN,VIOLET,GOLD][i],0,180)
+		label(x,70,counts[i],29,[CYAN,GOLD][i],0,180)
 	ui.button(LEAVE,"L    BACK TO LOT",90,STEEL,SNOW,22)
 	# The fitted part and the rack are separate so unavailable builds can be compared.
 	ui.plate(Rect2(18,108,331,492),Color("#0b162af5"))
@@ -368,11 +437,15 @@ func part_sprite(part:int,family:int,matrix:Transform2D,tint:Color) -> void:
 func hinge(parent:Transform2D,anchor:Vector2,angle:float) -> Transform2D:
 	return parent.translated_local(anchor).rotated_local(angle).translated_local(-anchor)
 
-func arm(build:Array,torso:Transform2D,far:bool,up:float,extension:float,twist:float,shade:Color) -> void:
+func arm(build:Array,torso:Transform2D,far:bool,up:float,extension:float,twist:float,shade:Color,damage:=false) -> void:
 	if far:
 		torso=torso.translated_local(Vector2(90,-45))
 		shade=shade.darkened(.2)
 	var pivot:=hinge(torso,SHOULDER,up)
+	var missing:int=pit.severed if damage and break_time>=0 else -1
+	if missing==2:
+		Wreck.socket(ui,torso,SHOULDER,ui.t-break_time)
+		return
 	var wrist:=Vector2(extension,extension*.46)
 	if extension>0:
 		ui.draw_set_transform_matrix(pivot)
@@ -380,7 +453,20 @@ func arm(build:Array,torso:Transform2D,far:bool,up:float,extension:float,twist:f
 		ui.draw_line(WRIST,WRIST+wrist,FOG,18,true)
 		ui.draw_line(WRIST,WRIST+wrist,STEEL,9,true)
 	part_sprite(2,build[2],pivot,shade)
-	part_sprite(3,build[3],hinge(pivot.translated_local(wrist),WRIST,twist),shade)
+	if damage and integrity(2)<1:
+		Wreck.scar(ui,pivot,Vector2(150,190),integrity(2))
+	var hand:=hinge(pivot.translated_local(wrist),WRIST,twist)
+	if missing==3:
+		Wreck.socket(ui,hand,WRIST,ui.t-break_time)
+		return
+	part_sprite(3,build[3],hand,shade)
+	if damage and integrity(3)<1:
+		Wreck.scar(ui,hand,Vector2(268,213),integrity(3))
+
+func integrity(i:int) -> float:
+	var hp:int=pit.durability[i]
+	if turn_time<IMPACT and pit.last.target==i: hp+=pit.last.joint_damage
+	return float(hp)/pit.integrity_max[i]
 
 func beat(now:float,center:float,rise:float,release:float) -> float:
 	if now<center: return smoothstep(center-rise,center,now)
@@ -390,7 +476,7 @@ func draw_machine(build:Array,at:Vector2,side:int,size:float,display:=false) -> 
 	var player:=side>0
 	var active:bool=not display and turn_time<TURN_DURATION
 	var t:float=ui.t
-	var breath:=sin(t*3+side*1.2)
+	var breath:=0.0 if ui.reduced else sin(t*3+side*1.2)
 	var step:=0.0
 	var advance:=0.0
 	var punch:=0.0
@@ -419,7 +505,16 @@ func draw_machine(build:Array,at:Vector2,side:int,size:float,display:=false) -> 
 		if pit.done and player!=pit.won:
 			knockout=smoothstep(incoming+.03,incoming+.28,turn_time)
 	elif not display and pit.done and player!=pit.won: knockout=1.0
-	if display and rack_change>=0: hurt=beat(t,rack_change,.05,.23)*.38
+	if display and not ui.reduced and rack_change>=0: hurt=beat(t,rack_change,.05,.23)*.38
+	if ui.reduced:
+		step=0
+		advance=0
+		kick=0
+		wind=0
+		punch*=.15
+		brace*=.2
+		hurt=0
+		knockout=1.0 if knockout>.5 else 0.0
 	var lunge:float=advance*148-17*kick+22*punch-21*wind
 	var lift:float=absf(step)*18
 	at.x+=side*lunge
@@ -427,20 +522,32 @@ func draw_machine(build:Array,at:Vector2,side:int,size:float,display:=false) -> 
 	ui.draw_circle(Vector2.ZERO,157*size,Color(INK,.5),true,-1,true)
 	ui.draw_set_transform(Vector2.ZERO)
 	var root:=Transform2D(0,Vector2(side*size,size),0,at-Vector2(0,lift)).translated_local(-FOOT)
-	root=hinge(root,FOOT,-.94*knockout)
+	var fall:=knockout*1.24
+	root=root.translated(Vector2(0,-knockout*64))
+	if knockout>=1.0 and active and not ui.reduced:
+		fall-=.12*beat(turn_time,(REPLY if player else IMPACT)+.35,.07,.1)
+	root=hinge(root,FOOT,-fall)
 	var lean:=.13*punch-.16*wind-.21*kick+.018*breath
 	var down:=breath*3+wind*9+13*brace+12*kick
 	var torso:=hinge(root.translated_local(Vector2(0,down)),HIP,lean)
 	var shade:=Color(1+hurt*1.3,1+hurt*1.3,1+hurt*1.3)
 	part_sprite(4,build[1],hinge(root.translated_local(Vector2(88,0)),Vector2(140,267),step*.2),shade.darkened(.2))
 	var rear:float=-.035*breath-.73*brace-.21*wind+.22*kick
-	arm(build,torso,true,rear,0,.4*brace,shade)
+	var disabled:bool=not display and not player and break_time>=0
+	if disabled: rear+=-.83*punch+.45*wind
+	arm(build,torso,true,rear,47*punch if disabled else 0,.4*brace,shade)
 	part_sprite(4,build[1],hinge(root,Vector2(140,267),-step*.21),shade)
 	part_sprite(1,build[1],torso,shade)
 	part_sprite(0,build[0],hinge(torso,FACE,-.23*kick+.015*breath),shade)
+	if not display:
+		var life:int=pit.hp if player else pit.foe
+		var total:int=pit.player_stats.hp if player else pit.enemy_stats.hp
+		if turn_time<(REPLY if player else IMPACT): life+=pit.last.taken if player else pit.last.dealt
+		if life*2<total: Wreck.scar(ui,torso,Vector2(182,179),float(life)/total)
+		if life*4<total: Wreck.scar(ui,torso,Vector2(160,83),.25)
 	var motion:=.048*breath-.79*punch+.56*wind+.18*kick-.96*brace
 	var extend:=punch*(85.0 if move==3 else 61.0)
-	arm(build,torso,false,motion,extend,.42*brace+.52*punch-.21*wind,shade)
+	arm(build,torso,false,motion,extend,.42*brace+.52*punch-.21*wind,shade,not display and not player)
 	ui.draw_set_transform(Vector2.ZERO)
 	if brace>0:
 		var center:=at+Vector2(side*132,-231)
@@ -495,15 +602,18 @@ func draw_arena() -> void:
 	backdrop("pit")
 	var busy:=turn_time<TURN_DURATION
 	var focus:bool=busy and pit.last.action==3
-	if focus: ui.box(0,131,1360,520,Color(VIOLET,.27*beat(turn_time,IMPACT,.08,.21)))
-	if busy:
+	if focus and not ui.reduced: ui.box(0,131,1360,520,Color(VIOLET,.27*beat(turn_time,IMPACT,.08,.21)))
+	if busy and not ui.reduced:
 		var struck:=beat(turn_time,IMPACT,.01,.09) if pit.last.dealt else 0.0
 		var hurt:=beat(turn_time,REPLY,.01,.09) if pit.last.taken else 0.0
 		ui.box(0,141,1360,495,Color(SNOW,.15*(struck+hurt)))
-	var xoffset:=0.0 if busy else 62*(1-smoothstep(0,.42,ui.t-start_time))
+	var xoffset:=0.0 if busy or ui.reduced else 62*(1-smoothstep(0,.42,ui.t-start_time))
 	draw_machine(pit.enemy.parts,Vector2(995+xoffset,595),-1,1.0)
 	draw_machine(pit.parts,Vector2(365-xoffset,595),1,1.0)
-	if busy:
+	if break_time>=0:
+		Wreck.debris(self,1.0 if ui.reduced else (paused_at if ui.screen=="pit_pause" else ui.t)-break_time)
+	if busy and not ui.reduced:
+		if pit.done: Wreck.floor_hit(ui,not pit.won,turn_time-(IMPACT if pit.won else REPLY)-.28)
 		sparks(true)
 		sparks(false)
 	ui.box(0,0,1360,148,Color("#080e21f5"))
@@ -522,17 +632,57 @@ func draw_arena() -> void:
 		var top:=157 if busy else 174
 		frame(Rect2(487,top,386,62),c,Color("#091325ef"))
 		label(680,top+41,line,30,c,1,352)
-		if not busy and pit.turn:
-			ui.plate(Rect2(469,550,422,49),Color("#081326e8"))
-			label(680,582,pit.last.message.to_upper()+"    /    HIT  %d    LOST  %d"%[pit.last.dealt,pit.last.taken],21,SNOW,1,393)
+		if not busy:
+			if pit.severed<0: draw_reticle()
+			draw_targets()
+		elif turn_time>=IMPACT and pit.last.broken>0:
+			frame(Rect2(475,510,410,60),GOLD,INK)
+			label(680,551,SLOTS[pit.severed].to_upper()+" TORN FREE",32,GOLD,1)
 	ui.box(0,615,1360,185,INK)
 	ui.box(0,615,1360,2,STEEL)
 	var help:String="Choose a counter. Earn one charge per move or two for a counter. Spend three on Overdrive."
-	if pit.energy==3: help="Overdrive ready! Deal heavy damage and block their attack."
+	if pit.severed<0:
+		help="T or shoulder buttons to aim. Break a joint, then win to keep the part."
+		if pit.target!=1:
+			var f:int=pit.enemy.parts[pit.target]
+			var benefit:String="spare" if yard.rack[pit.target][f] else "new part"
+			help="%s %s   /   %s     •     Half your hit goes to the joint. Counters preserve value."%[pit.families[f],SLOTS[pit.target],benefit]
+			if pit.energy==3: help="Overdrive scars the joint. Switch to Body or use a counter to keep the part in good condition."
+			if benefit=="spare" and yard.spares.size()>=yard.capacity: help="Spare bin full. This part will be left in the ring."
+	elif pit.energy==3: help="Overdrive ready! Deal heavy damage and block their attack."
 	if busy: help="Your "+pit.moves[pit.last.action]+"    /    Their "+pit.moves[pit.last.intent]
 	if ui.notice!="": help=ui.notice
 	detail(680,644,help,17,VIOLET if pit.energy==3 or ui.notice!="" else FOG,1,1210)
 	for i in 4: draw_move(i,busy)
+
+func draw_targets() -> void:
+	if pit.severed>0:
+		var i:int=pit.severed
+		var f:int=pit.enemy.parts[i]
+		frame(Rect2(460,492,440,102),GOLD,Color("#091325f5"))
+		part_thumb(i,f,Vector2(512,544),84)
+		label(572,526,"%s %s   /   %d%%"%[pit.families[f].to_upper(),SLOTS[i].to_upper(),pit.condition],24,GOLD,0,304)
+		detail(572,553,"Rival %s −%d"%["power" if i==2 else "guard",pit.penalty[i]],17,SNOW)
+		detail(572,578,"Win to recover" if not yard.rack[i][f] or yard.spares.size()<yard.capacity else "Spare bin full",16,FOG)
+		return
+	ui.plate(Rect2(469,464,421,39),Color("#081326f5"))
+	var message:="AIM    /    T    •    LB    RB"
+	if pit.turn:
+		message="HIT  %d     JOINT  %d     LOST  %d"%[pit.last.dealt,pit.last.joint_damage,pit.last.taken]
+	label(680,491,message,21,SNOW,1,398)
+	for i in range(1,4):
+		var r:=aim_rect(i)
+		var x:=r.get_center().x
+		var chosen:bool=pit.target==i
+		var tint:=CYAN if chosen else FOG
+		frame(r,tint if chosen else FRAME,Color("#103c48") if chosen else Color("#091427f5"),340+i)
+		label(x,536,["","BODY","ARM","CLAW"][i],22,tint,1)
+		if i==1:
+			label(x,569,"FULL HIT",19,SNOW,1)
+		else:
+			ui.box(x-53,545,106,6,STEEL)
+			ui.box(x-53,545,106*integrity(i),6,GOLD)
+			label(x,576,"%d   /   −%d %s"%[pit.durability[i],pit.penalty[i],"PWR" if i==2 else "GRD"],18,SNOW,1)
 
 func draw_move(i:int,busy:bool) -> void:
 	var r:=move_rect(i)
@@ -578,15 +728,28 @@ func draw_overlay() -> void:
 				right="NEXT BOUT"
 	ui.box(0,0,1360,800,Color(INK,.77))
 	frame(Rect2(331,165,698,462),c,Color("#0c182d"))
-	if not pause and pit.won:
+	if not pause and pit.won and not ui.reduced:
 		var elapsed:float=ui.t-result_time
 		for i in 56:
 			var x:=fposmod(i*137.17,270)
 			var pos:=Vector2(31+x+(1020 if i%2 else 0),fposmod(i*78+elapsed*141,740.0)+25)
 			ui.diamond(pos,4+i%6,c if i%3 else SNOW)
 	label(680,228,"%s    /    BOUT %d OF 3"%[pit.cups[pit.cup].name.to_upper(),pit.bout+1],25,c,1)
-	label(680,320,title,67,SNOW,1,634)
-	detail(680,375,first,22,SNOW,1,619)
-	detail(680,425,second,20,c,1,623)
+	var loot:Dictionary=yard.recovery if not pause and pit.won else {}
+	var offset:=0 if loot.is_empty() else -30
+	label(680,320+offset,title,67 if loot.is_empty() else 53,SNOW,1,634)
+	detail(680,375+offset,first,22,SNOW,1,619)
+	detail(680,425+offset,second,20,c,1,623)
+	if pause:
+		ui.button(MOTION,"REDUCED MOTION    /    "+("ON" if ui.reduced else "OFF"),344,STEEL,CYAN,19)
+	elif not loot.is_empty():
+		var ink:Color=[CYAN,VIOLET,GOLD][loot.rarity]
+		frame(Rect2(385,408,590,79),ink,METAL)
+		part_thumb(loot.slot,loot.family,Vector2(434,448),76)
+		var status:String="NEW  /  REPAIRED FREE" if loot.fresh else ("SPARE  /  TRADE IN GARAGE" if loot.id else "BIN FULL  /  LEFT IN PIT")
+		label(491,440,"%s   •   %s %s   •   %d%%"%[["COMMON","RARE","LEGENDARY"][loot.rarity],pit.families[loot.family].to_upper(),SLOTS[loot.slot].to_upper(),loot.condition],24,ink,0,465)
+		label(491,471,status,19,SNOW)
+	elif pit.won:
+		detail(680,469,"Aim at a joint and break it before the KO to earn salvage.",17,FOG,1,604)
 	ui.button(SECONDARY,left,336,STEEL,SNOW,24)
 	ui.button(PRIMARY,right,335,c,INK,25)
