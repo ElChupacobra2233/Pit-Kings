@@ -50,9 +50,14 @@ async function run(width,height){
   }
   check("fx=kind=>capture(kind);go(18,0);draw()")
   function playUntil(turns=99){
-   check('pit.start(yard.tier,yard.bout,yard.fit)')
-   for(let k=0;k<turns&&!check('pit.done');k++)check('pit.act(pit.energy===3?3:(pit.intent+2)%3)')
-   if(check('pit.done'))assert(check('pit.won&&yard.resolve_bout(pit)'))
+   // Keep the replay in sync when the clip rejoins a bout mid-fight.
+   assert(check('pit.start(yard.tier,yard.bout,yard.fit)'))
+   check('beginRecording()')
+   for(let k=0;k<turns&&!check('pit.done');k++){
+    assert(check('pit.act(pit.energy===3?3:(pit.intent+2)%3)'))
+    check('recordTurn()')
+   }
+   if(check('pit.done'))assert(check('pit.won&&pit.settled'))
    else check("shape='arena';ringPanel='';turnAt=-10;draw()")
   }
   function ironOx(){
@@ -65,7 +70,7 @@ async function run(width,height){
   // from three rival jobs, then recover all four modules on each boss.
   function mainEvent(){
    silent=true
-   assert(check('yard.cups[0]===1&&yard.enter(1)'))
+   assert(check('yard.cups[0]===1&&finishingTape?.cup===0&&finishingTape.bout===2&&yard.enter(1)'))
    for(let j=0;j<3;j++)playUntil()
    check(`for(const id of [3,4,5,0,1,2]){
     if(id===0)for(let gear=0;gear<3;gear++){
@@ -101,7 +106,11 @@ async function run(width,height){
    else if(m)action(m)
    check("acc=0;last=1000;frame(1033.333334)")
    if(n%60===0)console.error(n,check("[shape,g.score,yard.cash,pit.bout,pit.hp,pit.foe].join(' ')"))
-   if(!process.env.DRY&&!process.stdout.write(canvas.data()))await new Promise(r=>process.stdout.once('drain',r))
+   // Reading the pixels flushes deferred draws. Skipping it on a dry run
+   // keeps the native snapshots of every robot part alive across frames.
+   const rgba=canvas.data()
+   if(!process.env.DRY&&!process.stdout.write(rgba))await new Promise(r=>process.stdout.once('drain',r))
+   else await new Promise(setImmediate)
   }
   assert(check("yard.cups.join()==='1,1,1'&&pit.won&&ringPanel==='result'"))
   fs.writeFileSync('tests/audio.json',JSON.stringify(timeline))
