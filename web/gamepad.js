@@ -23,6 +23,7 @@ const pad=(()=>{
   active=visible;pick='';editor=null
   if(active){
    focus=''
+   if(['loot','receipt','miss'].includes(shape)||yardFocus==='campaign')yardFocus=''
    if(shape==='office'&&office.pending)yardFocus='keepCopy'
    if(shape==='builds'&&overwrite)overwrite='cancel'
    if(shape==='fightRoom'&&room.replace)room.replace='keepPin'
@@ -225,7 +226,7 @@ const pad=(()=>{
  function bindings(){
   if(!shape){
    if(!street)return salvage()
-   return [['DIR','Walk'],['A','Enter','interact'],['Y','Job','campaign'],['X','Guide','help'],
+   return [['DIR','Walk'],['A','Enter','interact'],['Y',firstLight()?'First Light':'Job','campaign'],['X','Guide','help'],
     ['LB','Garage','garage'],['RB','Market','night'],['L3','Journal','office'],['R3','Radio','freight'],
     ['START','Rush','playrush']]
   }
@@ -244,8 +245,14 @@ const pad=(()=>{
     return [...keys,back]
    }
    case 'build':return [yard.expansion>0&&['Y','Line','sorting'],has('buildnow')&&list(['buildnow'],'','Select'),visible(pick,'Build'),back]
-   case 'loot':return [list(choices(/^(install|sell)$/),'','Choose relic use'),['A','Confirm',confirm]]
-   case 'receipt':return [['A','Continue','next'],['X','Replay','again'],has('garage')&&['Y','Garage','garage'],home]
+   case 'loot':{
+    const rows=choices(/^(install|sell)$/)
+    return [['DIR','Choose',k=>{
+     pick=pick?next(rows,pick,delta(k)):rows[0]
+     ann(relicChoice(pick)+'. A to confirm.')
+    }],['A',pick==='install'?'Restore':pick==='sell'?'Sell':'Confirm',confirm]]
+   }
+   case 'receipt':return [['A','Continue','next'],['X','Replay','again'],['LB','Gear','yard'],has('garage')&&['Y','Garage','garage'],home]
    case 'miss':return [['A','Retry','again'],['X','Gear','yard'],home]
    case 'rushResult':return [visible('claim','Black market')||visible('again','Rematch')||visible('next','Next rig'),
     ['X',has('night')?'Contracts':'Gear',has('night')?'night':'yard'],has('garage')&&['Y','Garage','garage'],home]

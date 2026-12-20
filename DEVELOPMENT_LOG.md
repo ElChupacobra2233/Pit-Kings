@@ -59,3 +59,8 @@
 - `5ef95c8` opens the Godot workshop. `b1c5e70` pauses the idle renderer. `ce9ac09` fixes keyboard focus and adds the reproducible pace study. `864da04` highlights the exact crafted socket and verifies the entire career from zero stock.
 
 - `05db529` completes the browser workshop, adaptive tall-phone cards, hold guards, comparison and input checks. `d8eccad` and `bbe4b84` add the full paid route to verification and reproduce Linux menu, profile and overlay behavior against a trusted archive. The software renderer now uses the actual embedded PNG for each asset. A receipt offers direct Yard and Gear access.
+
+## 2026-12-20 · The first shift
+
+- Verified all 0.12.0 downloads from a frozen archive. Rechecked the previous Linux save and its old knockout. Hardened X11 file selection and key repeats.
+- Put First Light on the fresh yard, added a short slow-motion pull beside the motor, and made haul messages show whether the player still needs money or more cuts. Protected the underlying result buttons from repeat taps on a relic. Added keyboard and controller focus and expanded the portrait garage target.

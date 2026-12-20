@@ -4,7 +4,9 @@ Extract the whole zip. Start CutForParts.exe on Windows or CutForParts.x86_64 on
 
 ## Find your next job
 
-Press **I** in the yard, click **Journal** or press the left stick. Start First Light, cut 4 and pull left as the motor falls. Spend both remaining cuts. Press **I** at the receipt to install the relic. Return with **L** for a new lead. Enter follows a suggestion. You can also go straight to any unlocked activity.
+Select **First Light** in the yard or use Tab then Enter on your first visit. Cut **4** and tap **Pull Left** as the motor falls. You can also press A on the keyboard or LB on a controller. The first pull gives you a little extra time. Use both remaining cuts to bank the haul. Press **I** to install the relic or **S** to sell it. On a controller choose with the D-pad and confirm with A.
+
+For a lead at any time in the yard, press **I**, click **Journal** or press the left stick. You can also go straight to any unlocked activity.
 
 ## Take Ratchet’s claw
 

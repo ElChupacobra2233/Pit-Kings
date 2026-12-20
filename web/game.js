@@ -88,7 +88,7 @@ function applyProfile(o){
  sponsors?.restore(yard,o.stamps)
  equipped=[...yard.levels]
  career=cap(o.job|0,0,yard.unlocked)
- g.reset(career,...equipped);over=false;shape='';settled='';street=true;paused=true;halt()
+ g.reset(career,...equipped);over=false;shape='';settled='';street=true;paused=true;yardFocus='';halt()
  banked=Number.isSafeInteger(o.banked)&&o.banked>=0?o.banked:0;discovery=!!o.discovery;best=!!o.best
  campaignReplay=o.campaignReplay===true
  lastBout=readFilm(o.lastBout)
@@ -96,6 +96,7 @@ function applyProfile(o){
  if(yard.pending>=0){
   street=false;paused=false;over=true;shape='loot'
   g.done=g.won=g.captured=g.settled=true;g.score=banked;g.cuts=0
+  ann(relicPrompt())
   if(Array.isArray(o.caught)&&o.caught.length<=6&&o.caught.every(n=>['Head','Motor','Arm','Claw'].includes(n)))g.caught=o.caught.slice()
  }
  return true
@@ -307,7 +308,10 @@ function go(n,id=-1){
  else{career=n;g.reset(n,...equipped)}
  halt();street=false;shape='';settled='';paused=false;over=false;focus='';best=false;tip='';floaters=[];sparks=[];arcs=[];lasers=[]
  closeAt=0;burstAt=-99;acc=0;shove=0;save()
- ann(task().goal+(inFight()?(contractPay?'. Bounty $'+contractPay:'. No bounty. Win to keep your haul.'):''))
+ let brief=task().goal
+ if(inFight())brief+=contractPay?'. Bounty $'+contractPay:'. No bounty. Win to keep your haul.'
+ else if(!g.rush)brief+='. Bank $'+task().target+'. '+modeLine()
+ ann(brief)
  fx(titan()?'roar':'toggle');syncMusic()
 }
 function rect(x,y,w,h,c,stroke=null,lw=1,r=0){
@@ -506,7 +510,15 @@ function board(){
   big(String(i+1),x,y-1,32,hot?K:W,'center')
   if(important&&g.rush){dot(x+24,y-28,17,K,lime,2);bolt(x+24,y-28,.75,lime)}
   else if(important)path([x+23,y-36,x+34,y-23,x+23,y-10,x+12,y-23],G,K,3)
-  zone('cut'+i,x-54,y-53,108,106,ox,oy)
+  if(i===3&&g.job===0&&firstLight()&&!hot){
+   rect(x-50,y+34,100,32,G,K,3,6);big('CUT  4',x,y+49,24,K,'center')
+  }
+  zone('cut'+i,x-54,y-53,108,i===3&&g.job===0&&firstLight()?120:106,ox,oy)
+ }
+ if(guidedDrop()){
+  rect(216,374,207,78,G,K,4,9)
+  for(let x of [241,255])path([x+7,400,x-3,413,x+7,426],null,K,5)
+  big('PULL LEFT',337,412,33,K,'center');zone('left',216,374,207,78,ox,oy)
  }
  let idx=focus.startsWith('cut')?Number(focus[3]):-1
  if(idx>=0&&g.parts[idx].alive&&g.cuts){
@@ -550,18 +562,28 @@ function tool(id,x,y,v){
  if(id==='pause'){rect(-10,-12,7,24,W);rect(3,-12,7,24,W)}
  ctx.restore()
 }
+// Let a new player reach the first pull. Keep every 120 Hz step identical.
+function guidedDrop(){
+ return g.job===0&&firstLight()&&g.ready&&g.field<=0&&g.cuts===2+equipped[0]&&
+  g.balls.length===1&&g.balls[0].id===3&&g.balls[0].age<.4
+}
+function haulHint(){
+ const due=task().target-g.score
+ return due>0?partName(g.needed)+' safe. Bank $'+due+' more.':'Quota met. Cut '+g.cuts+' more to get paid.'
+}
 function modeLine(){
  if(inFight())return battleHint()
  if(g.rush)return rushHint()
  if(over)return g.won?'Salvage paid into your wallet.':'Try a different cut order.'
  if(tip&&t<tipEnd)return tip
  if(g.field>0)return 'Magnet engaged!'
+ if(guidedDrop())return usingPad()?'LB   Pull left now.':'Tap PULL LEFT or press A.'
  if(g.balls.length&&g.ready)return 'Pulse now to pull the falling parts.'
- if(!g.cuts)return 'Settling the haul…'
- if(g.captured)return 'Target saved. Bank extra parts!'
+ if(!g.cuts||!g.parts.some(p=>p.alive))return 'Settling the haul…'
+ if(g.captured)return haulHint()
  if(!g.parts.some(a=>a.alive&&a.name===g.needed)&&!g.balls.length)return 'Target lost. Retry or finish the job.'
  if(g.balls.length)return 'Tap a striped bumper to flip it.'
- if(g.job===0&&g.cuts===3+equipped[0])return 'Cut #4, then pulse left or right.'
+ if(g.job===0&&g.cuts===3+equipped[0])return firstTip()
  if(g.needed==='Claw')return 'Cut a wrist before its shoulder.'
  if(g.job===1)return 'Pull the head toward a side bin.'
  if(g.job>=3)return 'Cut one arm to shift the balance.'
@@ -575,7 +597,7 @@ function pulseBar(x,y,bw,bh,font){
  const active=g.ready&&g.balls.length
  for(let i=0;i<2;i++){
   let id=i?'right':'left',x1=x+i*(bw+13)
-  button(id,x1,y,bw,bh,null,g.ready?active?C:'#1a4050':B)
+  button(id,x1,y,bw,bh,null,!i&&guidedDrop()?G:g.ready?active?C:'#1a4050':B)
   let color=g.ready?active?K:C:'#8496aa'
   if(g.ready&&!active)rect(x1+1,y+1,bw-2,bh-2,null,'#38858a',2,7)
   let f=font/36,x0=x1+bw*.5+(i?1:-1)*55*f,y0=y+bh*.5
@@ -666,6 +688,15 @@ function scenery(y){
 }
 const rankColor=i=>i<3?C:i<5?'#c1acff':G
 let yardFocus=''
+function relicChoice(id){
+ const r=yard.relics[yard.pending]
+ return id==='install'?'Restore '+r.building:'Sell '+r.name+' for $'+r.price
+}
+function relicPrompt(){
+ const restore=yard.installed[yard.pending]?'':relicChoice('install')+' or '
+ const keys=usingPad()?'D-pad to choose. A confirms.':'Use arrows or Tab to choose. Enter confirms.'
+ return 'Job complete. $'+banked+' salvage. '+restore+relicChoice('sell')+'. '+keys
+}
 function yardKey(k,reverse){
  if(shape==='yard'&&['j','t','y'].includes(k)){
   act(k==='t'?'town':k==='j'?'jobs':tab==='work'?'back':'work')
@@ -684,13 +715,19 @@ function yardKey(k,reverse){
  const ids=k==='tab'||!rows.length?all:rows
  const confirm=k==='enter'||k===' '
  if(confirm&&all.includes(yardFocus)){act(yardFocus);return true}
+ // Never spend an unselected relic. Results still support Enter to proceed.
+ if(confirm&&shape==='loot'){ann(relicPrompt());return true}
+ if(confirm&&(shape==='receipt'||shape==='miss'))return false
  if(!ids.length)return true
  const dir=k==='arrowup'||k==='arrowleft'||(k==='tab'&&reverse)?-1:1
  const i=ids.indexOf(yardFocus)
- yardFocus=i<0?(dir>0?ids[0]:ids.at(-1)):ids[(i+dir+ids.length)%ids.length]
+ yardFocus=i<0?(dir>0||shape==='loot'?ids[0]:ids.at(-1)):ids[(i+dir+ids.length)%ids.length]
  focus=''
  const id=yardFocus
- let name={back:'Back',work:'Gear',town:'Town',jobs:'Jobs',more:'Next page',prev:'Previous page'}[id]
+ let name={back:'Back',work:'Gear',town:'Town',jobs:'Jobs',more:'Next page',prev:'Previous page',
+  home:'Yard',yard:'Gear',again:shape==='miss'?'Retry':'Replay',garage:'Garage',
+  next:g.job===17||firstCompletion()?'Browse jobs':'Next job'}[id]
+ if(shape==='loot')name=relicChoice(id)
  if(id.startsWith('buy')){
   const slot=Number(id[3])
   name='Buy '+yard.gear[slot].name+' for $'+yard.cost(slot)
@@ -702,7 +739,7 @@ function yardKey(k,reverse){
   name='Build '+plan.name+' for $'+plan.cost
  }
  ann(name+'. Enter to confirm.')
- return true
+ draw();return true
 }
 function yardScreen(){
  big('SCRAPYARD',35,60,57,W)
@@ -777,9 +814,9 @@ function dialog(){
   middle('JOB '+num(g.job+1)+'   /   '+j.name.toUpperCase(),79,34,S)
   middle('SHORT HAUL',168,89,R)
   im(sprite(names[{Motor:3,Head:2,Claw:0,Arm:1}[g.needed]]),450,319,false,.97)
-  middle(g.captured?'TARGET SAVED':partName(g.needed).toUpperCase()+' LOST',444,44,g.captured?C:R)
+  middle(g.captured?'TARGET CAUGHT':partName(g.needed).toUpperCase()+' LOST',444,44,g.captured?C:R)
   middle('$'+g.score+'   /   $'+j.target,506,50,g.score>=j.target?C:G)
-  line(!g.captured?(g.needed==='Claw'?'Free a claw before you cut its arm.':'Pulse the marked part toward a side bin.'):'A motor pays $200. The upper unit pays $150.',579,W)
+  line(firstLight()?'Cut 4 first. Pull left as the motor drops.':!g.captured?(g.needed==='Claw'?'Free a claw before you cut its arm.':'Pulse the marked part toward a side bin.'):'A motor pays $200. The upper unit pays $150.',579,W)
   line('Retry for free. Your wallet is unchanged.',619)
   button('home',30,667,195,88,'YARD',B,38)
   button('yard',240,667,195,88,'GEAR',B,38)
@@ -809,7 +846,7 @@ function dialog(){
   scenery(174)
   middle(yard.complete()?'18 JOBS COMPLETE    /    6 SITES RESTORED':yard.count()+' / 6 RESTORED    •    $'+yard.cash+' IN THE YARD',516,42,W)
   const replay=yard.complete()?'Iron Valley is restored. Replay a job to beat your best.':'Find the missing parts by replaying earlier jobs.'
-  line(done?'The mountain pass is open. The night train rolls again.':end?replay:'Next up   /   '+g.jobs[g.job+1].name+'   •   '+titleOf(g.jobs[g.job+1]),594,W,27)
+  line(done?'The mountain pass is open. The night train rolls again.':end?replay:'Next up   /   '+g.jobs[g.job+1].name+'   •   '+titleOf(g.jobs[g.job+1]),mobile&&yard.fresh.length?566:594,W,27)
   button('again',30,662,155,91,'REPLAY',B,35)
   button('home',200,662,142,91,'YARD',B,35)
   button('yard',357,662,142,91,'GEAR',B,35)
@@ -818,10 +855,11 @@ function dialog(){
  }
  if(g.won&&yard.fresh.length&&['receipt','rushResult'].includes(shape)){
   let n=yard.fresh.length
-  let by=shape==='rushResult'&&inFight()?642:630
-  rect(148,by-18,604,37,focus==='garage'?C:'#0b2234',C,2,6)
-  big('GARAGE   /   '+n+' NEW PART'+(n===1?'':'S')+'    •    '+freshName()+'   ›',450,by,23,focus==='garage'?K:C,'center',586)
-  zone('garage',148,by-20,604,40)
+  const large=mobile&&shape==='receipt',by=large?622:shape==='rushResult'&&inFight()?642:630
+  const bw=large?742:604,bh=large?64:40,x=450-bw/2
+  rect(x,by-bh/2,bw,bh,focus==='garage'?C:'#0b2234',C,2,6)
+  big('GARAGE   /   '+n+' NEW PART'+(n===1?'':'S')+'    •    '+freshName()+'   ›',450,by,large?32:23,focus==='garage'?K:C,'center',bw-18)
+  zone('garage',x,by-bh/2,bw,bh)
  }
  for(let b of buttons){
   if(yardFocus===b.id)rect(b.x-3,b.y-3,b.w+6,b.h+6,null,W,4,8)
@@ -853,7 +891,7 @@ function consume(){
    // Capture this before the pending receipt makes complete() false.
    campaignReplay=yard.complete()
    yard.finish(g);over=true;shape=g.won?'loot':'miss';clockAt=clock;syncMusic()
-   save();focus='';ann((g.won?'Job complete':'Job missed')+' $'+g.score);continue
+   save();focus='';yardFocus='';ann(g.won?relicPrompt():'Job missed. $'+g.score+' of $'+task().target+'. Enter to retry.');continue
   }
   if(e.kind==='unlock'){unsealed=t;shove=5;tipFor(task().trick,1.3)}
   if(e.kind==='jackpot'){burstAt=clock;shove=5;ann(e.text);continue}
@@ -870,7 +908,8 @@ function consume(){
    arcs.push({x:e.p.x,y:e.p.y,col:c,life:.39})
   }
   if(e.text){let fy=660;for(let f of floaters.slice().reverse())if(Math.abs(f.x-cap(e.p.x,126,834))<242&&Math.abs(f.y-fy)<53)fy=f.y-53
-    floaters.push({x:cap(e.p.x,126,834),y:fy,s:e.text,life:1.28,col:c});ann(e.text)}
+    floaters.push({x:cap(e.p.x,126,834),y:fy,s:e.text,life:1.28,col:c})
+    ann(e.text+(!g.rush&&g.captured&&g.cuts?'. '+haulHint():''))}
  }g.events.length=0
 }
 function draw(){
@@ -911,7 +950,7 @@ function frame(now){
  if(street&&!shape&&!document.hidden)move(dt,pad.x,pad.y)
  if(!street&&over&&g.rush&&!shape&&clock>=closeAt){shape='rushResult';syncMusic()}
  if(!street&&!paused&&!over){
- t+=dt;acc+=dt;shove*=Math.pow(.001,dt)
+ t+=dt;acc+=dt*(guidedDrop()?.25:1);shove*=Math.pow(.001,dt)
  while(acc>=1/120){g.step(1/120);acc-=1/120}
  consume()
  for(let a of sparks){a.life-=dt;a.x+=a.dx*dt;a.y+=a.dy*dt;a.dy+=850*dt}
@@ -1014,6 +1053,14 @@ function act(id){
 }
 
 function cursor(e){let r=canvas.getBoundingClientRect();return hit((e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height)}
+// Tabbing into a fresh yard gives the highlighted job an explicit focus.
+// Walking or using E still activates the station beneath the driver.
+canvas.addEventListener('focus',()=>{
+ if(!started||!street||shape||!firstLight()||!canvas.matches?.(':focus-visible'))return
+ yardFocus='campaign';ann('First Light. Enter to start. '+firstTip());draw()
+})
+canvas.addEventListener('blur',()=>{if(yardFocus==='campaign')yardFocus=''})
+let relicTap=null
 canvas.addEventListener('pointermove',e=>{yardFocus='';focus=cursor(e);canvas.style.cursor=focus?'pointer':'default'})
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();focus='';canvas.focus({preventScroll:true});let id=cursor(e)
  // Compare the time of contact, so a stalled frame cannot turn buffered taps
@@ -1022,7 +1069,11 @@ canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefaul
   const now=performance.now(),pressedAt=Math.min(e.timeStamp||now,now)
   if(pressedAt<lineDesk.ignoreSpend)return
  }
+ // A second tap on Restore or Sell can hit Yard or Next in the new panel.
+ if(shape==='receipt'&&relicTap&&e.timeStamp-relicTap.at<350&&
+  Math.hypot(e.clientX-relicTap.x,e.clientY-relicTap.y)<22)return
  if(!id)walkClick(e)
+ relicTap=shape==='loot'&&(id==='install'||id==='sell')?{at:e.timeStamp,x:e.clientX,y:e.clientY}:null
  act(id)
 })
 canvas.addEventListener('pointerleave',()=>focus='')
@@ -1035,7 +1086,7 @@ window.addEventListener('keydown',e=>{
  if(shape==='line'){e.preventDefault();lineKey(k);return}
  if(street&&(!shape||shape==='build')&&k==='f'){e.preventDefault();act('sorting');return}
  if(inPit()){e.preventDefault();pitKey(k);return}
- if((shape==='yard'||shape==='build')&&yardKey(k,e.shiftKey)){e.preventDefault();return}
+ if(['yard','build','loot','receipt','miss'].includes(shape)&&yardKey(k,e.shiftKey)){e.preventDefault();return}
  if(k==='g'&&(street||over)&&yard.pending<0){e.preventDefault();act('garage');return}
  if(k==='n'){e.preventDefault();act('night');return}
  if(shape==='night'){
@@ -1049,8 +1100,9 @@ window.addEventListener('keydown',e=>{
   if(k==='k'){e.preventDefault();act('freight');return}
   if(k==='i'){e.preventDefault();act('office');return}
   if(k==='o'||k==='c'){e.preventDefault();act(k==='o'?'playrush':'campaign');return}
-  if(k==='escape'){e.preventDefault();halt();return}
-  if(streetKeys.includes(k)){e.preventDefault();unlockAudio();walk.to=null;walk.keys.add(k);return}
+  if(k==='escape'){e.preventDefault();yardFocus='';halt();return}
+  if(streetKeys.includes(k)){e.preventDefault();yardFocus='';unlockAudio();walk.to=null;walk.keys.add(k);return}
+  if(yardFocus==='campaign'&&(k==='enter'||k===' ')){e.preventDefault();act('campaign');return}
   if(['e','enter',' '].includes(k)){e.preventDefault();act('interact');return}
   if(/^[1-4]$/.test(k)){e.preventDefault();act('stop'+(Number(k)-1));return}
  }
@@ -1060,7 +1112,7 @@ window.addEventListener('keydown',e=>{
  if(id){e.preventDefault();act(id)}
 })
 window.addEventListener('keyup',e=>walk.keys.delete(e.key.toLowerCase()))
-window.addEventListener('blur',()=>halt())
+window.addEventListener('blur',()=>{halt();if(shape==='loot')yardFocus=''})
 document.addEventListener('visibilitychange',()=>{
  halt()
  if(shape==='freight')freight.frame=performance.now()

@@ -173,6 +173,12 @@ func go():
 			check(m.screen=="yard","Open shop")
 			await process_frame
 			press(KEY_ESCAPE)
+		# Install and Next overlap. A repeat at the same point must not skip
+		# results, but another deliberate click must advance to the next job.
+		if m.yard.installed[slot] and m.sale_value==0:
+			click(m.OKAY.get_center())
+			check(m.screen=="result","Receipt ignored a repeat click")
+		tick(48)
 		click(m.OKAY.get_center())
 	check(not m.yard.complete() and m.screen=="orders" and m.yard.count()==5,"Show replay options")
 	await process_frame

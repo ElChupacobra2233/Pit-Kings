@@ -8,6 +8,8 @@ The scrapyard is a workshop for building an underdog, and the pit is another pla
 
 The street offers two routes. A salvage job teaches how to cut and catch. A garage visit lets the player fit the free Viper head and Mammoth arms, then test them against Tin Lizzy. Scrapyard is free. Defeat costs a run, never a permanent part. A salvaged duplicate is a first repair job. Ratchet carries a different claw and gives the player a reason to choose a particular target.
 
+Show the first instruction on the machine. During a new player's first motor drop, play its first 0.4 seconds at quarter speed and place a live magnet switch near the drop. Return to normal on a pulse or another cut. The 120 Hz physics, bins, payout and later jobs stay the same. A quota is provisional until the last cut settles. Report the price still needed or the cuts still to use.
+
 ## Design constraints
 
 - Make choices readable in the machine. Keep the attached limb, its damage state and its eventual absence visible. Use labels as well as color, communicate a break without requiring sound or animation, and preserve the opponent's silhouette.

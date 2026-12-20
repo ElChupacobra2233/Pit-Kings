@@ -7,6 +7,8 @@ const badges=['FUSE RUN','GEAR','CAMPAIGN','CONSTRUCTION']
 const lime='#b6ff47',purple='#d8aeff',colors=[lime,'#ffbe34','#54f7e1',purple]
 const stationX=i=>170+340*i
 const atStation=()=>cap(Math.floor(walk.x/340),0,3)
+const firstLight=()=>career===0&&!yard.unlocked&&!yard.cleared[0]
+const firstTip=()=>`Cut #4. Pull left. Use all ${3+yard.levels[0]} cuts.`
 const camera=()=>mobile?cap(walk.x-480,0,400):0
 const streetY=()=>mobile?224:0
 const streetKeys=['a','d','w','s','arrowup','arrowdown','arrowleft','arrowright']
@@ -80,6 +82,9 @@ function embossedAmount(x,y,amt,col=G,align='left',z=45){
 }
 function streetDraw(){
  const dx=camera(),dy=streetY(),p=walk,near=atStation(),c=colors[near]
+ const opening=firstLight(),lead=opening&&near===0
+ const play=opening?(usingPad()?'Y · ':mobile?'':'C · ')+'FIRST LIGHT   ›':
+  'CAMPAIGN  '+num(career+1)+(mobile?'':'/18')
  ctx.save();ctx.translate(-dx,dy)
  im('lot',680,400)
  for(let i=1;i<=yard.expansion;i++)im('lot'+i,680+(i===3&&!reduced?Math.sin(clock*.72)*9:0),400+(i===3&&!reduced?Math.sin(clock*1.4)*4:0))
@@ -144,10 +149,11 @@ function streetDraw(){
   big('YARD  '+yard.expansion+'/3',30,246,37,S)
   big('STREAK  '+(yard.rank-1),480,246,37,C,'center');big('JACKPOTS  '+yard.pots,921,246,37,G,'right')
   rect(0,dy+704,w,1430-dy-704,grad(dy+704,1430,'#142f48','#081425'))
-  big(stops[near],32,994,55,c);big('BEST STREAK  '+yard.high,926,993,34,S,'right')
-  label(hints[near],31,1057,33,W,'left','Ui',895)
-  button('playrush',28,1111,445,116,'OVERDRIVE',lime,48)
-  button('campaign',485,1111,445,116,'CAMPAIGN  '+num(career+1),G,44)
+  big(lead?'START HERE':stops[near],32,994,55,lead?G:c)
+  big(lead?'JOB 01 / 18':'BEST STREAK  '+yard.high,926,993,34,S,'right')
+  label(lead?firstTip():hints[near],31,1057,33,W,'left','Ui',895)
+  button('playrush',28,1111,445,116,'OVERDRIVE',opening?B:lime,48)
+  button('campaign',485,1111,445,116,play,G,44)
   button('stop1',28,1243,445,99,'WORKSHOP',B,43);button('stop3',485,1243,445,99,'EXPAND   '+yard.expansion+'/3',B,43)
   button('night',28,1348,445,72,yard.wanted>=0?'MARKET   /   2×':'NIGHT MARKET',pink,36)
   button('garage',485,1348,445,72,yard.tier>=0?'RESUME CUP  ›':'PIT GARAGE  ›',C,37)
@@ -166,14 +172,20 @@ function streetDraw(){
   tool('audio',1179,23,60);tool('help',1262,23,60)
   rect(0,704,1360,96,grad(704,800,'#102b44','#081628'))
   rect(0,704,1360,3,'#375977')
-  big('IRON VALLEY  /  '+badges[near],25,734,26,c,'left',300)
-  label(usingPad()?'Left stick   Walk   •   A   Enter': 'WASD   Walk   •   E   Enter   •   G   Garage',25,771,16,W,'left','Ui',299)
-  button('campaign',340,721,221,64,'CAMPAIGN   '+num(career+1)+'/18',B,28)
-  button('playrush',572,721,214,64,'OVERDRIVE   ›',lime,31)
+  big(lead?'START HERE    /    JOB 01': 'IRON VALLEY  /  '+badges[near],25,734,26,lead?G:c,'left',300)
+  label(lead?firstTip():usingPad()?'Left stick   Walk   •   A   Enter':'WASD   Walk   •   E   Enter   •   G   Garage',25,771,16,W,'left','Ui',299)
+  button('campaign',340,721,221,64,play,opening?G:B,28)
+  button('playrush',572,721,214,64,'OVERDRIVE   ›',opening?B:lime,31)
   button('night',797,721,237,64,yard.wanted>=0?'MARKET   /   2×':'NIGHT MARKET',pink,30)
   button('garage',1045,721,287,64,yard.tier>=0?'RESUME CUP   ›':'PIT GARAGE   ›',C,33)
  }
- if(!shape){freightDock();if(yard.expansion)lineDock()}
+ if(!shape){
+  if(yardFocus==='campaign'){
+   const b=buttons.find(b=>b.id==='campaign')
+   rect(b.x-4,b.y-4,b.w+8,b.h+8,null,W,4,8)
+  }
+  freightDock();if(yard.expansion)lineDock()
+ }
  if(!storageOK||saveRecovered&&clock<9){
   rect(w/2-350,dy+120,700,50,K,R,2,8);label(storageOK?'Recovered a previous save.':'Saving is off. Keep this session open.',w/2,dy+145,26,W,'center')
  }

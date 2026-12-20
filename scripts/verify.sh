@@ -160,6 +160,8 @@ godot_check breakers --path CutForParts --script ../tests/breakers.gd
 cat breakers.log
 godot_check controls --path CutForParts --script ../tests/yard_controls.gd
 cat controls.log
+godot_check first_light --path CutForParts --script ../tests/first_light.gd
+cat first_light.log
 godot_check roster --path CutForParts --script ../tests/roster.gd
 cat roster.log
 godot_check paint --path CutForParts --script ../tests/paint_pack.gd
@@ -181,6 +183,8 @@ test -s build/CutForParts.pck
 godot_check launch --main-pack "$work/build/CutForParts.pck" --quit-after 5
 godot_check packed_roster --main-pack "$work/build/CutForParts.pck" --script "$work/tests/roster.gd"
 cat packed_roster.log
+godot_check packed_intro --main-pack "$work/build/CutForParts.pck" --script "$work/tests/first_light.gd"
+cat packed_intro.log
 godot_check packed_paint --main-pack "$work/build/CutForParts.pck" --script "$work/tests/paint_pack.gd"
 cat packed_paint.log
 godot_check packed_film --main-pack "$work/build/CutForParts.pck" --script "$work/tests/film_ui.gd"

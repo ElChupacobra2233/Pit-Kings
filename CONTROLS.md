@@ -8,7 +8,7 @@ Connect a standard-mapped gamepad. Tap a button, then release it. The control st
 | Salvage | Left and right select an available joint. A cuts. Up and down flip the left and right bumpers. LB and RB pulse the magnet left and right. X opens jobs or gear. B or Start pauses. |
 | Pause | A, B or Start resumes. X opens jobs, gear or contracts. Y returns to the yard. |
 | Relic | Select Restore or Sell with the D-pad, then release and press A. |
-| Job result | A continues or retries. X replays or opens the secondary action. Y opens the garage for fresh parts. B returns to the yard. |
+| Job result | A continues or retries. X replays or opens the secondary action. Y opens the garage for fresh parts. LB opens Gear on a successful job. B returns to the yard. |
 | Dispatch and upgrades | LB and RB change tabs. In Jobs, left and right page, up and down select a job and A starts. In Gear and Expand, select a row then press A. B goes back. |
 | Night Market | LB and RB change tabs. The D-pad selects an unlocked duel or a blueprint. A starts the contract, finds, forges or equips the selected design. B returns to the yard. |
 | Journal and Options | LB opens the journal and RB opens options. Navigate with the D-pad and confirm with A. Y answers the radio. B goes back. Use Enter or a real click to open browser file actions. |

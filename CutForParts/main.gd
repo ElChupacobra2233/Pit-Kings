@@ -125,6 +125,9 @@ var next_job := 0
 var active_levels := [0,0,0]
 var notice := ""
 var sale_value := 0
+var last_trade_pos := Vector2(-500,-500)
+var last_trade_at := -1.0
+const Guide = preload("res://guide.gd")
 var campaign_replay := false
 var lift := 0.0
 var departure := 0.0
@@ -410,6 +413,7 @@ func walk_tick(dt:float) -> void:
 		if stick.length()>.28: direction += stick
 	var previous := walker
 	if direction.length_squared()>0:
+		menu_key=-1
 		destination = Vector2(-1,-1)
 		walking_site = -1
 		walker += direction.limit_length(1)*Vector2(465,230)*dt
@@ -443,17 +447,38 @@ func lot_button(id:int) -> bool:
 	else: return false
 	return true
 
+func introductory_job() -> bool:
+	return next_job==0 and not yard.cleared[0]
+
+func lot_focus(backwards:bool) -> void:
+	var ids := open_buttons().keys()
+	ids.erase(84) # The walking surface is not an action.
+	if introductory_job():
+		ids.erase(92)
+		ids.push_front(92)
+	var index := ids.find(menu_key)
+	if index<0: menu_key=ids.back() if backwards else ids.front()
+	else: menu_key=ids[posmod(index+(-1 if backwards else 1),ids.size())]
+	destination=Vector2(-1,-1)
+	walking_site=-1
+
 func lot_input(e:InputEvent) -> bool:
 	if screen!="lot": return false
 	if e is InputEventKey:
 		var key:int=e.keycode
 		if key in [KEY_UP,KEY_W,KEY_DOWN,KEY_S,KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D]:
-			if e.pressed: keys_down[key]=true
+			if e.pressed:
+				menu_key=-1
+				keys_down[key]=true
 			else: keys_down.erase(key)
 			return true
 		if not e.pressed or e.echo: return true
 		match key:
-			KEY_ENTER,KEY_SPACE,KEY_E: interact()
+			KEY_TAB: lot_focus(e.shift_pressed)
+			KEY_ENTER,KEY_SPACE:
+				if menu_key>=0: activate(menu_key)
+				else: interact()
+			KEY_E: interact()
 			KEY_N: open_night(0)
 			KEY_G: pit_view.garage()
 			KEY_I: office.open(self)
@@ -464,7 +489,10 @@ func lot_input(e:InputEvent) -> bool:
 			KEY_C: run_campaign()
 			KEY_M,KEY_Y,KEY_J: return false
 			KEY_1,KEY_2,KEY_3,KEY_4: move_to_site(key-KEY_1)
-			KEY_ESCAPE: destination=Vector2(-1,-1); walking_site=-1
+			KEY_ESCAPE:
+				destination=Vector2(-1,-1)
+				walking_site=-1
+				menu_key=-1
 		return true
 	if e is InputEventJoypadButton:
 		var directions := {JOY_BUTTON_DPAD_LEFT:KEY_LEFT,JOY_BUTTON_DPAD_RIGHT:KEY_RIGHT,JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN}
@@ -627,7 +655,7 @@ func _process(dt: float) -> void:
 	lift = maxf(lift-dt,0)
 	combo_time=maxf(0,combo_time-dt)
 	jackpot_timer=maxf(0,jackpot_timer-dt)
-	accumulator += dt
+	accumulator += dt*(.25 if Guide.pull_now(self) else 1.0)
 	while accumulator >= STEP:
 		if not rig.done: rig.step(STEP)
 		accumulator -= STEP
@@ -716,6 +744,7 @@ func button_id(p: Vector2) -> int:
 	if p.distance_to(BOARD+Vector2(36,500))<=52: return 10
 	if p.distance_to(BOARD+Vector2(924,500))<=52: return 11
 	var q := p-BOARD
+	if Guide.pull_now(self) and Guide.PULL_RECT.has_point(q): return 10
 	if rig.cuts > 0:
 		for i in rig.parts.size():
 			if rig.selectable(i) and q.distance_to(rig.parts[i].mark) <= 40: return i
@@ -837,6 +866,12 @@ func _input(e: InputEvent) -> void:
 		var id := button_id(hover)
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if id >= 0 else Input.CURSOR_ARROW)
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+			# Both receipt actions sit over another button on the results sheet.
+			if screen in ["ending","result"] and (e.double_click or t-last_trade_at<.36) and last_trade_pos.distance_to(hover)<32:
+				return
+			if screen=="choice" and id in [50,51]:
+				last_trade_at=t
+				last_trade_pos=hover
 			activate(id)
 	if e is InputEventKey and e.pressed and not e.echo:
 		var k: int = e.keycode
@@ -985,16 +1020,20 @@ func panel() -> void:
 		var r := LEFT if i==0 else RIGHT
 		var bg := AQUA if rig.ready and rig.balls.size()>0 else (Color("#1a4954") if rig.ready else Color("#17273a"))
 		var fg := INK if bg == AQUA else (AQUA if rig.ready else FOG)
+		if i==0 and Guide.pull_now(self):
+			bg=GOLD
+			fg=INK
 		button(r,"A    LEFT" if i==0 else "RIGHT    D",10+i,bg,fg,24)
 		var pt := Vector2(r.position.x+19 if i==0 else r.end.x-19,r.get_center().y)
 		var dir := 1 if i==0 else -1
 		draw_polyline(PackedVector2Array([pt+Vector2(8*dir,-8),pt,pt+Vector2(8*dir,8)]),fg,4,true)
 	var hint := "Cut a numbered joint. Flip a bumper to steer parts into a side bin. Pulse the magnet during a fall."
 	if active_levels!=equipped_levels(): hint = "New tools will be equipped on your next run. Retry to use them now."
+	elif not rig.rush: hint = Guide.hint(self)
 	elif rig.balls.size()>0 and rig.ready:
 		hint = "Pulse now to pull parts away from the shredder. "
 		hint += "The auto sorter can rescue a missed drop." if rig.rescues>0 else "Click a bumper to change its angle."
-	elif not rig.ready: hint = "You can still steer falling parts. Click a bumper to change its angle, or press Q or E."
+	elif not rig.ready and not rig.balls.is_empty(): hint = "Flip a bumper with Q or E to steer the drop."
 	elif boss_match():
 		hint = "Cut both armor joints before the core. Catch the exposed core in a side bin."
 		if armor_left()==0: hint = "The core is exposed. Cut joint %d and steer it into a side bin."%(rig.core+1)
@@ -1129,7 +1168,11 @@ func draw_bot() -> void:
 			if i==rig.core: caption="LOCKED" if armor_left()>0 else "CORE"
 			plate(Rect2(p+Vector2(-39,25),Vector2(78,26)),INK)
 			text(p.x,p.y+45,caption,18,col,TITLE,1)
-		if target: diamond(p+Vector2(19,-19),9,GOLD)
+		if target:
+			diamond(p+Vector2(19,-19),9,GOLD)
+			if i==3 and introductory_job():
+				plate(Rect2(p+Vector2(-45,29),Vector2(90,27)),GOLD)
+				text(p.x,p.y+49,"CUT  4",20,INK,TITLE,1)
 		if fuse:
 			draw_arc(p,30.0+sin(t*7.0)*3,0,TAU,36,NEON,2.5,true)
 			plate(Rect2(p+Vector2(-34,27),Vector2(68,27)),INK)
@@ -1238,6 +1281,10 @@ func playfield() -> void:
 		draw_circle(p,1.5,Color(GOLD,.35+.17*cos(i+t)),true,-1,true)
 	draw_bot()
 	obstacles()
+	if Guide.pull_now(self):
+		button(Guide.PULL_RECT,"       PULL LEFT",10,GOLD,INK,27)
+		for px in [249,262]:
+			draw_polyline(PackedVector2Array([Vector2(px+7,402),Vector2(px-3,414),Vector2(px+7,426)]),INK,5,true)
 	for ball in rig.balls:
 		var id: int = ball.id
 		var k := .5 if ball.combo else .68
@@ -1463,13 +1510,14 @@ func dialogue() -> void:
 		if rig.won:
 			note = "Sold %s for $%d."%[yard.relics[order.relic].name,sale_value] if sale_value else "%s restored."%yard.relics[order.relic].building
 		elif not rig.captured: note = "The crew still needs the %s."%part_name(rig.needed).to_lower()
-		else: note = "You saved the part. Find $%d more on the next run."%(order.target-rig.score)
+		else: note = "You caught the part but fell $%d short."%(order.target-rig.score)
 		text(680,410,note,20,SNOW,UI,1,570)
 		var haul: Array = []
 		for piece in rig.caught: haul.append(part_name(piece))
 		text(680,450,"No parts recovered" if haul.is_empty() else "Salvaged   ·   "+"  +  ".join(haul),17,FOG,UI,1,572)
 		var foot := "Wallet    $%d      /      Town    %d of 6"%( [yard.cash,yard.count()] )
 		if yard.cleared.count(true)==18 and not yard.complete(): foot = "Replay orders with a gold diamond to finish the town."
+		if not rig.won: foot=Guide.retry(self)
 		text(680,501,foot,18,AQUA if rig.won else FOG,UI,1,570)
 		if rig.won:
 			button(AGAIN,"RETRY",41)
@@ -1530,20 +1578,25 @@ func draw_lot() -> void:
 		text(x,40,["WALLET","STREAK","YARD BONUS"][i],17,FOG,TITLE)
 		var amount:String = ["$%d"%yard.cash,"%d   /   %d BEST"%[yard.rank-1,yard.high],"+%d%%"%(yard.expansion*25)][i]
 		text(x,76,amount,30,[GOLD,NEON,SNOW,AQUA][i],TITLE,0,127)
-	button(office.OPEN,"I    JOURNAL",500,GOLD,INK,22)
+	button(office.OPEN,"I    JOURNAL",500,STEEL if introductory_job() else GOLD,SNOW if introductory_job() else INK,22)
 	button(HUB_MOTION,"F2    MOTION    /    "+("LOW" if reduced else "FULL"),94,STEEL,AQUA,20)
 	button(HUB_SOUND,"M    MUTED" if muted else "M    AUDIO",22,STEEL,SNOW,20)
 	box(0,704,1360,96,INK)
 	box(0,704,1360,2,STEEL)
-	button(HUB_RUSH,"PLAY OVERDRIVE",91,NEON,INK,26)
-	button(HUB_STORY,"CAMPAIGN    %02d / 18"%(next_job+1),92,GOLD,INK,23)
+	var first := introductory_job()
+	button(HUB_RUSH,"PLAY OVERDRIVE",91,STEEL if first else NEON,SNOW if first else INK,26)
+	button(HUB_STORY,"C    FIRST LIGHT" if first else "CAMPAIGN    %02d / 18"%(next_job+1),92,GOLD,INK,23)
 	var nearest := nearest_site()
 	var action:String = ["Start a chain reaction","Upgrade your tools","Choose a campaign order","Expand your yard"][nearest]
 	if walking_site>=0: action = "Walking to "+HUB_SITES[walking_site].to_lower()
 	button(HUB_MARKET,"N   MARKET   /   2X BOUNTY" if yard.wanted>=0 else "N    NIGHT MARKET",200,NIGHT_PINK,INK,24)
 	button(HUB_PIT,"G    GARAGE  /  PIT KINGS" if yard.tier<0 else "G    RESUME CUP    %d / 3"%(yard.bout+1),300,AQUA,INK,24)
-	text(1004,745,action.to_upper(),23,SNOW,TITLE,0,331)
-	text(1004,775,"WASD   Walk    ·    E   Enter    ·    LB   Pit    ·    RB   Market",15,FOG,UI,0,331)
+	if first and not walking and walking_site<0 and menu_key in [-1,92]:
+		text(1004,745,"START HERE    /    FIRST LIGHT",22,GOLD,TITLE,0,331)
+		text(1004,775,"C   or   pad Y      ·      WASD   Walk      ·      E   Enter",15,FOG,UI,0,331)
+	else:
+		text(1004,745,action.to_upper(),23,SNOW,TITLE,0,331)
+		text(1004,775,"WASD   Walk    ·    E   Enter    ·    LB   Pit    ·    RB   Market",15,FOG,UI,0,331)
 	if screen=="lot":
 		freight.Layout.dock(self,freight)
 		if yard.expansion: workshop.Layout.dock(self,workshop)
