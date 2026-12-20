@@ -4,11 +4,20 @@ extends SceneTree
 
 const FPS := 30
 const BEAT := 12 # Scrap Circuit, 150 BPM.
-const FRAMES := 96 * BEAT
+const FRAMES := 104 * BEAT
 const SIZE := Vector2i(1836, 1080)
+const STILLS := {
+	8: "01-Lot", 51: "02-Signal-Ox", 106: "03-Chain", 139: "04-Jackpot",
+	200: "05-Haul", 323: "06-Ice-Jack", 441: "07-Target", 516: "08-Claw",
+	623: "09-Knockout", 664: "10-Viper", 731: "11-Ox", 819: "12-Champion",
+	893: "13-Weld", 987: "14-Ice-Viper", 1094: "15-Bay", 1122: "16-Rematch",
+	1187: "17-Payback", 1226: "18-Finale"
+}
+
 var game
 var pit
 var out := ""
+var stills := ""
 var encoder := {}
 var frame := 0
 var voice := 0
@@ -19,6 +28,7 @@ var failures := 0
 func _initialize():
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="): out = arg.trim_prefix("--capture=")
+		if arg.begins_with("--stills="): stills = arg.trim_prefix("--stills=")
 	run.call_deferred()
 
 func check(ok: bool, context: String):
@@ -76,12 +86,14 @@ func skip(ticks: int):
 	advance(ticks)
 	voice = game.sound_id
 
-func take(beat: int, ticks := 4):
+func take(beat: float, ticks := 4):
 	check(frame < beat * BEAT, "Non-increasing edit point")
 	while frame < beat * BEAT:
 		advance(ticks)
-		if not encoder.is_empty():
-			sounds()
+		var record := not encoder.is_empty()
+		var still := not stills.is_empty() and STILLS.has(frame)
+		if record: sounds()
+		if record or still:
 			await RenderingServer.frame_post_draw
 			var image := root.get_texture().get_image()
 			if image.get_size() != SIZE:
@@ -90,14 +102,17 @@ func take(beat: int, ticks := 4):
 				return
 			if image.get_format() != Image.FORMAT_RGBA8:
 				image.convert(Image.FORMAT_RGBA8)
-			if not encoder.stdio.store_buffer(image.get_data()):
+			if still:
+				var path := stills.path_join(STILLS[frame] + ".png")
+				check(image.save_png(path) == OK, "Could not save " + path)
+			if record and not encoder.stdio.store_buffer(image.get_data()):
 				check(false, "FFmpeg pipe closed unexpectedly")
 				quit(1)
 				return
 		frame += 1
+		if frame % (4 * FPS) == 0 or frame == FRAMES:
+			print("Showcase %d/%d  %s  $%d" % [frame, FRAMES, game.screen, game.yard.cash])
 	check(game.storage_ok, "Profile write failed")
-	if beat % 4 == 0:
-		print("Showcase %d/%d  %s  $%d" % [frame, FRAMES, game.screen, game.yard.cash])
 
 func off_camera(moves: Array):
 	for number in moves:
@@ -206,10 +221,10 @@ func run():
 	await take(74)
 	key(KEY_R)
 	await take(76)
-	check(game.yard.spares.back().condition == 100, "Restored duplicate")
+	check(game.yard.spares.back().condition == 100 and game.yard.cash == 1887, "Restored duplicate")
 	key(KEY_S)
 	await take(79)
-	check(game.yard.spares.size() == 1 and game.yard.cash > 1910, "Sold duplicate")
+	check(game.yard.spares.size() == 1 and game.yard.cash == 1967, "Sold duplicate")
 	key(KEY_ESCAPE)
 	check(game.pit_view.slot == 3, "Garage opens on recovered slot")
 	await take(80)
@@ -219,6 +234,29 @@ func run():
 	await take(84)
 	check(game.yard.fit == [2,3,2,3], "Ice Viper equipment")
 
+	# Name the rebuilt fighter and keep it in bay one for the rematch.
+	key(KEY_B)
+	button(362, false)
+	await take(85)
+	key(KEY_N)
+	await take(85.5)
+	var tag := "PAYBACK"
+	for i in tag.length():
+		key(tag.unicode_at(i))
+		await take(85.75 + .25 * i)
+	await take(88)
+	key(KEY_ENTER)
+	button(367, false)
+	await take(89)
+	button(367)
+	button(373, false)
+	await take(90)
+	button(373)
+	await take(92)
+	var saved: Dictionary = game.yard.builds[0]
+	check(saved.get("paint") == 4 and saved.get("callsign") == tag and saved.get("fit") == [2,3,2,3], "Saved Afterglow build")
+	key(KEY_ESCAPE)
+
 	# Defeat Tin Lizzy again before facing the original owner of the claw.
 	key(KEY_Q)
 	key(KEY_T)
@@ -226,15 +264,16 @@ func run():
 	check(pit.won and game.yard.bout == 1, "Qualified for rematch")
 	button(335)
 	key(KEY_T)
-	await take(86)
+	await take(94)
 	key(KEY_3)
-	await take(89)
+	await take(97)
 	key(KEY_1)
-	await take(92)
+	await take(100)
 	off_camera([2,1])
 	key(KEY_4)
-	await take(93)
-	await take(96, 2)
+	await take(101)
+	await take(104, 2)
+	check(game.pit_view.callsign() == tag and game.yard.paint == 4, "Rematch build identity")
 	check(pit.won and pit.enemy.name == "Ratchet" and pit.severed == 2 and game.yard.bout == 2, "Won rematch using Viper claw")
 	check(frame == FRAMES, "Unexpected runtime")
 

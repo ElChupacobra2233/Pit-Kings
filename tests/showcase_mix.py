@@ -22,17 +22,19 @@ def read(path):
 
 
 def score(audio):
-    # Repeat the four-bar answer once. The half-time section then falls on
-    # the podium and workshop, and the final lift leads into the rematch.
+    # Repeat the four-bar answer, then two F-sharp minor bars of the pit
+    # break. Rejoin the final lift just as we enter the fighter roster.
     theme = read(audio / "arena.wav")
     bar = int(1.6 * RATE)
     assert len(theme) == 20 * bar
-    join = 12 * bar
     blend = RATE // 50
-    music = np.concatenate((theme[:join], theme[8 * bar:]))
     ramp = np.linspace(0, 1, blend)
-    music[join-blend:join] *= 1 - ramp
-    music[join-blend:join] += theme[8 * bar-blend:8 * bar] * ramp
+    music = theme[:12 * bar].copy()
+    for first, last in [(8, 14), (12, 20)]:
+        start = first * bar
+        music[-blend:] *= 1 - ramp
+        music[-blend:] += theme[start-blend:start] * ramp
+        music = np.concatenate((music, theme[start:last * bar]))
     return music
 
 

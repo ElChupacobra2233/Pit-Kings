@@ -1,14 +1,24 @@
 #!/usr/bin/env bash
 # Create a 1080p30 trailer from one deterministic, isolated native playthrough.
-# Usage: bash scripts/showcase.sh [build/Pit-Kings.mp4]  or  --check
+# Requires Godot 4.8 and Python 3. Use Xvfb on a displayless Linux host.
+# Movie capture also needs FFmpeg with libx264, ffprobe, NumPy and SciPy.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
+usage='Usage: bash scripts/showcase.sh [output.mp4 | --check | --stills directory]'
+mode=movie
 output=${1:-"$root/build/Pit-Kings.mp4"}
+case "$output" in
+  --check) mode=check ;;
+  --stills) mode=stills; output=${2:?"$usage"} ;;
+  --help|-h) echo "$usage"; exit 0 ;;
+  *.mp4) ;;
+  *) echo "$usage" >&2; exit 2 ;;
+esac
 case "$(godot --version)" in
   4.8.*) ;;
   *) echo 'Use Godot 4.8.' >&2; exit 1 ;;
 esac
-if [[ $output != --check ]]; then
+if [[ $mode == movie ]]; then
   command -v ffmpeg >/dev/null
   command -v ffprobe >/dev/null
   python3 -c 'import numpy, scipy'
@@ -35,8 +45,12 @@ if ! godot --headless --path "$project" --import > "$work/import.log" 2>&1 || gr
   exit 1
 fi
 godot --headless --path "$project" --script ../showcase.gd 2>&1 | tee "$work/check.log"
-grep -q 'Showcase 1152 frames. 0 failures.' "$work/check.log"
-if [[ $output == --check ]]; then exit 0; fi
+check_run() {
+  if grep -Eq 'SCRIPT ERROR|ERROR:' "$1"; then exit 1; fi
+  grep -Fq 'Showcase 1248 frames. 0 failures.' "$1"
+}
+check_run "$work/check.log"
+if [[ $mode == check ]]; then exit 0; fi
 
 # A graphical display is required. Xvfb also works with Mesa software rendering.
 display=()
@@ -44,20 +58,36 @@ if command -v xvfb-run >/dev/null; then
   display=(xvfb-run -a -n 96 -s '-screen 0 1920x1080x24')
   export LP_NUM_THREADS=2
 fi
+capture="--capture=$work"
+if [[ $mode == stills ]]; then
+  mkdir "$work/stills"
+  capture="--stills=$work/stills"
+fi
 "${display[@]}" godot --path "$project" --resolution 1836x1080 --audio-driver Dummy \
-  --fixed-fps 30 --script ../showcase.gd -- --capture="$work" 2>&1 | tee "$work/capture.log"
-if grep -Eq 'SCRIPT ERROR|ERROR:' "$work/capture.log"; then exit 1; fi
+  --fixed-fps 30 --script ../showcase.gd -- "$capture" 2>&1 | tee "$work/capture.log"
+check_run "$work/capture.log"
+if [[ $mode == stills ]]; then
+  images=("$work/stills/"*.png)
+  [[ ${#images[@]} == 18 ]]
+  mkdir -p "$output"
+  cp "${images[@]}" "$output/"
+  printf 'Captured 18 native PNGs in %s\n' "$output"
+  exit 0
+fi
 python3 "$root/tests/showcase_mix.py" "$project/audio" "$work/events.json" "$work/mix.wav"
 ffmpeg -loglevel error -y -i "$work/picture.mp4" -i "$work/mix.wav" -c:v copy \
-  -c:a aac -b:a 192k -metadata title='Cut for Parts • Pit Kings' -movflags +faststart "$work/film.mp4"
+  -bsf:v 'h264_metadata=sample_aspect_ratio=1/1:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1' \
+  -aspect 16:9 -c:a aac -b:a 192k -metadata title='Cut for Parts • Pit Kings' -movflags +faststart "$work/film.mp4"
 ffmpeg -v error -threads 2 -xerror -i "$work/film.mp4" -f null -
 ffprobe -v error -show_streams -of json "$work/film.mp4" | python3 -c '
 import json, sys
 video, audio = json.load(sys.stdin)["streams"]
 assert (video["codec_name"], video["width"], video["height"]) == ("h264",1920,1080)
-assert video["avg_frame_rate"] == "30/1" and int(video["nb_frames"]) == 1152
-assert audio["codec_name"] == "aac" and audio["channels"] == 2
-assert all(abs(float(s["duration"])-38.4) < .033 for s in (audio, video))
+assert video["avg_frame_rate"] == "30/1" and int(video["nb_frames"]) == 1248
+assert video["display_aspect_ratio"] == "16:9" and video["pix_fmt"] == "yuv420p"
+assert all(video[tag] == "bt709" for tag in ("color_space", "color_transfer", "color_primaries"))
+assert (audio["codec_name"], audio["channels"], audio["sample_rate"]) == ("aac", 2, "48000")
+assert all(abs(float(s["duration"])-41.6) < .033 for s in (audio, video))
 '
 mv "$work/film.mp4" "$output"
 printf 'Verified native showcase at %s\n' "$output"
