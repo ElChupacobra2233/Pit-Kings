@@ -34,7 +34,7 @@ function openLine(){
   enterStation(3);notice='Build the conveyor to open your sorting line.';noticeEnd=clock+4;ann(notice);return
  }
  shape='line';noticeEnd=0
- lineDesk={page:'workshop',selection:lineSuggest(),cursor:-1,focus:-1,ticket:null,ignoreSpend:0,
+ lineDesk={page:'workshop',selection:lineSuggest(),cursor:-1,focus:-1,ticket:null,ignoreSpend:0,ignoreConfirm:0,
   tip:'',tipEnd:0,elapsed:0,pressed:9,gateTime:[3,3],previousDrop:-1,
   delivery:yard.delivery?.gain?yard.delivery:null}
  yard.delivery={}
@@ -93,9 +93,12 @@ function lineBrowse(dir){
  d.focus=3
  fx('toggle');lineDescribe()
 }
-function lineReturn(){
+function lineReturn(confirmed=false){
  const d=lineDesk
  if(d.page==='catalogue'||d.page==='priority')d.ignoreSpend=performance.now()+400
+ // A quick second A / Enter after selecting a blueprint or a priority
+ // would otherwise authorize Fabricate on the newly revealed screen.
+ d.ignoreConfirm=confirmed?d.ignoreSpend:0
  if(d.page==='receipt'&&!d.ticket.project)d.selection=lineSuggest()
  d.page='workshop';d.ticket=null;d.focus=-1;d.tipEnd=0;fx('toggle');ann(lineReport())
 }
@@ -110,7 +113,7 @@ function lineAuto(i){
  if(yard.set_auto(lineModes[i],...(i===3?socket:[]))){
   save();lineDesk.gateTime=[0,0]
  }
- lineReturn()
+ lineReturn(true)
 }
 function lineBuy(project){
  const d=lineDesk,slot=lineSocket(d.selection),q=project?yard.project_quote():yard.recipe(...slot)
@@ -137,7 +140,7 @@ function lineAction(id){
  }else if(d.page==='catalogue'){
   if(/^socket([0-9]|1[0-9]|2[0-7])$/.test(id)){
    d.selection=Number(id.slice(6))
-   lineReturn();d.focus=3;lineDescribe()
+   lineReturn(true);d.focus=3;lineDescribe()
   }
  }else if(d.page==='priority'){
   if(/^choose[0-3]$/.test(id))lineAuto(Number(id.at(-1)))
@@ -164,8 +167,9 @@ function lineAction(id){
   fx('toggle');ann('Gate control. Manual, balance, finish Airlift or focus on '+lineName(d.selection)+'.')
  }
 }
-function lineKey(k){
+function lineKey(k,pressedAt=performance.now()){
  const d=lineDesk,ok=['enter',' '].includes(k)
+ if(ok&&d.page==='workshop'&&pressedAt<d.ignoreConfirm)return
  if(['escape','f','l'].includes(k))return act('sortBack')
  if(k==='m')return act('audio')
  if(d.page==='catalogue'){

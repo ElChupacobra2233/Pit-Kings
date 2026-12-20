@@ -28,6 +28,7 @@ var pressed := 9.0
 var tip := ""
 var tip_time := 0.0
 var ignore_spend_until := 0.0
+var selector_confirmed := false
 var auto_cursor := 0
 var pad := false
 var automatic := false
@@ -190,7 +191,7 @@ func priority(ui,i:int) -> void:
 		ui.save_profile()
 		tip_time=0.0
 		gate_time=[0.0,0.0]
-	return_to_line(ui)
+	return_to_line(ui,true)
 
 func buy(ui,project:bool) -> void:
 	var y=ui.yard
@@ -218,9 +219,11 @@ func buy(ui,project:bool) -> void:
 	pressed=0.0
 	ui.sound("tinready" if project and y.line.stage==3 else "stamp")
 
-func return_to_line(ui) -> void:
+func return_to_line(ui,confirmed:=false) -> void:
 	# Protect the press and switches revealed under an overlapping selector.
-	# Keyboard commands keep their own one-press semantics.
+	# Returning via A, Space or Enter must not repeat into Fabricate.
+	# Back / cancel still permits an immediate deliberate purchase.
+	selector_confirmed=confirmed
 	if page in ["priority","catalogue"]: ignore_spend_until=ui.t+.4
 	if page=="receipt" and not ticket.project: selection=suggest(ui.yard)
 	page="workshop"
@@ -238,7 +241,7 @@ func activate(ui,id:int) -> void:
 		else: return_to_line(ui)
 	elif id>=740:
 		selection=id-740
-		return_to_line(ui)
+		return_to_line(ui,true)
 		focus=3
 	elif id in [714,715]:
 		if id==715 and not ticket.project:
@@ -315,6 +318,8 @@ func input(ui,e:InputEvent) -> bool:
 	elif page=="receipt":
 		if k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]: activate(ui,715)
 	else:
+		if selector_confirmed and ui.t<ignore_spend_until and k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+			return true
 		match k:
 			KEY_X: activate(ui,712)
 			KEY_T: activate(ui,713)

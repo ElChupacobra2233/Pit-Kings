@@ -1165,7 +1165,7 @@ window.addEventListener('keydown',e=>{
  if(shape==='office'){e.preventDefault();officeKey(k,e.shiftKey);return}
  if(k==='f2'&&shape!=='arena'){e.preventDefault();act('motion');return}
  if(shape==='freight'){e.preventDefault();freightKey(k);return}
- if(shape==='line'){e.preventDefault();lineKey(k);return}
+ if(shape==='line'){e.preventDefault();lineKey(k,e.timeStamp);return}
  if(shape==='roll'){e.preventDefault();rollKey(k,e.shiftKey);return}
  if(shape==='terminus'){e.preventDefault();terminusKey(k,e.shiftKey);return}
  if(shape==='reunion'){e.preventDefault();reunionKey(k);return}

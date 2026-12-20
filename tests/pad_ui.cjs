@@ -288,8 +288,16 @@ async function exercise(browser,url,mobile){
  await check("lineDesk.page==='catalogue'&&lineDesk.cursor==="+(mobile?14:17))
  await press('LEFT DOWN')
  assert.equal(await read('lineDesk.cursor'),mobile?17:14)
- await drive("press('UP');held('A');repeat(10);held()")
+ // Use a controlled clock for the close double press, even on software GPUs.
+ await drive(`const now=performance.now,origin=now.call(performance)
+  try{
+   performance.now=()=>origin
+   press('UP');held('A');repeat(10);held()
+   performance.now=()=>origin+108
+   press('A')
+  }finally{performance.now=now}`)
  await check("lineDesk.page==='workshop'&&lineDesk.selection===13&&yard.cash===6000")
+ await wait('performance.now()>=lineDesk.ignoreConfirm')
  await drive("held('A');repeat(10);held()")
  await check("lineDesk.page==='receipt'&&yard.rack[1][3]&&yard.cash===5850")
  await drive("press('B');held('Y');repeat(10);held()")

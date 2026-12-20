@@ -17,7 +17,12 @@ module.exports=async({read,check,keys,reload,click,shot,mobile,step,wait})=>{
   await read('clock+=.8;draw()')
   for(const i of order){await click('cut'+i);await step(780)}
   await check('over&&g.won&&g.settled')
-  if(await read('yard.pending>=0'))await click('install')
+  if(await read('yard.pending>=0')){
+   await click('install')
+   // Yard appears under Restore. A second touch in the same position is
+   // deliberately consumed for 350 ms, even when the test skips the reveal.
+   await wait('!relicTap||performance.now()-relicTap.at>=350')
+  }
   else await read('clock+=3;frame(performance.now())')
   await click('home')
   await check("street&&!shape")
@@ -54,9 +59,18 @@ module.exports=async({read,check,keys,reload,click,shot,mobile,step,wait})=>{
  await shot('arm-ready')
  await click('plans');await shot('blueprints')
  await click('socket14')
- await click('makeSocket')
+ // A delayed renderer should not change the simulated time of contact.
+ await read(`{
+  const b=buttons.find(b=>b.id==='makeSocket'),r=canvas.getBoundingClientRect()
+  const tap=new PointerEvent('pointerdown',{clientX:r.x+(b.x+b.w/2)*r.width/w,clientY:r.y+(b.y+b.h/2)*r.height/h})
+  Object.defineProperty(tap,'timeStamp',{value:lineDesk.ignoreSpend-232})
+  canvas.dispatchEvent(tap)
+ }`)
  await check("lineDesk.page==='workshop'&&yard.cash===2665")
  const oldFit=await read('yard.fit')
+ await read("lineKey('enter',lineDesk.ignoreConfirm-200);lineKey(' ',lineDesk.ignoreConfirm-1)")
+ await check("lineDesk.page==='workshop'&&yard.cash===2665&&!yard.rack[2][3]")
+ await wait('performance.now()>=lineDesk.ignoreSpend')
  await advance(175)
  await keys('1','Enter','y')
  await check("lineDesk.page==='receipt'&&yard.rack[2][3]&&yard.line.stock.join('')==='02'&&yard.cash===2515")

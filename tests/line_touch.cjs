@@ -69,7 +69,10 @@ async function test(browser,url){
   await check('over&&g.won&&g.settled')
   await resume()
   if(await read('g.rush'))await wait("shape==='rushResult'")
-  else await tap(await read("yard.installed[yard.pending]?'sell':'install'"))
+  else{
+   await tap(await read("yard.installed[yard.pending]?'sell':'install'"))
+   await wait('!relicTap||performance.now()-relicTap.at>=350')
+  }
   await tap('home')
  }
  async function job(i){
