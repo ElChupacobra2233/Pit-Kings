@@ -29,6 +29,9 @@ var gear: Array
 var relics: Array
 var rack: Array = []
 var fit: Array = []
+var callsign := ""
+var paint := 0
+var builds: Array = []
 var fresh: Array = []
 var cups: Array = []
 var tier: int = -1
@@ -119,6 +122,12 @@ func restore(data: Dictionary) -> void:
     for slot in 4:
         var family := _whole(_array_item(data.get("fit"),slot))
         fit.append(family if family>=0 and family<7 and rack[slot][family] else 0)
+    var tag = _callsign(data.get("callsign"))
+    callsign = "" if tag == null else tag
+    paint = _whole(data.get("paint"))
+    if paint < 0 or paint > 5: paint = 0
+    builds = []
+    for i in 3: builds.append(_preset(_array_item(data.get("builds"),i)))
     cups = []
     for i in 3:
         var count_won := maxi(0,_whole(_array_item(data.get("cups"),i)))
@@ -135,6 +144,7 @@ func restore(data: Dictionary) -> void:
 
 func dump() -> Dictionary:
     return {"spares":spares.duplicate(true),"spare_serial":spare_serial,
+        "callsign":callsign,"paint":paint,"builds":builds.duplicate(true),
         "rack":rack.duplicate(true),"fit":fit.duplicate(),"cups":cups.duplicate(),"tier":tier,"bout":bout,
         "wins":wins.duplicate(),"built":built.duplicate(),"deal":deal,"mod":mod,"wanted":wanted,
         "seed":seed,"rank":rank,"high":high,"expansion":expansion,"spins":spins,"pots":pots,
@@ -145,6 +155,56 @@ func mount(slot: int, family: int) -> bool:
     if tier != -1 or pending != -1 or slot < 0 or slot >= 4 or family < 0 or family >= 7: return false
     if not rack[slot][family]: return false
     fit[slot] = family
+    return true
+
+# Empty selects the automatic ring name. Check the original characters before
+# uppercasing so non-ASCII input cannot expand into a different valid name.
+func _callsign(value):
+    if not value is String: return null
+    for c in value:
+        if not "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -".contains(c): return null
+    var tag: String = value.strip_edges().to_upper()
+    return tag if tag.length() <= 14 else null
+
+func brand(value, color) -> bool:
+    if tier != -1 or pending != -1: return false
+    var tag = _callsign(value)
+    var shade := _whole(color,-1)
+    if tag == null or shade < 0 or shade > 5: return false
+    callsign = tag
+    paint = shade
+    return true
+
+# Presets reference only permanent unlocks. Revalidate the whole build before
+# applying any slot, and keep independent arrays for each bay and active fit.
+func _preset(source) -> Dictionary:
+    if not source is Dictionary or not source.get("fit") is Array or source.fit.size()!=4: return {}
+    var tag = _callsign(source.get("callsign"))
+    var shade := _whole(source.get("paint"),-1)
+    if tag == null or shade < 0 or shade > 5: return {}
+    var parts := []
+    for slot in 4:
+        var family := _whole(source.fit[slot],-1)
+        if family < 0 or family >= 7 or not rack[slot][family]: return {}
+        parts.append(family)
+    return {"fit":parts,"callsign":tag,"paint":shade}
+
+func store_build(index) -> bool:
+    var i := _whole(index,-1)
+    if tier != -1 or pending != -1 or i < 0 or i >= 3: return false
+    var saved := _preset({"fit":fit,"callsign":callsign,"paint":paint})
+    if saved.is_empty(): return false
+    builds[i] = saved
+    return true
+
+func load_build(index) -> bool:
+    var i := _whole(index,-1)
+    if tier != -1 or pending != -1 or i < 0 or i >= 3: return false
+    var saved := _preset(builds[i])
+    if saved.is_empty(): return false
+    fit = saved.fit
+    callsign = saved.callsign
+    paint = saved.paint
     return true
 
 func cup_open(i: int) -> bool:

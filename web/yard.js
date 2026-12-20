@@ -40,6 +40,9 @@ class Yard{
    const f=Array.isArray(data.fit)?data.fit[s]:0
    return Number.isInteger(f)&&this.rack[s][f]===true?f:0
   })
+  this.callsign=this._callsign(data.callsign)??''
+  this.paint=Number.isInteger(data.paint)&&data.paint>=0&&data.paint<=5?data.paint:0
+  this.builds=vector('builds',3,b=>this._preset(b))
   this.cups=vector('cups',3,n=>Number.isSafeInteger(n)&&n>0?n:0)
   for(let i=1;i<3;i++)if(!this.cups[i-1])this.cups[i]=0
   this.retire()
@@ -54,12 +57,53 @@ class Yard{
   const {rank,high,seed,expansion,spins,pots}=this
   const {wanted,mod,deal}=this
   return {spares:this.spares.map(p=>({...p})),spare_serial:this.spare_serial,
+   callsign:this.callsign,paint:this.paint,builds:this.builds.map(b=>b.fit?{...b,fit:[...b.fit]}:{}),
    rack:this.rack.map(row=>row.slice()),fit:[...this.fit],cups:[...this.cups],tier:this.tier,bout:this.bout,
    wins:[...this.wins],built:[...this.built],wanted,mod,deal,rank,high,seed,expansion,spins,pots,cash,unlocked,pending,levels:[...levels],cleared:[...cleared],best:[...best],installed:[...installed],seen:[...seen]}
  }
  mount(slot,family){
   if(this.tier!==-1||this.pending!==-1||!Number.isInteger(slot)||!Number.isInteger(family)||this.rack[slot]?.[family]!==true)return false
   this.fit[slot]=family
+  return true
+ }
+ // Empty selects the automatic ring name. Check the original characters before
+ // uppercasing so non-ASCII input cannot expand into a different valid name.
+ _callsign(value){
+  if(typeof value!=='string'||/[^A-Za-z0-9 -]/.test(value))return null
+  const tag=value.trim().toUpperCase()
+  return tag.length<=14?tag:null
+ }
+ brand(value,paint){
+  if(this.tier!==-1||this.pending!==-1)return false
+  const tag=this._callsign(value)
+  if(tag===null||!Number.isInteger(paint)||paint<0||paint>5)return false
+  this.callsign=tag;this.paint=paint
+  return true
+ }
+ // Presets reference only permanent unlocks. Revalidate the whole build before
+ // applying any slot, and keep independent arrays for each bay and active fit.
+ _preset(source){
+  if(!Array.isArray(source?.fit)||source.fit.length!==4)return {}
+  const {fit,paint}=source,callsign=this._callsign(source.callsign)
+  if(callsign===null||!Number.isInteger(paint)||paint<0||paint>5)return {}
+  for(let slot=0;slot<4;slot++){
+   const family=fit[slot]
+   if(!Number.isInteger(family)||this.rack[slot][family]!==true)return {}
+  }
+  return {fit:[...fit],callsign,paint}
+ }
+ store_build(i){
+  if(this.tier!==-1||this.pending!==-1||!Number.isInteger(i)||i<0||i>=3)return false
+  const saved=this._preset(this)
+  if(!saved.fit)return false
+  this.builds[i]=saved
+  return true
+ }
+ load_build(i){
+  if(this.tier!==-1||this.pending!==-1||!Number.isInteger(i)||i<0||i>=3)return false
+  const saved=this._preset(this.builds[i])
+  if(!saved.fit)return false
+  this.fit=saved.fit;this.callsign=saved.callsign;this.paint=saved.paint
   return true
  }
  cup_open(i){return Number.isInteger(i)&&i>=0&&i<3&&(i===0||this.cups[i-1]>0)}
