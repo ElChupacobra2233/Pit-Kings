@@ -78,7 +78,7 @@ func go():
 	for k in ["lot","lot1","lot2","lot3","viper_head","viper_arm","viper_body","viper_claw","viper_motor"]:
 		check(m.sprites.has(k),"Missing art "+k)
 	for i in 7: check(m.sprites.has("worker%d"%i),"Missing walk frame %d"%i)
-	for k in ["step","chain","jackpot","expand","roar","unlock","plan","forge","punch","smash","guard","bell","champ"]:
+	for k in ["sever","weld","crash","step","chain","jackpot","expand","roar","unlock","plan","forge","punch","smash","guard","bell","champ"]:
 		check(m.clips.has(k),"Missing sound "+k)
 	for k in ["yard","rush","titans","arena"]: check(ResourceLoader.exists("res://audio/"+k+".wav"),"Missing music "+k)
 	check(m.screen=="lot" and m.nearest_site()==0,"Fresh start in the scrapyard")

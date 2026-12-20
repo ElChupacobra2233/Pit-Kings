@@ -95,6 +95,7 @@ var clips := {}
 var voices: Array[AudioStreamPlayer] = []
 var sound_id := 0
 var muted := false
+var reduced := false
 var profile := ConfigFile.new()
 var accumulator := 0.0
 var t := 0.0
@@ -138,7 +139,7 @@ func _ready() -> void:
 		for k in ["head","body","motor","arm","claw","shell"]: load_art("boss%d_%s"%[i,k])
 	create_night_cards()
 	pit_view=preload("res://pit_view.gd").new(self)
-	for key in ["bell","punch","smash","guard","champ","roar","unlock","plan","forge","cut","pulse","hit","bank","crunch","toggle","win","miss","buy","sell","install","train","chain","jackpot","step","expand"]:
+	for key in ["sever","weld","crash","bell","punch","smash","guard","champ","roar","unlock","plan","forge","cut","pulse","hit","bank","crunch","toggle","win","miss","buy","sell","install","train","chain","jackpot","step","expand"]:
 		var path = "res://audio/" + key + ".wav"
 		if ResourceLoader.exists(path): clips[key] = load(path)
 	for i in 10:
@@ -150,6 +151,7 @@ func _ready() -> void:
 	if not FileAccess.file_exists(read_path): read_path=legacy_profile_path
 	if profile.load(read_path) == OK:
 		yard.restore(profile.get_value("iron","yard",{}))
+		reduced = bool(profile.get_value("iron","reduced",false))
 		muted = bool(profile.get_value("iron","silent",false))
 	load_music()
 	rng.randomize()
@@ -177,6 +179,7 @@ func load_art(key:String) -> void:
 func save_profile() -> void:
 	profile.set_value("iron","yard",yard.dump())
 	profile.set_value("iron","silent",muted)
+	profile.set_value("iron","reduced",reduced)
 	profile.set_value("iron","job",next_job)
 	if yard.pending>=0:
 		profile.set_value("receipt","score",rig.score)
@@ -1057,7 +1060,7 @@ func bins() -> void:
 
 func playfield() -> void:
 	draw_set_transform(BOARD)
-	var wiggle := Vector2(sin(t*100),cos(t*134))*shake
+	var wiggle := Vector2.ZERO if reduced else Vector2(sin(t*100),cos(t*134))*shake
 	var depth:float = order.deck*43.0+order.machine*12.0
 	draw_texture_rect(BG,Rect2(Vector2(-4,-4-depth+lift*lift*depth)+wiggle,Vector2(968,809+depth)),false)
 	if order.machine>0:
