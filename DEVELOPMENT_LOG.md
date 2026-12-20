@@ -41,3 +41,13 @@
 - `afab5a0` includes both portable readers, the undo write path and the browser bundle hook. Rebuild starting here for the portable format. The preceding codec commit alone lacks its HTML include.
 - `0d6c059` precomputes the colored fighter plates at desktop export time. Zstandard reduces the on-demand work without storing the lower mip levels. Source SVGs remain available. The export now costs about 5.68 MiB more than SVG-only.
 - Added an optional journal of next steps, profile comparisons, an import confirmation that initially keeps the existing game and a separate rollback file. Retained direct yard controls, regular rolling backups, local device settings and older migration sources.
+
+## 2026-12-20 · 0.10.1 · Shift Log
+
+- `495e29a` restores canvas focus immediately on submit, cancel, auto-name and Escape. Chromium sometimes kept the hidden input active, swallowing the next shortcuts. The fix also reached development in `e2312f7`.
+- `5ded3cb` adds opt-in X11 testing of the exported Linux file picker, including undo after a restart. Older files, backups and platform preferences are preserved.
+
+## 2026-12-20 · 0.11.0 · Return to Sender
+
+- `4feff20` versions the paired rules, previews the effects and protects old tapes. `1c22597` makes the player's radio route part of the real tournament ledger. `4572536` adds original paint plates, portrait art and radio, lock and train sounds with reproducible generators.
+- `5520238` adds the skippable lift ride and connects the first job, Viper refit, cup, conveyor and route choice in Godot and the browser. A separate garage switch controls the new pair abilities. Keep existing journals, belt progress and pinned replays valid.

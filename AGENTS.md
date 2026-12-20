@@ -23,7 +23,8 @@ This repository contains the editable Cut for Parts game. Check PLAYTEST_RESULTS
 | Journal and suggested activities | CutForParts/office.gd, office_layout.gd, journal.gd, journal.json | web/office.js, web/journal.js |
 | Profile store and portable JSON | CutForParts/profile_store.gd, save_transfer.gd | web/game.js, web/transfer.js, web/port.js |
 | Startup and menus | CutForParts/main.gd | web/game.js, web/night.js, web/overdrive.js |
-| Balance and story data | CutForParts/orders.json, economy.json and pit.json | Same sources, embedded at build time |
+| Lower rail and relay | CutForParts/freight.gd, freight_layout.gd, link_view.gd | web/freight.js and web/link.js |
+| Balance and story data | CutForParts/orders.json, economy.json, journal.json, freight.json and pit.json | Same sources, embedded at build time |
 
 ## Verify and deliver
 

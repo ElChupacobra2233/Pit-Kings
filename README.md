@@ -1,8 +1,8 @@
 # Cut for Parts • Pit Kings
 
-**Playtest 0.10.1** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
+**Playtest 0.11.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
 
-There’s a freight elevator under Patch’s workshop. Every night it carries a dozen loads of scrap down to the cage. Tonight your best salvage is going down on two feet.
+A time clock is ticking under your scrapyard. The seven crews on its books were sold for parts. Their pay still goes to the man who runs the pit.
 
 ## Play now
 
@@ -18,6 +18,10 @@ python3 web/build.py
 Open **Cut_for_Parts_Pit_Kings.html** in a modern desktop browser with JavaScript enabled. All art, fonts, music and code are included. You can play offline. The browser version also has a portrait layout. Some mobile file viewers don't run scripts and may stay on the loading screen.
 
 From the yard select **Pit Garage** or press **G**. Try a Viper head and a Mammoth arm on your starter robot. You’ve built Fang Jack. Open **Tournaments** and enter **Scrapyard**. In Godot the three cups appear right inside the garage.
+
+## Return to Sender
+
+Press **K** in the yard to hear Patch’s call. Recover a Viper claw, win a real tournament bout with it fitted and get the first conveyor running. You can find clues in any order. Make your choice on the lower rail, then use **Z** in the garage to try a family relay. The relay starts off, and you can audition it in free practice.
 
 ## Follow a lead
 

@@ -14,6 +14,14 @@ Press **I** in the yard, click **Journal** or press the left stick. Start First 
 4. Defeat Iron Ox to collect $1,200. Return to the garage, choose Claw and fit Viper. Try it on the next rival. S opens Spares. Select a spare with the arrows. R repairs, S sells and Escape goes back. Your permanent collection is safe.
 5. Take the purse to the yard. Try the $750 conveyor at Expand, hunt Crownjaw in the Night Market or start the Iron Valley campaign. On your first job, cut joint 4 and immediately pull left.
 
+## Answer the radio
+
+Choose **Patch** in the yard or press **K** to begin Return to Sender. On a controller press the left stick and then **Y** in the Journal. Complete First Light, win any tournament bout with the Viper claw fitted and build the conveyor. The radio remembers what you have already done. Finish or withdraw from a live cup before changing routes.
+
+Press **Enter** or **A** to follow a clue or skip the lift ride. Afterward choose **Depot Line** for up to 20 extra condition on newly recovered spares, or **Pit Radio** for a 10% purse bonus on a final won with a 90% cut. Use **C** or **X** on the radio to change lines. **R** or **Y** replays the ride.
+
+In the garage press **Z** or click the right stick to see the family relay. It starts off. Press Enter or A to enable it between cups. Match two standard parts to activate a bonus. The head wins ties. For example, fit a Viper head and claw. Target Tin Lizzy’s claw, then Jab, Guard and use Overdrive immediately. Look for the extra charge. A delayed burst loses the refund.
+
 ## Save your favorite fighter
 
 Press **B** between tournaments in the garage. Pick a finish with left or right, rename with **N**, then choose a bay with **1–3**. **S** stores the current setup. **Enter** loads the selected setup. Replacing a fighter asks first. Keep the name blank for an automatic ring name. On a native controller press **Y** from the garage for Builds and **Y** again for the on-screen keyboard.

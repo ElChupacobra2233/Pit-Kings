@@ -81,3 +81,16 @@ Run `node tests/trade.cjs` to compare complete snapshots across the browser and 
 ## Moving progress
 
 A transfer takes one complete snapshot. There is no union of inventories, purses, stamps or receipts. An already claimed result stays settled, and a pending relic retains its one install or sale decision. Rolling back an offline save can restore older progress. A checksum detects accidental file damage. It cannot prevent a player from editing their own offline files.
+
+## The two lower rail channels
+
+The switch is free between tournaments. It cannot change the winning cut after the fact. Both channels use the same first-copy and full-bin rules. Neither applies to practice, sponsor challenges or replays.
+
+| Channel | When applied | Example |
+| --- | --- | --- |
+| Depot Line | Add 20 condition to a newly stored spare, capped at 100. Leave the recorded break unchanged. | A 90% Viper claw enters the bin at 100%. It can sell for $120, with no repair fee. |
+| Pit Radio | Win the cup final and remove one limb at 90% or better. Pay an additional tenth of the base purse, rounded down. | A clean Scrapyard final pays $1,320. High Voltage pays $2,750. Main Event pays $5,500. |
+
+The depot gives value across several ordinary wins. The broadcast rewards a demanding final, even when the bin is full. Neither channel changes the size or number of Night Market bounties. Track whether high-tier play makes the broadcast automatic. A missed cut should leave a reason to return to the depot.
+
+The [paired equipment study](experiments/traits/README.md) evaluated every four-slot fit. With planned play, ordinary Main Event clears increased from 28 to 87 of 256. That improves the value of early parts but leaves Viper motors covered by a boss alternative. These solver outcomes describe possible finishes, not the odds that a new player succeeds.

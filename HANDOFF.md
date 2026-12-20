@@ -13,6 +13,7 @@ Press G from the yard to enter the pit garage. The original 18-job campaign, gen
 - 0.8 adds a no-payout practice ring, saved tournament replays and a knockout viewer. Recordings are optional and discarded independently on validation failure.
 - 0.9 connects cups to the Night Market, rotates its rival boards and opens nine challenge fights. Each championship tests a different build restriction, cut and finish. Only a live trial can earn a stamp. The 32-second Night Shift track plays in the garage.
 - 0.10 adds the Journal, portable save transfers and one-step undo. Transfer is an explicit replacement. Do not merge wallets or trust a selected file as ConfigFile text. The browser and Godot validate the same canonical JSON and recheck the current slot before replacing it. `node tests/exchange_ui.cjs` plays a cup across both.
+- 0.11 adds the optional lower rail story and four family abilities. `freight.gd` / `web/freight.js` stage the radio and lift. Yard owns route, proof of a win and the opt-in switch. Match previews use `Pit.preview`. Tape versions pin the rule set to the recording, including in old saves.
 - Desktop profiles live in `user://scrapyard6.cfg` with a rolling backup. Browser saves use `cut_iron_06` and `cut_iron_06_bak`. Versions 2–5 are migration sources. The profile schema and game version can differ. New optional fields must load with safe defaults. Keep the previous files intact.
 
 ## Architecture

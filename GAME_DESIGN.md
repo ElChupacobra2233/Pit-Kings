@@ -47,3 +47,20 @@ After a cup, its sponsor posts a bounty in the yard. Play a rival duel for the b
 Offer one useful decision from the live profile. An unfinished cup takes priority. A missed claw is another opportunity to target Ratchet. The first job introduces a pulse and reminds the player to use the remaining cuts. A fitting lead opens a preview. The player must still choose what to install. Veterans keep direct access to each station.
 
 A desktop demo and a browser playtest can share one career by explicit transfer. The comparison shows what the player is about to lose and defaults to keeping it. An import keeps device preferences, preserves one undo slot and carries forward finished results. The player can resume between fights without buying another copy of a part.
+
+## Return to Sender
+
+Patch hears a clock under a yard with no basement. The lift key has become a fighting claw. The first job reveals the signal, the claw needs a real win to charge it and the conveyor supplies the missing drive. This makes the same item a collectible, a weapon and a story prop. Players who found the claw through a different job keep that achievement. Patch reads progress in any order.
+
+Porter 7 carries the names of seven missing crews. Gable Marr sold the machines for scrap but collected their wages. The depot reads the names at roll call and puts a crew on the repair bench. The pit broadcasts the evidence and offers a premium for a clean championship finish. The player picks which channel to keep live. Both routes unlock the same equipment mechanics. Switching channels between cups is deliberate and free.
+
+### Family relay
+
+On the first visit, show the pair the current build would activate before asking the player to turn anything on. A fitted pair lights the matching parts and shows how to trigger a benefit. A second pair cannot stack. Resolve ties by the first paired socket in head, motor, arm and claw order. Boss parts keep their stat advantage. The new choice is whether to use an ordinary pair to control the next exchange.
+
+- Miner absorbs up to six when countering into a limb.
+- Mammoth absorbs up to four on counters after breaking the arm.
+- Atlas holds full charge after a break to block up to seven on a counter.
+- Viper refunds one charge on the exchange immediately after breaking the claw, provided the player spends Overdrive. Break too early and there is no burst to refund.
+
+Show the actual amount on the move and again at the moment of impact. Do not count blocked damage after a finishing hit. A trial or spar can run these rules without settling a tournament. Record which rule set the player chose and replay it independently of the current garage switch.

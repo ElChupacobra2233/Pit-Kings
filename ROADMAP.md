@@ -4,7 +4,7 @@ The first release candidate is a self-contained premium game. No account, curren
 
 ## Current priority
 
-The championships and Night Market give players a reason to change builds and modes. A contextual Journal and portable transfers are playable. Next connect the first job to the freight mystery, reward experimentation with a matching-parts system and pilot a working conveyor. Track defects and platform risks in KNOWN_ISSUES.md.
+Return to Sender now ties First Light to a recoverable claw, a win with the refit, a working lift and two different recovery deals. The next milestone gives that same conveyor a real sorting job. Follow it with the Last Freight tournament and an accessibility pass. Track risks in KNOWN_ISSUES.md.
 
 ## 1 · Win the part you picked
 
@@ -16,7 +16,7 @@ The championships and Night Market give players a reason to change builds and mo
 ## 2 · Give each build a job
 
 - **Implemented.** Save distinct named fighters with reversible paint and instant previews. Show changes before mounting and enforce the tournament lock. Compare combinations against real rivals.
-- Add differentiated equipment traits and support builds that can win through control or attrition. Measure dominant choices across the entire fleet. Split motor, chassis, legs and tools when their silhouette, power draw and speed create visible tradeoffs.
+- **Implemented.** A family relay gives four pairs distinct timing and targeting incentives. [The fit study](experiments/traits/README.md) measures effects on 2,401 configurations. Split motor, chassis, legs and tools when their silhouette, power draw and speed create visible tradeoffs.
 - **Playtest available.** Practice without payouts and compare the turn system against the two timing variants in COMBAT_LAB.md. Test with slow-input players. Keep untimed play intact.
 
 ## 3 · Make a championship mean something
@@ -29,7 +29,7 @@ Give the first conveyor a hands-on sorting job. Route salvage into repair stock,
 
 ## 5 · Connect Iron Valley
 
-Build a skippable opening around Patch and the freight lift. Hide an origin trail in component serials, derby rivals and the railway. Let player decisions change the yard and the final bracket. Plan a finite ending before New Game Plus.
+**Playable.** Patch’s optional radio trail leads to Porter 7 and Gable Marr’s payroll fraud. Either of two routes changes the economy. Next carry the seven crew identities into the restoration of Foreman Tin. Let player decisions change the yard and the final bracket. Plan a finite ending before New Game Plus.
 
 ## Release gates across all milestones
 
