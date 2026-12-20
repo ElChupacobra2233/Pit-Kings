@@ -242,6 +242,7 @@ func activate(ui,id:int) -> void:
 		if id==715 and not ticket.project:
 			ui.pit_view.garage()
 			ui.pit_view.slot=slot()
+			ui.menu_key=310+family()
 		elif id==715: ui.enter_lot()
 		else: return_to_line(ui)
 	elif id in [716,717,718,719]: priority(ui,id-716)
@@ -290,6 +291,9 @@ func input(ui,e:InputEvent) -> bool:
 	if k<0: return true
 	if k in [KEY_ESCAPE,KEY_F,KEY_L]: activate(ui,701)
 	elif k==KEY_M: ui.activate(22)
+	elif k==KEY_F2:
+		ui.reduced=not ui.reduced
+		ui.save_profile()
 	elif page=="priority":
 		match k:
 			KEY_LEFT,KEY_UP: auto_cursor=posmod(auto_cursor-1,4)
