@@ -105,6 +105,7 @@ var muted := false
 var reduced := false
 var profile := ConfigFile.new()
 var profile_store := preload("res://profile_store.gd").new()
+var rail_series=preload("res://last_freight.gd").new()
 var storage_ok := true
 var save_recovered := false
 var accumulator := 0.0
@@ -191,6 +192,8 @@ func _ready() -> void:
 	resume_profile(true)
 
 func resume_profile(initial:bool) -> void:
+	var current:bool = profile.get_value("iron","version",0)==profile_store.VERSION
+	rail_series.load_profile(yard,profile.get_value("last_freight","state",{}) if current else {})
 	roll.receipt={}
 	var n := clampi(profile.get_value("iron","job",0),0,yard.unlocked)
 	if yard.pending>=0:
@@ -252,6 +255,9 @@ func profile_snapshot() -> ConfigFile:
 	profile.set_value("iron","silent",muted)
 	profile.set_value("iron","reduced",reduced)
 	profile.set_value("iron","job",next_job)
+	var rail:Dictionary=rail_series.snapshot(yard)
+	if not rail.is_empty(): profile.set_value("last_freight","state",rail)
+	elif profile.has_section_key("last_freight","state"): profile.erase_section_key("last_freight","state")
 	if yard.pending>=0:
 		profile.set_value("receipt","score",rig.score)
 		profile.set_value("receipt","caught",rig.caught)

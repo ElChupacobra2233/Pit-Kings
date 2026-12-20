@@ -16,6 +16,7 @@ let campaignReplay=false,tripReceipt=null
 // Film is optional. A damaged or outdated reel cannot block access to the yard.
 let lastBout={},pinnedBout={}
 const sponsors=typeof Sponsors==='undefined'?null:new Sponsors()
+const railSeries=typeof LastFreight==='undefined'?null:new LastFreight()
 function readFilm(data){
  return data&&typeof Tape!=='undefined'?Tape.validate(data):{}
 }
@@ -86,6 +87,7 @@ function applyProfile(o){
  reduced=motionPreference??motionQuery.matches
  yard.restore(o.yard||{})
  sponsors?.restore(yard,o.stamps)
+ railSeries?.load_profile(yard,o.version===6?o.lastFreight:null)
  equipped=[...yard.levels]
  career=cap(o.job|0,0,yard.unlocked)
  g.reset(career,...equipped);over=false;shape='';settled='';street=true;paused=true;yardFocus='';halt()
@@ -105,6 +107,8 @@ function applyProfile(o){
 function profileSnapshot(job=saveIndex()){
  const o={version:6,muted,reduced:motionPreference,job,banked,discovery,best,yard:yard.dump()}
  if(sponsors)o.stamps=sponsors.dump()
+ const rail=railSeries?.snapshot(yard)
+ if(rail)o.lastFreight=rail
  if(lastBout.v)o.lastBout=lastBout
  if(pinnedBout.v)o.pinnedBout=pinnedBout
  if(yard.pending>=0){o.campaignReplay=campaignReplay;o.caught=g.caught.slice()}

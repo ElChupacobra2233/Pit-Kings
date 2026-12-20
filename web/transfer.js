@@ -3,6 +3,7 @@
 const TransferYard=typeof module==='undefined'?Yard:require('./yard.js')
 const TransferTape=typeof module==='undefined'?Tape:require('./tape.js')
 const TransferSponsors=typeof module==='undefined'?Sponsors:require('./sponsors.js')
+const TransferRail=typeof module!=='undefined'?require('./lastfreight.js'):typeof LastFreight==='undefined'?null:LastFreight
 const transferJobs=typeof ORDERS==='undefined'?require('../CutForParts/orders.json'):ORDERS
 
 class SaveTransfer{
@@ -45,6 +46,13 @@ class SaveTransfer{
   sponsors.restore(y,p.stamps)
   const out={version:6,job:p.job,muted:p.muted,reduced:p.reduced??null,banked:p.banked,
    best:p.best,discovery:p.discovery,yard,stamps:sponsors.dump()}
+  if(Object.hasOwn(p,'lastFreight')){
+   if(!TransferRail)return null
+   const series=new TransferRail()
+   series.load_profile(y,p.lastFreight)
+   out.lastFreight=series.snapshot(y)
+   if(!out.lastFreight)return null
+  }
   if(y.pending>=0){
    // Cash was already banked. Only a matching won job may present a choice.
    const job=transferJobs[p.job]

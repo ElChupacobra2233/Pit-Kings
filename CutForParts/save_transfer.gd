@@ -5,6 +5,7 @@ extends RefCounted
 const Yard = preload("res://yard.gd")
 const Tape = preload("res://tape.gd")
 const Sponsors = preload("res://sponsors.gd")
+const LastFreight = preload("res://last_freight.gd")
 const MAX_BYTES := 65536
 const SUFFIX := ".pitking.json"
 
@@ -58,6 +59,11 @@ static func _profile(p: Dictionary) -> Dictionary:
     sponsors.restore(y,p.get("stamps"))
     var out := {"version":6,"job":p.job,"muted":p.muted,"reduced":p.get("reduced"),
         "banked":p.banked,"best":p.best,"discovery":p.discovery,"yard":yard,"stamps":sponsors.dump()}
+    if p.has("lastFreight"):
+        var series := LastFreight.new()
+        series.load_profile(y,p.lastFreight)
+        out.lastFreight = series.snapshot(y)
+        if out.lastFreight.is_empty(): return {}
     if y.pending>=0:
         # Cash was already banked. Only a matching won job may present a choice.
         var jobs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://orders.json"))
@@ -99,6 +105,7 @@ static func encode(cfg: ConfigFile) -> String:
     if cfg.has_section_key("championships","stamps"): p.stamps = cfg.get_value("championships","stamps")
     if cfg.has_section_key("film","last"): p.lastBout = cfg.get_value("film","last")
     if cfg.has_section_key("film","pinned"): p.pinnedBout = cfg.get_value("film","pinned")
+    if cfg.has_section_key("last_freight","state"): p.lastFreight = cfg.get_value("last_freight","state")
     if not yard.get("pending") is int: return ""
     if yard.pending!=-1:
         p.caught = cfg.get_value("receipt","caught",[])
@@ -146,6 +153,7 @@ static func decode(text) -> ConfigFile:
         cfg.set_value("receipt","caught",p.caught)
         cfg.set_value("receipt","campaign_replay",p.campaignReplay)
     cfg.set_value("championships","stamps",p.stamps)
+    if p.has("lastFreight"): cfg.set_value("last_freight","state",p.lastFreight)
     if p.has("lastBout"): cfg.set_value("film","last",p.lastBout)
     if p.has("pinnedBout"): cfg.set_value("film","pinned",p.pinnedBout)
     return cfg
