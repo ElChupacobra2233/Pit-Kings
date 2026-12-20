@@ -10,7 +10,7 @@ async function run(width,height){
  canvas.getBoundingClientRect=()=>({left:0,top:0,width:Number.parseFloat(canvas.style.width),height:Number.parseFloat(canvas.style.height)})
  let screen={},store={},load={style:{}},raf
  function clearCurrentProfile(){delete store.cut_iron_06;delete store.cut_iron_06_bak}
- let env=vm.createContext({Image:class extends Image {set src(v){super.src=v.startsWith("data:image/png")?"CutForParts/art/foundry.png":Buffer.from(v.split(",")[1],"base64")}},console,atob,window:{devicePixelRatio:1,matchMedia:()=>({matches:false}),addEventListener:(k,f)=>wx[k]=f},document:{querySelector:()=>canvas,body:{clientWidth:W,clientHeight:H},getElementById:k=>k==='load'?load:screen,addEventListener:()=>{},fonts:{load:f=>Promise.resolve(f)}},getComputedStyle(){return {paddingLeft:'0px',paddingRight:'0px',paddingBottom:'0px',paddingTop:'0px'}},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},requestAnimationFrame:f=>raf=f})
+ let env=vm.createContext({performance,Image:class extends Image {set src(v){super.src=Buffer.from(v.split(",")[1],"base64")}},console,atob,window:{devicePixelRatio:1,matchMedia:()=>({matches:false}),addEventListener:(k,f)=>wx[k]=f},document:{querySelector:()=>canvas,body:{clientWidth:W,clientHeight:H},getElementById:k=>k==='load'?load:screen,addEventListener:()=>{},fonts:{load:f=>Promise.resolve(f)}},getComputedStyle(){return {paddingLeft:'0px',paddingRight:'0px',paddingBottom:'0px',paddingTop:'0px'}},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},requestAnimationFrame:f=>raf=f})
  let script=file.split('<script>')[1].split('</script>')[0]
  vm.runInContext(script,env)
  for(let i=0;i<350&&!raf&&!load.textContent;i++)await new Promise(done=>setTimeout(done,20))
@@ -349,6 +349,7 @@ async function run(width,height){
   assert.equal(check("shape"),"receipt")
   if(i===0||i===5||i===17)stamp('finish'+i)
   if(i===0){
+    assert(check("buttons.some(b=>b.id==='home')"),'Return directly to the street')
     action('yard');stamp('shop');action('town');stamp('town');action('back')
     assert.equal(JSON.parse(store.cut_iron_06).job,1)
   }

@@ -781,7 +781,9 @@ function dialog(){
   middle('$'+g.score+'   /   $'+j.target,506,50,g.score>=j.target?C:G)
   line(!g.captured?(g.needed==='Claw'?'Free a claw before you cut its arm.':'Pulse the marked part toward a side bin.'):'A motor pays $200. The upper unit pays $150.',579,W)
   line('Retry for free. Your wallet is unchanged.',619)
-  button('home',30,667,270,88,'YARD',B,38);button('again',315,667,554,88,'TRY AGAIN',G,41)
+  button('home',30,667,195,88,'YARD',B,38)
+  button('yard',240,667,195,88,'GEAR',B,38)
+  button('again',450,667,420,88,'TRY AGAIN',G,41)
  }
  if(shape==='loot'){
   let idx=yard.pending,r=yard.relics[idx],owned=yard.installed[idx],c=rankColor(idx)
@@ -808,8 +810,10 @@ function dialog(){
   middle(yard.complete()?'18 JOBS COMPLETE    /    6 SITES RESTORED':yard.count()+' / 6 RESTORED    •    $'+yard.cash+' IN THE YARD',516,42,W)
   const replay=yard.complete()?'Iron Valley is restored. Replay a job to beat your best.':'Find the missing parts by replaying earlier jobs.'
   line(done?'The mountain pass is open. The night train rolls again.':end?replay:'Next up   /   '+g.jobs[g.job+1].name+'   •   '+titleOf(g.jobs[g.job+1]),594,W,27)
-  button('again',30,662,204,91,'REPLAY',B,36);button('home',248,662,232,91,'YARD',B,36)
-  button('next',494,662,375,91,end||done?'BROWSE JOBS':j.rig===g.jobs[g.job+1].rig?'NEXT DECK   ›':'NEXT JOB   ›',G,38)
+  button('again',30,662,155,91,'REPLAY',B,35)
+  button('home',200,662,142,91,'YARD',B,35)
+  button('yard',357,662,142,91,'GEAR',B,35)
+  button('next',514,662,356,91,end||done?'BROWSE JOBS':j.rig===g.jobs[g.job+1].rig?'NEXT DECK   ›':'NEXT JOB   ›',G,38)
   if(done&&!reduced)for(let i=0;i<55;i++)dot(40+(i*173)%820,179+(i*79+clock*73)%269,2+i%3,[C,G,W][i%3])
  }
  if(g.won&&yard.fresh.length&&['receipt','rushResult'].includes(shape)){
@@ -1014,8 +1018,10 @@ canvas.addEventListener('pointermove',e=>{yardFocus='';focus=cursor(e);canvas.st
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();focus='';canvas.focus({preventScroll:true});let id=cursor(e)
  // Compare the time of contact, so a stalled frame cannot turn buffered taps
  // on the old sheet into an unintended purchase on the one underneath it.
- const now=performance.now(),pressedAt=Math.min(e.timeStamp||now,now)
- if(shape==='line'&&pressedAt<lineDesk.ignoreSpend&&(/^sortGate[0-5]$/.test(id)||['buildTin','makeSocket'].includes(id)))return
+ if(shape==='line'&&(/^sortGate[0-5]$/.test(id)||['buildTin','makeSocket'].includes(id))){
+  const now=performance.now(),pressedAt=Math.min(e.timeStamp||now,now)
+  if(pressedAt<lineDesk.ignoreSpend)return
+ }
  if(!id)walkClick(e)
  act(id)
 })
