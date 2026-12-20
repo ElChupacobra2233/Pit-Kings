@@ -2,6 +2,7 @@
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path')
 const {spawnSync}=require('node:child_process')
+const Pit=require('../web/pit.js')
 const Yard=require('../web/yard.js'),Rig=require('../web/rig.js'),Line=require('../web/fabrication.js')
 const Transfer=require('../web/transfer.js'),jobs=require('./routes.json'),duels=require('./duels.json')
 const clone=x=>JSON.parse(JSON.stringify(x))
@@ -31,7 +32,7 @@ function run(op,...args){
   case 'reload':{
    const before=y.dump(),copy=clone(before)
    y.restore(copy)
-   copy.line.stock[0]=99;copy.line.gates[1]=99;copy.line.stage=99
+   copy.foreman.mode='tampered';copy.line.stock[0]=99;copy.line.gates[1]=99;copy.line.stage=99
    assert.deepEqual(y.dump(),before)
    assert.deepEqual(y.delivery,{})
    return true
@@ -39,6 +40,13 @@ function run(op,...args){
   case 'retire':y.retire();return true
   case 'play':return play(...args)
   case 'again':return y.finish(args[0]?old:r)
+  case 'recover':{
+   const pit=new Pit()
+   assert(pit.start(y.tier,y.bout,y.fit,y.rules())&&pit.aim(2))
+   while(!pit.done&&pit.turn<50)assert(pit.act(pit.energy===3&&pit.severed===2?3:(pit.intent+2)%3))
+   assert(pit.won&&pit.severed===2)
+   return y.resolve_bout(pit)
+  }
   case 'quote':return y.quote(args[0])
   case 'cycle':
    for(let i=0;i<1000;i++)y.set_gate(0,i%2)
@@ -50,11 +58,12 @@ function step(op,...args){
  commands.push(clone([op,...args]))
  const before=y.dump(),result=run(op,...args)
  if(!result&&op!=='play')assert.deepEqual(y.dump(),before,op+' mutated state on rejection')
- if(['set_gate','cycle','recipe','project_quote'].includes(op)){
+ if(['set_gate','set_auto','cycle','recipe','project_quote'].includes(op)){
+  before.foreman={...y.foreman}
   before.line.gates=y.line.gates.slice()
   assert.deepEqual(y.dump(),before,op+' changed resources')
  }
- expected.push(clone([result,y.dump(),y.delivery,y.line_cap(),y.project_quote()]))
+ expected.push(clone([result,y.dump(),y.delivery,y.line_cap(),y.project_quote(),y.gate_preview()]))
  return result
 }
 const start=data=>step('restore',{seed:74,...data})
@@ -63,7 +72,7 @@ const boss=(i,extra=[])=>step('play','battle',i,{...duels[i],order:duels[i].orde
 const reason=(slot,family)=>step('recipe',slot,family).reason
 const max=(n,stage=0)=>({stock:[n,n],gates:[0,1],stage})
 const classic=new Yard({seed:74,cash:5100,expansion:1}).dump()
-delete classic.line
+delete classic.line;delete classic.foreman
 start(classic)
 assert.deepEqual(y.line,empty)
 assert.equal(reason(2,3),'model')
@@ -73,7 +82,7 @@ assert(!step('fabricate',2,3))
 assert(step('set_gate',0,1)&&!step('set_gate',0,1))
 step('cycle')
 assert(job(0))
-assert.deepEqual(y.delivery,{shift:'MC',path:[1,1],gain:[0,2],overflow:[0,0],full:0})
+assert.deepEqual(y.delivery,{mode:'off',gates:[1,1],shift:'MC',path:[1,1],gain:[0,2],overflow:[0,0],full:0})
 assert(!step('again')&&!step('set_gate',0,0))
 assert.equal(reason(2,3),'locked')
 assert(!step('fabricate',2,3)&&!step('restore_stage',0))
@@ -111,7 +120,7 @@ assert(step('enter',0))
 assert(!step('set_gate',0,1)&&!step('restore_stage',0)&&!step('fabricate',2,3))
 step('retire')
 assert(job(0))
-assert.deepEqual(y.delivery,{shift:'MC',path:[-1,-1],gain:[0,0],overflow:[1,1],full:2})
+assert.deepEqual(y.delivery,{mode:'off',gates:[0,1],shift:'MC',path:[-1,-1],gain:[0,0],overflow:[1,1],full:2})
 assert(!step('set_gate',0,1)&&!step('restore_stage',0)&&!step('fabricate',2,3))
 assert(step('resolve',true))
 const price=step('quote',88),before=y.dump()
@@ -197,12 +206,87 @@ for(const slot of [2,3])for(let family=0;family<7;family++){
  const retail=y._trade.restored[y._trade.rarity[family]][slot-2]
  assert(retail<=y.recipe(slot,family).cost,'A later KO must not recover more than the fabrication fee')
 }
+// Switchgear enables assistance only by choice. Preview and receipts never
+// replace the two saved manual positions or pay for an order.
+const off={mode:'off',slot:-1,family:-1},balance={...off,mode:'balance'}
+const shop={...loaded,expansion:2,cups:[1],line:{stock:[0,0],gates:[1,0],stage:2}}
+assert.deepEqual(y.foreman,off)
+assert(!step('set_auto','balance'))
+start({...shop,line:max(18,1)})
+assert(!step('set_auto','project')&&step('restore_stage',1))
+assert.deepEqual(y.foreman,off)
+assert(step('set_auto','project')&&y.project_quote().reason==='airship')
+assert(!step('set_auto','project')&&step('set_auto','off'))
+start(shop)
+assert(!step('set_auto','part',1,1)&&!step('set_auto','part',0,4))
+assert(!step('set_auto','part',3,3)&&!step('set_auto','unknown'))
+for(const invalid of [2.5,-1,99,null,{},'1',true]){
+ assert(!step('set_auto','part',invalid,3)&&!step('set_auto','part',1,invalid))
+ assert(!step('set_auto',invalid))
+}
+assert(step('set_auto','part',1,3)&&!step('set_auto','part',1,3))
+assert.deepEqual(y.gate_preview(),[1,1])
+const tracking=y.dump()
+step('reload')
+assert.deepEqual(y.dump(),tracking)
+assert(job(0))
+assert.equal(y.delivery.mode,'part')
+assert.deepEqual(y.delivery.path,[1,0],'The fixed motor changes the proportional shortage')
+assert.deepEqual(y.line.gates,[1,0])
+assert(!step('set_auto','off')&&!step('set_gate',1,0))
+assert(step('resolve',true))
+const label=clone(y.delivery)
+assert(step('set_gate',0,1)&&!step('set_gate',0,1))
+assert.deepEqual(y.foreman,off)
+assert.deepEqual(y.gate_preview(),[1,0])
+assert.deepEqual(y.delivery,label)
+assert(step('set_auto','balance')&&step('set_gate',0,0))
+assert.deepEqual(y.foreman,off)
+start({...shop,unlocked:2})
+assert(step('set_auto','balance')&&job(2))
+assert.deepEqual(y.delivery.gain,[2,1],'Both claws must share one physical switch')
+assert.deepEqual(y.delivery.gates,[0,0])
+assert(!step('again'))
+step('reload')
+assert.deepEqual(y.foreman,balance)
+assert(step('resolve',true))
+start({...shop,line:max(18,2)})
+assert(step('set_auto','part',2,3))
+assert.deepEqual(y.gate_preview(),[0,1])
+assert(step('fabricate',2,3)&&!step('fabricate',2,3))
+assert.deepEqual(y.foreman,balance)
+start({...shop,levels:[1,0,0],wins:[1]})
+assert(step('set_auto','part',3,4)&&boss(0,[0]))
+assert.equal(y.delivery.mode,'balance')
+assert.deepEqual(y.delivery.gain,[2,2])
+assert.deepEqual(y.foreman,balance)
+start(shop)
+assert(step('set_auto','part',2,3)&&step('enter',1))
+assert(!step('set_auto','off')&&!step('set_gate',0,1))
+step('reload')
+assert.equal(y.foreman.mode,'part')
+assert(step('recover'))
+assert.deepEqual(y.foreman,balance)
+assert.deepEqual(y.line.stock,[0,0])
+start({...shop,expansion:3,line:max(24,2)})
+assert(step('set_auto','project')&&step('restore_stage',2))
+assert.deepEqual(y.foreman,balance)
+assert(!step('set_auto','project')&&step('set_auto','part',1,3))
+for(const foreman of [{...off,mode:'x'},{mode:'part',slot:3.2,family:1},
+ {mode:'part',slot:1,family:6},{...balance,slot:2},null,[],false]){
+ start({...shop,foreman})
+ assert.deepEqual(y.foreman,off)
+}
+start({...shop,foreman:{mode:'part',slot:3,family:3}})
+assert.deepEqual(y.foreman,balance)
 // Old snapshots migrate, actual stock transfers, accidental corruption fails closed.
 const wire=yard=>Transfer._wire({version:6,job:0,muted:true,banked:0,best:false,discovery:false,yard})
 const badLines=[null,{},max(25),max(12,4),{...max(8),gates:[0,2]},{...max(8),claim:1}]
-for(const save of [classic,finished,...badLines.map(line=>({...finished,line}))]){
+const badForemen=[null,{}, {...balance,claim:1},{mode:'part',slot:3,family:3},{...off,mode:'project'}]
+for(const save of [classic,finished,tracking,...badLines.map(line=>({...finished,line})),
+ ...badForemen.map(foreman=>({...finished,foreman}))]){
  const text=wire(save),p=Transfer.decode(text)
- if(save===classic||save===finished)assert.deepEqual(p.yard,new Yard(save).dump())
+ if(save===classic||save===finished||save===tracking)assert.deepEqual(p.yard,new Yard(save).dump())
  else assert.equal(p,null)
  wires.push([text,p?Transfer.encode(p):''])
 }
@@ -219,6 +303,23 @@ for(const cap of [12,18,24])for(const a of [0,1,2])for(const c of [0,1,2])for(co
   assert.deepEqual(d.gain,Line.route(caught.slice().reverse(),line,cap).gain)
   if(!p&&!w)assert.deepEqual(d.gain,[a+c*(1-gates[0])+h*(1-gates[1]),m+c*gates[0]+h*gates[1]])
   routes.push([d.path,d.gain,d.overflow])
+ }
+}
+// Tin gets exactly the same hardware as the player. Replay each automatic
+// result with the two selected manual switches. Both paths must match.
+let assists=0
+for(const p of [0,1,2,6,8,14,17,18])for(const w of [0,1,2,6,8,14,17,18]){
+ const line={stock:[p,w],gates:[0,1]}
+ for(const plan of [{mode:'balance',plate:0,winding:0},{mode:'project',plate:20,winding:20},
+  ...y._fabrication.materials.map(([plate,winding])=>({mode:'part',plate,winding}))]){
+  for(const shape of ['CAH','HMC','CCH','CMCHA','HAAC','AAMC','CMAACH','MCC','H','C']){
+   const parts=Array.from(shape,c=>({A:'Arm',M:'Motor',H:'Head',C:'Claw'})[c])
+   const d=Line.route(parts,line,18,plan)
+   const manual=Line.route(parts,{...line,gates:d.gates},18)
+   assert.deepEqual({...d,mode:'off'},manual)
+   assert.equal(d.full,Line.route(parts,line,18).full)
+   assists++
+  }
  }
 }
 if(!process.argv.includes('--web')){
@@ -240,4 +341,4 @@ if(!process.argv.includes('--web')){
   console.log('Godot matched every line transaction, route, quote and portable save.')
  }finally{fs.rmSync(folder,{recursive:true,force:true})}
 }
-console.log('Fabrication:',commands.length,'steps,',routes.length,'routes,',wires.length,'portable profiles passed.')
+console.log('Fabrication:',commands.length,'steps,',routes.length,'routes,',assists,'manual equivalents,',wires.length,'portable profiles passed.')

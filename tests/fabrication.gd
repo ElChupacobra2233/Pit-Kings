@@ -3,6 +3,7 @@ extends SceneTree
 
 const Yard = preload("res://yard.gd")
 const Rig = preload("res://rig.gd")
+const Pit = preload("res://pit.gd")
 const Line = preload("res://fabrication.gd")
 const Transfer = preload("res://save_transfer.gd")
 var y := Yard.new()
@@ -38,6 +39,7 @@ func run(s: Array):
         "reload":
             var copy := y.dump()
             y.restore(copy)
+            copy.foreman.mode = "tampered"
             copy.line.stock[0] = 99
             copy.line.gates[1] = 99
             copy.line.stage = 99
@@ -50,6 +52,13 @@ func run(s: Array):
             return true
         "play": return play(s[1],int(s[2]),s[3])
         "again": return y.finish(old if s.size()>1 and s[1] else r)
+        "recover":
+            var pit := Pit.new()
+            if not pit.start(y.tier,y.bout,y.fit,y.rules()) or not pit.aim(2): return false
+            while not pit.done and pit.turn<50:
+                if not pit.act(3 if pit.energy==3 and pit.severed==2 else (pit.intent+2)%3): return false
+            return pit.won and pit.severed==2 and y.resolve_bout(pit)
+        "set_auto": return y.callv("set_auto",s.slice(1))
         "enter": return y.enter(int(s[1]))
         "mount": return y.mount(int(s[1]),int(s[2]))
         "quote": return y.quote(int(s[1]))
@@ -94,7 +103,7 @@ func _initialize():
     var cases: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
     for s in cases.commands:
         var result = run(s)
-        print("LINE ",JSON.stringify([result,y.dump(),y.delivery,y.line_cap(),y.project_quote()]))
+        print("LINE ",JSON.stringify([result,y.dump(),y.delivery,y.line_cap(),y.project_quote(),y.gate_preview()]))
     for pair in cases.wires:
         var file := Transfer.decode(pair[0])
         if (Transfer.encode(file) if file else "")!=pair[1]:

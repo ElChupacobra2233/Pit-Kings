@@ -1,7 +1,35 @@
 ## Pure sorting and quotes. Yard commits stock only while settling a real shift.
 extends RefCounted
 
-static func route(caught, line: Dictionary, limit: int) -> Dictionary:
+static func researched(y, family: int) -> bool:
+    if family>=4: return y.wins[family-4]>0
+    var known := 0
+    for row in y.rack:
+        if row[family]: known += 1
+    return known>=2
+
+static func priority(y) -> Dictionary:
+    var f: Dictionary = y.foreman
+    var q := {}
+    if f.mode=="part": q = y.recipe(f.slot,f.family)
+    elif f.mode=="project": q = y.project_quote()
+    return {"mode":f.mode,"plate":q.get("plate",0),"winding":q.get("winding",0)}
+
+# Compare the unfilled fractions using integers. Equal fractions favor the
+# larger shortage, then the emptier bin, then the player's saved switch.
+static func predict(line: Dictionary, plan: Dictionary, which: int, gain: Array = [0,0]) -> int:
+    if plan.get("mode","off")=="off": return line.gates[which]
+    var p: int = line.stock[0]+gain[0]
+    var w: int = line.stock[1]+gain[1]
+    var a := maxi(0,plan.plate-p)
+    var b := maxi(0,plan.winding-w)
+    var d: int = a*plan.winding-b*plan.plate
+    if d==0: d = a-b
+    if d==0: d = w-p
+    if d==0: return line.gates[which]
+    return 0 if d>0 else 1
+
+static func route(caught, line: Dictionary, limit: int, plan: Dictionary = {}) -> Dictionary:
     if not limit or not caught is Array or caught.is_empty() or caught.size()>6: return {}
     var count := {"Arm":2, "Motor":1, "Claw":2, "Head":1}
     var shift := ""
@@ -9,6 +37,8 @@ static func route(caught, line: Dictionary, limit: int) -> Dictionary:
         if not part is String or count.get(part,0)==0: return {}
         count[part] -= 1
         shift += part[0]
+    var gates: Array = line.gates.duplicate()
+    var used := [false,false]
     var gain := [0,0]
     var overflow := [0,0]
     var path := []
@@ -19,7 +49,12 @@ static func route(caught, line: Dictionary, limit: int) -> Dictionary:
         for i in shift.length():
             var s := shift[i]
             if (s=="C" or s=="H")!=mixed: continue
-            var wanted: int = line.gates[int(s=="H")] if mixed else int(s=="M")
+            # A pair of claws shares one setting for the whole delivery.
+            var which := int(s=="H")
+            if mixed and not used[which]:
+                gates[which] = predict(line,plan,which,gain)
+                used[which] = true
+            var wanted: int = gates[which] if mixed else int(s=="M")
             var bin := wanted
             if mixed and line.stock[bin]+gain[bin]>=limit: bin = 1-bin
             if line.stock[bin]+gain[bin]>=limit:
@@ -27,7 +62,8 @@ static func route(caught, line: Dictionary, limit: int) -> Dictionary:
             else:
                 path[i] = bin
                 gain[bin] += 1
-    return {"shift":shift, "path":path, "gain":gain, "overflow":overflow, "full":overflow[0]+overflow[1]}
+    return {"mode":plan.get("mode","off"), "gates":gates,
+        "shift":shift, "path":path, "gain":gain, "overflow":overflow, "full":overflow[0]+overflow[1]}
 
 static func _quote(y, plate: int, winding: int, cost: int, reason: String) -> Dictionary:
     if reason.is_empty():
@@ -46,12 +82,7 @@ static func recipe(y, slot: int, family: int) -> Dictionary:
     elif y.pending!=-1 or y.tier!=-1: reason = "locked"
     elif not y.expansion: reason = "conveyor"
     elif boss and y.expansion<2: reason = "smelter"
-    elif boss and not y.wins[family-4]: reason = "boss"
-    elif not boss:
-        var known := 0
-        for row in y.rack:
-            if row[family]: known += 1
-        if known<2: reason = "model"
+    elif not researched(y,family): reason = "boss" if boss else "model"
     return _quote(y,int(stock[0])*scale,int(stock[1])*scale,int(db.cost)*scale,reason)
 
 static func project(y) -> Dictionary:

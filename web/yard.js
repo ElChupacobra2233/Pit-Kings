@@ -56,6 +56,7 @@ class Yard{
    this.tier=data.tier;this.bout=data.bout
   }
   this._loadSpares(data)
+  this._loadForeman(data.foreman)
   this.viper_win=this.rack[3][3]&&data.viper_win===true
   this.route=this.lift_ready()&&[1,2].includes(data.route)?data.route:0
   this.linked=this.relay_unlocked()&&data.linked===true
@@ -66,7 +67,7 @@ class Yard{
   const {rank,high,seed,expansion,spins,pots}=this
   const {wanted,mod,deal}=this
   const {stock,gates,stage}=this.line
-  return {line:{stock:[...stock],gates:[...gates],stage},
+  return {foreman:{...this.foreman},line:{stock:[...stock],gates:[...gates],stage},
    viper_win:this.viper_win,route:this.route,linked:this.linked,
    spares:this.spares.map(p=>({...p})),spare_serial:this.spare_serial,
    callsign:this.callsign,paint:this.paint,builds:this.builds.map(b=>b.fit?{...b,fit:[...b.fit]}:{}),
@@ -81,9 +82,40 @@ class Yard{
   this.delivery={}
  }
  line_cap(){return this._fabrication.capacity[this.expansion]}
+ _choice(mode,slot,family){
+  if(!YardFabrication||this.line.stage<2)return null
+  if(mode==='part'){
+   if(!Number.isInteger(slot)||slot<0||slot>3||!Number.isInteger(family)||family<0||family>6)return null
+   if(this.rack[slot][family])return {mode:'balance',slot:-1,family:-1}
+   if(!YardFabrication.researched(this,family))return null
+  }else{
+   if(!['off','balance','project'].includes(mode)||slot!==-1||family!==-1)return null
+   if(mode==='project'&&this.line.stage===3)mode='balance'
+  }
+  return {mode,slot,family}
+ }
+ _loadForeman(raw){
+  this.foreman=this._choice(raw?.mode,raw?.slot,raw?.family)??{mode:'off',slot:-1,family:-1}
+ }
+ set_auto(mode,slot=-1,family=-1){
+  if(this.pending!==-1||this.tier!==-1)return false
+  const next=this._choice(mode,slot,family),current=this.foreman
+  if(!next||next.mode!==mode)return false
+  if(current.mode===mode&&current.slot===slot&&current.family===family)return false
+  this.foreman=next
+  return true
+ }
+ // Each prediction assumes that shape arrives alone against today's stock.
+ gate_preview(){
+  if(!YardFabrication)return this.line.gates.slice()
+  const plan=YardFabrication.priority(this)
+  return [0,1].map(i=>YardFabrication.predict(this.line,plan,i))
+ }
  set_gate(which,bin){
   if(!this.expansion||this.pending!==-1||this.tier!==-1)return false
-  if(![0,1].includes(which)||![0,1].includes(bin)||this.line.gates[which]===bin)return false
+  if(![0,1].includes(which)||![0,1].includes(bin))return false
+  if(this.foreman.mode==='off'&&this.line.gates[which]===bin)return false
+  this.foreman={mode:'off',slot:-1,family:-1}
   this.line.gates[which]=bin
   return true
  }
@@ -99,6 +131,7 @@ class Yard{
   if(!q.ready)return false
   this._spend(q)
   this.rack[slot][family]=true
+  this._loadForeman(this.foreman)
   return true
  }
  restore_stage(expected){
@@ -106,6 +139,7 @@ class Yard{
   if(!q.ready||expected!==q.stage)return false
   this._spend(q)
   this.line.stage++
+  this._loadForeman(this.foreman)
   return true
  }
  mount(slot,family){
@@ -222,6 +256,7 @@ class Yard{
   if(fresh){
    this.rack[slot][family]=true
    this.fresh.unshift([slot,family])
+   this._loadForeman(this.foreman)
   }else{
    if(this.route===1)this.recovery.condition=Math.min(100,condition+20)
    this.spares.push({...this.recovery})
@@ -281,6 +316,7 @@ class Yard{
    this.rack[slot][family]=true
    this.fresh.push([slot,family])
   }
+  if(this.fresh.length)this._loadForeman(this.foreman)
  }
  count(){return this.installed.filter(Boolean).length}
  complete(){return this.pending<0&&this.count()===6&&this.cleared.every(Boolean)}
@@ -320,17 +356,18 @@ class Yard{
   if(!r?.done||r.settled||this.pending>=0||(r.job!==18&&r.job>this.unlocked))return false
   if(r.job===18&&r.battle>=0&&!this.available(r.battle))return false
   r.settled=true;this.paid=0;this.premium=0;this.fresh=[];this.recovery={}
+  // An actual catch can fill the selected socket before Tin routes this haul.
+  if(r.won)this.collect(r)
   // caught_ids can include an attached claw. Count each physical landing once.
   this.delivery={}
   if(r.won&&this.expansion&&YardFabrication){
-   this.delivery=YardFabrication.route(r.caught,this.line,this.line_cap())
+   this.delivery=YardFabrication.route(r.caught,this.line,this.line_cap(),YardFabrication.priority(this))
    if(this.delivery.gain)for(let i=0;i<2;i++)this.line.stock[i]+=this.delivery.gain[i]
   }
   if(r.job===18){
    const id=r.battle??-1
    this.deal=(this.deal+1)%6
    if(r.won){
-    this.collect(r)
     this.premium=this.mod===3?100:this.mod===5&&(r.jackpot||id>=0&&id<3)?250:0
     this.paid=r.score+this.premium+(id>=0?this.bounty(id):0)
     this.cash+=this.paid
@@ -354,7 +391,6 @@ class Yard{
   }
   this.best[r.job]=Math.max(this.best[r.job],r.score)
   if(!r.won)return false
-  this.collect(r)
   this.cash+=r.score;this.pending=r.jobs[r.job].relic
   this.unlocked=Math.max(this.unlocked,Math.min(17,r.job+1))
   this.cleared[r.job]=true;this.seen[this.pending]=true;return true

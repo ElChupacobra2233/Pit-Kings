@@ -1,6 +1,23 @@
 // Pure sorting and quotes. Yard commits stock only while settling a real shift.
 class Fabrication{
- static route(caught,line,limit){
+ static researched(y,family){
+  return family>=4?y.wins[family-4]>0:y.rack.filter(row=>row[family]).length>=2
+ }
+ static priority(y){
+  const {mode,slot,family}=y.foreman
+  const q=mode==='part'?y.recipe(slot,family):mode==='project'?y.project_quote():{}
+  return {mode,plate:q.plate??0,winding:q.winding??0}
+ }
+ // Compare the unfilled fractions using integers. Equal fractions favor the
+ // larger shortage, then the emptier bin, then the player's saved switch.
+ static predict(line,plan,which,gain=[0,0]){
+  if(!plan||plan.mode==='off')return line.gates[which]
+  const p=line.stock[0]+gain[0],w=line.stock[1]+gain[1]
+  const a=Math.max(0,plan.plate-p),b=Math.max(0,plan.winding-w)
+  const d=a*plan.winding-b*plan.plate||a-b||w-p
+  return d>0?0:d<0?1:line.gates[which]
+ }
+ static route(caught,line,limit,plan=null){
   if(!limit||!Array.isArray(caught)||!caught.length||caught.length>6)return {}
   const count={Arm:2,Motor:1,Claw:2,Head:1}
   let shift=''
@@ -8,18 +25,25 @@ class Fabrication{
    if(typeof name!=='string'||!Object.hasOwn(count,name)||count[name]--===0)return {}
    shift+=name[0]
   }
+  const gates=line.gates.slice(),used=[false,false]
   const gain=[0,0],overflow=[0,0],path=Array(shift.length).fill(-1)
   // Give fixed outputs priority. Mixed parts can fall back to the other bin.
   for(const mixed of [false,true])for(let i=0;i<shift.length;i++){
    const s=shift[i]
    if((s==='C'||s==='H')!==mixed)continue
-   const wanted=mixed?line.gates[s==='H'?1:0]:s==='M'?1:0
+   // A pair of claws shares one setting for the whole delivery.
+   const which=s==='H'?1:0
+   if(mixed&&!used[which]){
+    gates[which]=this.predict(line,plan,which,gain)
+    used[which]=true
+   }
+   const wanted=mixed?gates[which]:s==='M'?1:0
    let bin=wanted
    if(mixed&&line.stock[bin]+gain[bin]>=limit)bin=1-bin
    if(line.stock[bin]+gain[bin]>=limit)overflow[wanted]++
    else{path[i]=bin;gain[bin]++}
   }
-  return {shift,path,gain,overflow,full:overflow[0]+overflow[1]}
+  return {mode:plan?.mode??'off',gates,shift,path,gain,overflow,full:overflow[0]+overflow[1]}
  }
  static _quote(y,plate,winding,cost,reason){
   if(!reason){
@@ -37,8 +61,7 @@ class Fabrication{
   else if(y.pending!==-1||y.tier!==-1)reason='locked'
   else if(!y.expansion)reason='conveyor'
   else if(boss&&y.expansion<2)reason='smelter'
-  else if(boss&&!y.wins[family-4])reason='boss'
-  else if(!boss&&y.rack.filter(row=>row[family]).length<2)reason='model'
+  else if(!this.researched(y,family))reason=boss?'boss':'model'
   return this._quote(y,plate*scale,winding*scale,db.cost*scale,reason)
  }
  static project(y){

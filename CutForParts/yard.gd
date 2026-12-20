@@ -46,6 +46,7 @@ const Fabrication = preload("res://fabrication.gd")
 var _fabrication: Dictionary
 var line: Dictionary
 var delivery: Dictionary
+var foreman: Dictionary
 var _trade: Dictionary
 var capacity: int
 var spares: Array = []
@@ -157,13 +158,14 @@ func restore(data: Dictionary) -> void:
     paid = 0
     premium = 0
     _load_spares(data)
+    _load_foreman(data.get("foreman"))
     viper_win = rack[3][3] and data.get("viper_win") is bool and data.viper_win
     var channel := _whole(data.get("route"))
     route = channel if lift_ready() and channel in [1,2] else 0
     linked = relay_unlocked() and data.get("linked") is bool and data.linked
 
 func dump() -> Dictionary:
-    return {"line":line.duplicate(true),"viper_win":viper_win,"route":route,"linked":linked,
+    return {"foreman":foreman.duplicate(),"line":line.duplicate(true),"viper_win":viper_win,"route":route,"linked":linked,
         "spares":spares.duplicate(true),"spare_serial":spare_serial,
         "callsign":callsign,"paint":paint,"builds":builds.duplicate(true),
         "rack":rack.duplicate(true),"fit":fit.duplicate(),"cups":cups.duplicate(),"cup_bounties":cup_bounties.duplicate(),"tier":tier,"bout":bout,
@@ -189,11 +191,43 @@ func _load_line(raw) -> void:
 func line_cap() -> int:
     return int(_fabrication.capacity[expansion])
 
+func _choice(mode, s, f) -> Dictionary:
+    if line.stage<2 or not mode is String: return {}
+    var slot := _whole(s,-2)
+    var family := _whole(f,-2)
+    if mode=="part":
+        if slot<0 or slot>3 or family<0 or family>6: return {}
+        if rack[slot][family]: return {"mode":"balance","slot":-1,"family":-1}
+        if not Fabrication.researched(self,family): return {}
+    else:
+        if mode not in ["off","balance","project"] or slot!=-1 or family!=-1: return {}
+        if mode=="project" and line.stage==3: mode = "balance"
+    return {"mode":mode,"slot":slot,"family":family}
+
+func _load_foreman(raw) -> void:
+    var data: Dictionary = raw if raw is Dictionary else {}
+    foreman = _choice(data.get("mode"),data.get("slot"),data.get("family"))
+    if foreman.is_empty(): foreman = {"mode":"off","slot":-1,"family":-1}
+
+func set_auto(mode, slot=-1, family=-1) -> bool:
+    if pending!=-1 or tier!=-1: return false
+    var next := _choice(mode,slot,family)
+    if next.is_empty() or next.mode!=mode or next==foreman: return false
+    foreman = next
+    return true
+
+# Each prediction assumes that shape arrives alone against today's stock.
+func gate_preview() -> Array:
+    var plan := Fabrication.priority(self)
+    return [Fabrication.predict(line,plan,0),Fabrication.predict(line,plan,1)]
+
 func set_gate(index, target) -> bool:
     if not expansion or pending!=-1 or tier!=-1: return false
     var which := _whole(index,-1)
     var bin := _whole(target,-1)
-    if which not in [0,1] or bin not in [0,1] or line.gates[which]==bin: return false
+    if which not in [0,1] or bin not in [0,1]: return false
+    if foreman.mode=="off" and line.gates[which]==bin: return false
+    foreman = {"mode":"off","slot":-1,"family":-1}
     line.gates[which] = bin
     return true
 
@@ -216,6 +250,7 @@ func fabricate(slot, family) -> bool:
     if not q.get("ready",false): return false
     _spend(q)
     rack[s][f] = true
+    _load_foreman(foreman)
     return true
 
 func restore_stage(expected) -> bool:
@@ -223,6 +258,7 @@ func restore_stage(expected) -> bool:
     if not q.get("ready",false) or _whole(expected,-1)!=q.stage: return false
     _spend(q)
     line.stage += 1
+    _load_foreman(foreman)
     return true
 
 func mount(slot: int, family: int) -> bool:
@@ -371,6 +407,7 @@ func _recover(pit) -> void:
     if first:
         rack[slot][family] = true
         fresh.push_front([slot,family])
+        _load_foreman(foreman)
     else:
         if route==1: recovery.condition = mini(100,condition+20)
         spares.append(recovery.duplicate())
@@ -443,6 +480,7 @@ func _collect(rig) -> void:
         if rack[slot][family]: continue
         rack[slot][family] = true
         fresh.append([slot,family])
+    if not fresh.is_empty(): _load_foreman(foreman)
 
 func count() -> int:
     return installed.count(true)
@@ -501,17 +539,18 @@ func finish(rig) -> bool:
     premium = 0
     fresh = []
     recovery = {}
+    # An actual catch can fill the selected socket before Tin routes this haul.
+    if rig.won: _collect(rig)
     # caught_ids can include an attached claw. Count each physical landing once.
     delivery = {}
     if rig.won and expansion:
-        delivery = Fabrication.route(rig.caught,line,line_cap())
+        delivery = Fabrication.route(rig.caught,line,line_cap(),Fabrication.priority(self))
         if delivery.has("gain"):
             for i in 2: line.stock[i] += delivery.gain[i]
     if rig.job == 18:
         var id: int = rig.battle
         deal = (deal + 1) % 6
         if rig.won:
-            _collect(rig)
             if mod == 3: premium = 100
             if mod == 5 and (rig.jackpot or (id>=0 and id<3)): premium = 250
             paid = rig.score + premium + bounty(id)
@@ -535,7 +574,6 @@ func finish(rig) -> bool:
     var index: int = rig.job
     best[index] = maxi(best[index],rig.score)
     if not rig.won: return false
-    _collect(rig)
     cash += rig.score
     pending = int(rig.jobs[index].relic)
     unlocked = maxi(unlocked,mini(17,index+1))

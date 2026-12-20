@@ -23,7 +23,7 @@ function round(p){
 const start=profile(new Yard({seed:74,cash:125}))
 const original=round(start)
 const legacy=clone(start)
-for(const key of ['builds','callsign','paint','cup_bounties','viper_win','route','linked','line'])delete legacy.yard[key]
+for(const key of ['builds','callsign','paint','cup_bounties','viper_win','route','linked','line','foreman'])delete legacy.yard[key]
 delete legacy.reduced
 assert.equal(round(legacy),original)
 const oldWire=S._wire(legacy)

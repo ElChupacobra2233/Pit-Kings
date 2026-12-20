@@ -51,6 +51,8 @@ func _initialize():
 	cfg.set_value("iron","version",6)
 	for bad in [{"line":{"stock":[1,0],"gates":[0,1],"stage":0}},
 			{"line":{"stock":[0,0],"gates":[0,1],"stage":0,"claim":true}},
+			{"foreman":{"mode":"balance","slot":-1,"family":-1}},
+			{"foreman":{"mode":"off","slot":-1,"family":-1,"claim":true}},
 			{"builds":[{}]},{"callsign":17},{"paint":8},{"cup_bounties":[true,false,false]}]:
 		cfg.set_value("iron","yard",y.dump().merged(bad,true))
 		check(not store.write(primary,cfg),"Reject corrupt optional fields")
