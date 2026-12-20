@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const source=fs.readFileSync('web/game.js','utf8')
 const asset={},jobs=[],decoded=[],started=[]
-for(const name of ['toggle','workbench','yard','arena','bell','train','weld']){
+for(const name of ['toggle','workbench','yard','arena','bell','step','train','weld']){
  asset[name]='data:audio/wav;base64,'+Buffer.from(name).toString('base64')
 }
 class Audio {
@@ -40,7 +40,13 @@ async function test(){
  await flush()
  assert.equal(run('track'),'arena')
  assert(bench.stopAt>4,'faded previous score')
- run("ringPanel='pause';syncMusic()")
+ const arena=run('music')
+ for(const shape of ['fightRoom','replay']){
+  run(`shape='${shape}';syncMusic()`)
+  assert.equal(run('music'),arena,'review keeps the fight track')
+  assert(run('musicGain.gain.value<.1'))
+ }
+ run("shape='arena';ringPanel='pause';syncMusic()")
  assert(run('musicGain.gain.value<.1'))
  run("fx('train')")
  await flush()
@@ -56,6 +62,17 @@ async function test(){
  await flush()
  assert(!decoded.includes('bell'))
  assert(run('musicBus.gain.value===0 && effectsBus.gain.value===0'))
+ env.window.OfflineAudioContext=Audio
+ run("document.hidden=false;muted=true;sounds={};audio=null")
+ decoded.length=0
+ await run('warmCues()')
+ assert.deepEqual(decoded,[],'saved mute skips preloading')
+ const prior=started.length
+ await run('muted=false;warmCues()')
+ assert.deepEqual(decoded,['toggle','step','bell'])
+ assert.equal(started.length,prior,'preloading is silent')
+ run("unlockAudio();fx('toggle')")
+ assert.equal(started.length,prior+1,'first click starts synchronously')
  console.log('Browser score transitions, deferred first cue, resumption and mute passed.')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
