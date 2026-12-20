@@ -169,6 +169,8 @@ godot_check belts --path CutForParts --script ../tests/belts_ui.gd
 cat belts.log
 godot_check office --path CutForParts --script ../tests/office_ui.gd
 cat office.log
+godot_check freight_ui --path CutForParts --script ../tests/freight_ui.gd
+cat freight_ui.log
 godot_check pack --path CutForParts --export-pack 'Windows Desktop' "$work/build/CutForParts.pck"
 test -s build/CutForParts.pck
 godot_check launch --main-pack "$work/build/CutForParts.pck" --quit-after 5
@@ -182,6 +184,8 @@ godot_check packed_belts --main-pack "$work/build/CutForParts.pck" --script "$wo
 cat packed_belts.log
 godot_check packed_office --main-pack "$work/build/CutForParts.pck" --script "$work/tests/office_ui.gd"
 cat packed_office.log
+godot_check packed_freight --main-pack "$work/build/CutForParts.pck" --script "$work/tests/freight_ui.gd"
+cat packed_freight.log
 node tests/pairs.cjs --pack "$work/build/CutForParts.pck"
 node tests/freight.cjs --pack "$work/build/CutForParts.pck"
 node tests/transfer.cjs --pack "$work/build/CutForParts.pck"

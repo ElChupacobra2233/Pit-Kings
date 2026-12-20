@@ -25,6 +25,7 @@ const HUB_MARKET := Rect2(502,721,218,60)
 const HUB_PIT := Rect2(735,721,248,60)
 var pit_view
 var office:=preload("res://office.gd").new()
+var freight:=preload("res://freight.gd").new()
 const NIGHT_BACK := Rect2(1128,29,170,58)
 const NIGHT_ACTION := Rect2(705,605,299,64)
 const NIGHT_RETRY := Rect2(356,605,299,64)
@@ -148,13 +149,15 @@ func _ready() -> void:
 	for i in 3: load_art("gear%d"%i)
 	load_art("market")
 	load_art("dealer")
+	load_art("porter")
+	load_art("porter_lid")
 	for i in 6: load_art("plan%d"%i)
 	for i in 3:
 		load_art("rival%d"%i)
 		for k in ["head","body","motor","arm","claw","shell"]: load_art("boss%d_%s"%[i,k])
 	create_night_cards()
 	pit_view=preload("res://pit_view.gd").new(self)
-	for key in ["sever","weld","crash","bell","punch","smash","guard","champ","roar","unlock","plan","forge","cut","pulse","hit","bank","crunch","toggle","win","miss","buy","sell","install","train","chain","jackpot","step","expand"]:
+	for key in ["sever","weld","crash","bell","punch","smash","guard","champ","roar","unlock","plan","forge","cut","pulse","hit","bank","crunch","toggle","win","miss","buy","sell","install","train","chain","jackpot","step","expand","radio","hatch","freight"]:
 		var path = "res://audio/" + key + ".wav"
 		if ResourceLoader.exists(path): clips[key] = load(path)
 	for i in 10:
@@ -449,6 +452,7 @@ func lot_input(e:InputEvent) -> bool:
 			KEY_N: open_night(0)
 			KEY_G: pit_view.garage()
 			KEY_I: office.open(self)
+			KEY_K: freight.open(self)
 			KEY_F2: activate(94)
 			KEY_O: run_rush()
 			KEY_C: run_campaign()
@@ -497,7 +501,7 @@ func update_music() -> void:
 	var rush:bool = rig.rush and screen in ["play","result","manual"] and loops.has("rush")
 	var key:String = "titans" if rush and rig.battle>=0 and loops.has("titans") else ("rush" if rush else "yard")
 	if pit_view.in_ring() and loops.has("arena"): key="arena"
-	if screen in ["garage","spares","builds"] and loops.has("workbench"): key="workbench"
+	if screen in ["garage","spares","builds","link"] and loops.has("workbench"): key="workbench"
 	playing_song = key
 	music = loops[key]
 	if music_fade: music_fade.kill()
@@ -509,6 +513,7 @@ func update_music() -> void:
 	# Pause the departing track only after it fades, retaining the playhead
 	# when a player visits the garage several times in quick succession.
 	var db := -18 if key=="workbench" else (-16 if screen in ["lot","play","arena"] else -21)
+	if screen=="freight" and freight.page=="reveal" and freight.time>=freight.HATCH: db=-31
 	music_fade = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	for player in loops.values():
 		if player == music:
@@ -578,6 +583,7 @@ func _process(dt: float) -> void:
 		return
 	if screen!="play":
 		if screen=="lot": walk_tick(dt)
+		if screen=="freight": freight.tick(self,dt)
 		if screen in ["arena","replay"]: pit_view.tick(dt)
 		if screen=="ending": departure += dt
 		queue_redraw()
@@ -625,9 +631,10 @@ func open_buttons() -> Dictionary:
 	if pit_view.visible(): return pit_view.buttons()
 	match screen:
 		"office": return office.buttons()
+		"freight": return freight.buttons()
 		"night": return night_buttons()
 		"lot":
-			var sites := {91:HUB_RUSH,92:HUB_STORY,200:HUB_MARKET,300:HUB_PIT,22:HUB_SOUND,94:HUB_MOTION,500:office.OPEN}
+			var sites := {91:HUB_RUSH,92:HUB_STORY,200:HUB_MARKET,300:HUB_PIT,22:HUB_SOUND,94:HUB_MOTION,500:office.OPEN,600:freight.DOCK}
 			for i in 4: sites[80+i] = Rect2(340*i,111,340,379)
 			sites[84] = Rect2(0,490,1360,214)
 			return sites
@@ -737,6 +744,7 @@ func activate(id: int) -> void:
 		reduced=not reduced
 		save_profile()
 		sound("toggle")
+	elif id>=600: freight.activate(self,id)
 	elif id>=500: office.activate(self,id)
 	elif id>=300: pit_view.hit(id)
 	elif id>=200: night_click(id)
@@ -776,6 +784,7 @@ func _input(e: InputEvent) -> void:
 	if static_menu and (e is InputEventMouse or e is InputEventKey or e is InputEventJoypadButton):
 		queue_redraw()
 	if screen=="office" and office.input(self,e): return
+	if screen=="freight" and freight.input(self,e): return
 	if lot_input(e): return
 	if pit_view.visible() and pit_view.input(e): return
 	if e is InputEventMouse:
@@ -1492,6 +1501,7 @@ func draw_lot() -> void:
 	button(HUB_PIT,"G    GARAGE  /  PIT KINGS" if yard.tier<0 else "G    RESUME CUP    %d / 3"%(yard.bout+1),300,AQUA,INK,24)
 	text(1004,745,action.to_upper(),23,SNOW,TITLE,0,331)
 	text(1004,775,"WASD   Walk    ·    E   Enter    ·    LB   Pit    ·    RB   Market",15,FOG,UI,0,331)
+	if screen=="lot": freight.Layout.dock(self,freight)
 	if expansion_time>0 and yard.expansion>0:
 		# Keep the newly built conveyor, furnace and airship in view.
 		var alpha := minf(1.0,expansion_time*2.5)
@@ -1648,6 +1658,7 @@ func draw_scene() -> void:
 		return
 	match screen:
 		"office": office.Layout.draw(self,office)
+		"freight": freight.Layout.draw(self,freight)
 		"night": draw_night()
 		"lot": draw_lot()
 		"expand": expansion_shop()

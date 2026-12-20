@@ -182,7 +182,7 @@ function syncMusic(){
   musicGain.gain.value=0;music.start(now,offset)
  }
  const dim=shape==='arena'?!!ringPanel:!!shape
- const db=key==='workbench'?-18:dim?-21:-16
+ const db=shape==='freight'&&freight.page==='reveal'&&freight.time>=1.35?-31:key==='workbench'?-18:dim?-21:-16
  musicGain.gain.setTargetAtTime(10**(db/20),now,.05)
 }
 let musicBus,effectsBus,songStarted=0
@@ -190,7 +190,7 @@ const loadingClips=new Set(),waitingFX=new Set(),activeFX=new Set(),songOffsets=
 const effectDB={step:-14,toggle:-5.5,hit:-10,weld:-6.5,forge:-8.5,bell:-8,sell:-7,install:-7,smash:-5}
 function songKey(){
  if(['arena','fightRoom','replay','championships'].includes(shape))return 'arena'
- if(['garage','cups','spares','builds'].includes(shape))return 'workbench'
+ if(['garage','cups','spares','builds','link'].includes(shape))return 'workbench'
  return !street&&g.rush?(inFight()?'titans':'rush'):'yard'
 }
 function decodeBytes(url){
@@ -840,6 +840,7 @@ function draw(){
  rect(0,0,w,h,K);buttons=[]
  if(inPit())pitDraw()
  else if(shape==='night')nightDraw()
+ else if(shape==='freight')freightDraw()
  else{
   if(street)streetDraw();else{board();panel()}
   if(shape){
@@ -862,6 +863,7 @@ function frame(now){
   ringTick()
   if(previousPanel!==ringPanel)syncMusic()
  }
+ if(shape==='freight')freightTick(now)
  if(street&&!shape&&!document.hidden)move(dt)
  if(!street&&over&&g.rush&&!shape&&clock>=closeAt){shape='rushResult';syncMusic()}
  if(!street&&!paused&&!over){
@@ -903,6 +905,7 @@ function act(id){
   fx('toggle')
  }
  else if(shape==='office')officeAction(id)
+ else if(shape==='freight')freightAction(id)
  else if(inPit())pitAction(id)
  else if(id==='garage')openGarage()
  else if(shape==='loot'){
@@ -972,6 +975,7 @@ window.addEventListener('keydown',e=>{
  let k=e.key.toLowerCase()
  if(shape==='office'){e.preventDefault();officeKey(k,e.shiftKey);return}
  if(k==='f2'&&shape!=='arena'){e.preventDefault();act('motion');return}
+ if(shape==='freight'){e.preventDefault();freightKey(k);return}
  if(inPit()){e.preventDefault();pitKey(k);return}
  if((shape==='yard'||shape==='build')&&yardKey(k,e.shiftKey)){e.preventDefault();return}
  if(k==='g'&&(street||over)&&yard.pending<0){e.preventDefault();act('garage');return}
@@ -984,6 +988,7 @@ window.addEventListener('keydown',e=>{
   return
  }
  if(street&&!shape){
+  if(k==='k'){e.preventDefault();act('freight');return}
   if(k==='i'){e.preventDefault();act('office');return}
   if(k==='o'||k==='c'){e.preventDefault();act(k==='o'?'playrush':'campaign');return}
   if(k==='escape'){e.preventDefault();halt();return}
@@ -1000,6 +1005,7 @@ window.addEventListener('keyup',e=>walk.keys.delete(e.key.toLowerCase()))
 window.addEventListener('blur',()=>halt())
 document.addEventListener('visibilitychange',()=>{
  halt()
+ if(shape==='freight')freight.frame=performance.now()
  if(document.hidden&&!street&&!shape&&!over&&g.balls.length){paused=true;shape='help'}
  last=0;syncMusic()
 })

@@ -66,7 +66,7 @@ func open(v, reset:=true) -> void:
 
 func spar(v) -> void:
 	if v.yard.pending>=0 or not v.yard.cup_open(selected): return
-	var rival = Tape.practice(selected,opponent,v.yard.fit)
+	var rival = Tape.practice(selected,opponent,v.yard.fit,v.yard.rules())
 	if not rival: return
 	practice=true
 	counters=0

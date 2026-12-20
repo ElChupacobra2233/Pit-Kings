@@ -89,12 +89,12 @@ function roomAction(id){
 }
 function startPractice(){
  if(!yard.cup_open(room.cup)||yard.pending>=0)return
- const drill=Tape.practice(room.cup,room.rival,yard.fit)
+ const drill=Tape.practice(room.cup,room.rival,yard.fit,yard.rules())
  if(!drill)return
  sparring={previous:sparring?.previous||pit,counters:0,misses:[0,0,0]}
  pit=drill;shape='arena';ringPanel='';ringSound=0;turnAt=-10
  fx('bell')
- ann('Practice against '+pit.enemy.name+'. Incoming '+pit.moves[pit.intent]+'. No prizes. T changes target. F leaves practice.')
+ ann('Practice against '+pit.enemy.name+'. Incoming '+pit.moves[pit.intent]+'. No prizes. T changes target. F leaves practice.'+relayIntro())
 }
 function leavePractice(){
  pit=sparring.previous;sparring=null;ringPanel='';shape='fightRoom'
@@ -130,7 +130,7 @@ function openReplay(source,highlight=false){
  turnAt=at?(at-1)*film.duration:-10
  setupTransport()
  fx('toggle')
- ann('Replay. '+buildName(data)+' versus '+pit.enemy.name+'. Space pauses. Arrows step. S for slow motion. H for knockout. Escape goes back.')
+ ann('Replay. '+buildName(data)+' versus '+pit.enemy.name+'. Space pauses. Arrows step. S for slow motion. H for knockout. Escape goes back.'+relayIntro())
 }
 function closeReplay(){
  const old=film.previous
@@ -175,7 +175,7 @@ function replayAction(id){
  if(id==='previous'||id==='nextTurn'){
   film.playing=false
   positionReplay(pit.turn+(id==='previous'?-1:1),true)
-  ann('Turn '+pit.turn+' of '+n+'. '+(pit.last.message||'Opening stance')+'. Your HP '+pit.hp+'. Rival HP '+pit.foe+'.')
+  ann('Turn '+pit.turn+' of '+n+'. '+(pit.last.message||'Opening stance')+'. Your HP '+pit.hp+'. Rival HP '+pit.foe+'.'+relayOutcome())
  }else if(id==='play'){
   if(film.at===n)positionReplay(0,true)
   film.playing=!film.playing

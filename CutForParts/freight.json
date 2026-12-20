@@ -1,0 +1,103 @@
+{
+  "motor": {
+    "title": "NIGHT SHIFT",
+    "a": "Somebody just clocked in downstairs.",
+    "b": "We don’t have a downstairs.",
+    "hint": "Power the radio. Cut 4, pull left, then use both cuts.",
+    "action": "START FIRST LIGHT"
+  },
+  "claw": {
+    "title": "STOLEN KEY",
+    "a": "There’s a freight lift under my shop.",
+    "b": "Ratchet’s fighting with the key for a hand.",
+    "hint": "Beat Tin Lizzy. Break Ratchet’s claw in bout 2 and win.",
+    "action": "ENTER SCRAPYARD"
+  },
+  "ratchet": {
+    "title": "STOLEN KEY",
+    "a": "See the green claw? That’s our key.",
+    "b": "Try to leave the teeth on it.",
+    "hint": "Target Claw. Guard, then Jab. Win to keep it.",
+    "action": "FACE RATCHET"
+  },
+  "resume": {
+    "title": "ON THE CLOCK",
+    "a": "You’re still on the fight card.",
+    "b": "I’ll keep the line open till the bell.",
+    "hint": "Finish the cup or withdraw in the garage to refit.",
+    "action": "RESUME CUP"
+  },
+  "fit": {
+    "title": "LIVE WIRE",
+    "a": "It’s a Viper claw. See the burn marks?",
+    "b": "That key takes a victory charge.",
+    "hint": "Choose Viper in the claw slot. Fitting is free.",
+    "action": "INSPECT CLAW"
+  },
+  "race": {
+    "title": "VICTORY CHARGE",
+    "a": "Get me one clean win with that claw.",
+    "b": "All right. I’ll settle for a dirty one.",
+    "hint": "Win one tournament bout with the Viper claw fitted.",
+    "action": "FIGHT TIN LIZZY"
+  },
+  "purse": {
+    "title": "NO POWER",
+    "a": "The key turns. Nothing’s moving.",
+    "b": "We’ll need a belt to drive this thing.",
+    "hint": "A cup win pays $1,200. A conveyor costs $750.",
+    "action": "ENTER SCRAPYARD"
+  },
+  "conveyor": {
+    "title": "BELT DRIVE",
+    "a": "Hook the conveyor up to that pulley.",
+    "b": "Keep your fingers. I’m out of spares.",
+    "hint": "Build a conveyor for $750. Then call Patch.",
+    "action": "VIEW EXPANSION"
+  },
+  "signal": {
+    "title": "FREIGHT LIFT",
+    "a": "Seven timecards. All punched at midnight.",
+    "b": "Something’s tapping back through the rails.",
+    "hint": "Three notes crackle through the radio.",
+    "action": "RELEASE THE LATCH"
+  },
+  "evidence": {
+    "title": "THE PAY SLIP",
+    "a": "Seven crews kept this line clear.",
+    "b": "Gable Marr sold us to the pit for parts.",
+    "hint": "The porter unfolds a pay slip dated yesterday.",
+    "action": "READ THE SLIP"
+  },
+  "choice": {
+    "title": "RETURN TO SENDER",
+    "a": "Marr still draws our pay. I kept the books.",
+    "b": "Send our names home or put him on the air?",
+    "hint": "Either line unlocks the family relay. Switch between cups.",
+    "action": ""
+  },
+  "depot": {
+    "title": "DEPOT LINE",
+    "a": "They read every name at roll call.",
+    "b": "Somebody left a wrench on my peg.",
+    "hint": "Depot crews restore up to 20 points on each new spare.",
+    "action": "FAMILY RELAY"
+  },
+  "pit": {
+    "title": "PIT RADIO",
+    "a": "Marr’s name went out on every speaker.",
+    "b": "First time I’ve heard the pit go quiet.",
+    "hint": "Win a cup final with a 90%+ part to earn 10% extra.",
+    "action": "FAMILY RELAY"
+  },
+  "routes": [
+    ["DEPOT LINE", "Spares get +20 points"],
+    ["PIT RADIO", "90% cut in final +10% pay"]
+  ],
+  "captions": [
+    "Two locks give way. Steam escapes.",
+    "A train answers the radio from below.",
+    "The brakes catch. Something steps into the light.",
+    "Three taps travel back along the rails."
+  ]
+}

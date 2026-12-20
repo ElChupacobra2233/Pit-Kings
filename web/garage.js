@@ -4,7 +4,7 @@ let pit=new Pit()
 const slots=['HEAD','MOTOR','ARM','CLAW']
 const familyInk=['#fec040','#ff894b','#8adfff','#a3f54c','#ffce57','#5ae4ff','#ff7758']
 const cupInk=['#ffbc46','#6ff5ed','#ff83bf']
-const inPit=()=>['garage','cups','arena','spares','builds','fightRoom','replay','championships'].includes(shape)
+const inPit=()=>['garage','link','cups','arena','spares','builds','fightRoom','replay','championships'].includes(shape)
 const callSign=parts=>['DUST','IRON','ICE','FANG','GOLD','STORM','EMBER'][parts[0]]+' '+['JACK','TANK','FIST','VIPER','KING','SURGE','BLAZE'][parts[3]]
 let rackSlot=0,inspect=0,mountedAt=-10,turnAt=-10,ringPanel='',ringSound=0
 const familyName=i=>pit.families[i].toUpperCase()
@@ -20,7 +20,19 @@ const ringTarget=slot=>slot===1?'BODY':slots[slot]
 const severEffect=slot=>'−'+pit.penalty[slot]+' '+(slot===2?'POWER':'GUARD')
 const prizeName=r=>familyName(r.family)+' '+slots[r.slot]
 const prizeGrade=r=>['COMMON','RARE','LEGENDARY'][r.rarity]
-const prizeText=r=>r.fresh?'Patch restored it for free.':r.id?'Repair or sell it in the garage.':'No room. Sell spares in the garage.'
+function prizeText(r){
+ if(r.fresh)return 'Patch restored it for free.'
+ if(!r.id)return 'No room. Sell spares in the garage.'
+ if(yard.route===1&&r.condition>pit.condition)return 'Free Depot repair   +'+(r.condition-pit.condition)+' pts.'
+ return 'Repair or sell it in the garage.'
+}
+function broadcastFinal(){
+ return shape==='arena'&&!sparring&&!beltFight&&yard.route===2&&pit.bout===2
+}
+function cupWinnings(p){
+ const bonus=yard.tender_bonus(p)
+ return '$'+(p.cups[p.cup].prize+bonus)+(bonus?' incl. $'+bonus+' broadcast':'')
+}
 function openGarage(){
  if(yard.pending>=0)return
  if(!street&&!g.rush)career=saveIndex()
@@ -30,21 +42,22 @@ function openGarage(){
  inspect=yard.fresh.length?yard.fresh[0][1]:yard.fit[rackSlot]
  if(yard.tier>=0){shape='cups';inspect=yard.fit[rackSlot]}
  save();fx('toggle')
- ann(yard.tier>=0?'Cup in progress. Enter to resume, F for the Fight Room or X to withdraw.':'Pit garage. '+owned()+' parts collected. B opens builds, S opens spares, F opens the Fight Room, Enter opens tournaments.')
+ ann(yard.tier>=0?'Cup in progress. Enter to resume, F for the Fight Room or X to withdraw.':'Pit garage. '+owned()+' parts collected. B opens builds, S opens spares, Z opens the Relay, F opens the Fight Room, Enter opens tournaments.')
 }
 function openRing(){
- if(yard.tier<0||!pit.start(yard.tier,yard.bout,yard.fit))return
+ if(yard.tier<0||!pit.start(yard.tier,yard.bout,yard.fit,yard.rules()))return
  beginRecording()
  shape='arena';ringPanel='';turnAt=-10;ringSound=0;focus=''
  save();fx('bell')
- ann('Bout '+(pit.bout+1)+' against '+pit.enemy.name+'. Incoming '+pit.moves[pit.intent]+'. T cycles body, arm and claw. 1 Jab, 2 Smash, 3 Guard, 4 Overdrive.')
+ ann('Bout '+(pit.bout+1)+' against '+pit.enemy.name+'. Incoming '+pit.moves[pit.intent]+'. T cycles body, arm and claw. 1 Jab, 2 Smash, 3 Guard, 4 Overdrive.'+
+  (broadcastFinal()?' Broadcast final. A 90% or better cut adds 10% to the purse.':'')+relayIntro())
 }
 function aimAt(slot){
  if(ringPanel||pit.done||pit.severed!==-1||animTime()<strikeLen()||!pit.aim(slot))return
  fx('toggle')
  const target=slot===1?'Body. Full damage.':prizeName({slot,family:pit.enemy.parts[slot]})+
   '. '+pit.durability[slot]+' integrity. Break to reduce '+(slot===2?'power':'guard')+' by '+pit.penalty[slot]+'.'
- ann('Targeting '+target+' Incoming '+pit.moves[pit.intent]+'.')
+ ann('Targeting '+target+' Incoming '+pit.moves[pit.intent]+'.'+relayForecast())
 }
 function strike(i){
  if(shape!=='arena'||ringPanel||pit.done||animTime()<strikeLen()||!pit.can_act(i))return
@@ -57,7 +70,8 @@ function strike(i){
   a.joint_damage?slots[a.target]+' integrity '+pit.durability[a.target]+'. ':''
  const trial=beltFight?.status
  const progress=trial&&!pit.done?trial.detail+'. '+(trial.possible?'':trial.reason+' R to retry. '):''
- ann(a.message+'. '+damage+progress+'Your HP '+pit.hp+'. Rival HP '+pit.foe+(pit.done?'':'. Incoming '+pit.moves[pit.intent]))
+ ann(a.message+'. '+damage+progress+'Your HP '+pit.hp+'. Rival HP '+pit.foe+'.'+relayOutcome()+
+  (pit.done?'':' Incoming '+pit.moves[pit.intent]+'.'+relayForecast()))
 }
 function impactSounds(n){
  const a=pit.last
@@ -86,10 +100,11 @@ function ringTick(){
   ringPanel='result';fx(pit.won?(pit.bout===2?'champ':'win'):'miss')
   const loot=yard.recovery
   ann((pit.won?'Knockout! ':'Knocked out. ')+(loot.slot?prizeGrade(loot)+' '+prizeName(loot)+'. '+loot.condition+'% condition. '+prizeText(loot):'')+
-   (pit.won&&pit.bout===2?' Cup champion! Won $'+pit.cups[pit.cup].prize+'. '+rematchPrize(pit):'')+(finishingTape?' H for the knockout replay.':'')+' Enter to continue.'+(yard.tier<0?' G to open the garage.':' L for the yard.'))
+   (pit.won&&pit.bout===2?' Cup champion! Won '+cupWinnings(pit)+'. '+rematchPrize(pit):'')+(finishingTape?' H for the knockout replay.':'')+' Enter to continue.'+(yard.tier<0?' G to open the garage.':' L for the yard.'))
  }
 }
 function pitAction(id){
+ if(shape==='link'){relayAction(id);return}
  if(shape==='championships'){beltAction(id);return}
  if(shape==='fightRoom'){roomAction(id);return}
  if(shape==='replay'){replayAction(id);return}
@@ -122,6 +137,7 @@ function pitAction(id){
  if(id==='fightRoom'&&!ringPanel){openFightRoom();return}
  if(shape==='garage'){
   if(id==='spares'&&yard.tier<0){shape='spares';selectSpare();return}
+  if(id==='link'){openRelay();return}
   if(id==='builds'){openBuilds();return}
   if(id==='back'){home();return}
   if(/^slot[0-3]$/.test(id)){rackSlot=+id[4];inspect=yard.fit[rackSlot];fx('toggle')}
@@ -156,6 +172,7 @@ function pitKey(k){
  if(shape==='arena'&&beltFight)cmd=trialKey(k)
  if(cmd){act(cmd);return}
  if(k==='m')cmd='audio'
+ else if(shape==='link')cmd=({escape:'back',z:'back',l:'home',enter:'switchLink'})[k]
  else if(shape==='championships')cmd=beltKey(k)
  else if(shape==='fightRoom')cmd=roomKey(k)
  else if(shape==='replay')cmd=replayKey(k)
@@ -165,6 +182,7 @@ function pitKey(k){
  else if(shape==='garage'){
   if(k==='s')cmd='spares'
   if(k==='b')cmd='builds'
+  if(k==='z')cmd='link'
   if(/^[1-4]$/.test(k))cmd='slot'+(+k-1)
   if(k==='arrowup'||k==='arrowdown')cmd='slot'+((rackSlot+(k==='arrowup'?3:1))%4)
   if(k==='arrowleft'||k==='arrowright'){
@@ -190,6 +208,7 @@ function pitKey(k){
  if(cmd)act(cmd)
 }
 function pitDraw(){
+ if(shape==='link')relayDraw()
  if(shape==='championships')beltDraw()
  if(shape==='fightRoom')roomDraw()
  if(shape==='spares')spareDraw()
@@ -352,9 +371,10 @@ function newBit(s,i){return yard.fresh.some(pair=>pair[0]===s&&pair[1]===i)}
 function pitHeader(title,sub,belts=false){
  const y=mobile?108:90
  rect(0,0,w,y,grad(0,y,'#142c47','#0a1224'));rect(0,y-4,w,4,'#395874')
- big(title,29,y*.48,mobile?53:51,W,'left',mobile?438:452)
+ const garage=shape==='garage'
+ big(title,29,y*.48,mobile?53:51,W,'left',garage?(mobile?258:214):mobile?438:452)
  if(!mobile)label(sub,435,45,20,S,'left','Ui',475)
- if(!belts||!mobile)big('$'+yard.cash,w-(mobile?303:277),y*.5,mobile?42:39,G,'right',mobile?190:250)
+ if(!belts||!mobile)big('$'+yard.cash,w-(mobile?303:277),y*.5,mobile?42:39,G,'right',garage?(mobile?155:139):mobile?190:250)
  if(belts)button('championships',mobile?326:408,14,mobile?333:428,mobile?76:58,'C   CHAMPIONSHIPS',G,mobile?34:28)
  tool('audio',w-(mobile?274:246),14,mobile?76:58)
  button('home',w-(mobile?180:174),14,mobile?154:150,mobile?76:58,'YARD',B,mobile?36:28)
@@ -370,10 +390,12 @@ function garageDraw(){
  rect(0,0,w,h,'#070e2326')
  pitHeader('PIT GARAGE','')
  if(!mob){
-  button('builds',269,15,153,57,'B   BUILDS',B,26)
-  button('spares',436,15,172,57,'S   SPARES   '+yard.spares.length,yard.spares.length?G:B,26)
-  button('fightRoom',622,15,197,57,'F   FIGHT ROOM',B,26)
+  button('builds',258,15,136,57,'B   BUILDS',B,26)
+  button('spares',406,15,149,57,'S   SPARES   '+yard.spares.length,yard.spares.length?G:B,26)
+  button('fightRoom',567,15,186,57,'F   FIGHT ROOM',B,26)
  }
+ const pair=pit.pair(yard.fit)
+ garageRelay(pair)
  let cx=mob?252:603,fy=mob?550:621,sc=mob?.96:1.11
  let f=clock-mountedAt<.46&&!reduced?slot:-1
  ringShadow(cx,fy,sc,C)
@@ -401,6 +423,7 @@ function garageDraw(){
   big(slots[i],x+(mob?bw/2:107),y+(mob?99:32),mob?28:21,on?C:S,mob?'center':'left')
   big(familyName(fam),x+(mob?bw/2:107),y+(mob?128:65),mob?31:32,W,mob?'center':'left',mob?201:180)
   if(yard.fresh.some(a=>a[0]===i))dot(x+bw-16,y+15,6,G)
+  if(yard.linked&&pair.slots.includes(i))relayIcon(x+(mob?31:bw-38),y+(mob?31:29),mob?19:13,familyInk[pair.family],pair.family===3)
   zone('slot'+i,x,y,bw,bh)
  }
  let x0=mob?517:23,y0=mob?144:655
@@ -740,7 +763,7 @@ function rematchPrize(p){
  return 'Night Market   /   $'+rival.bounty+' bounty for one rematch win over '+rival.name+'.'
 }
 function cupFinish(p){
- return p.bout===2?'Cup champion   +$'+p.cups[p.cup].prize:'Next opponent   /   '+p.cups[p.cup].bouts[p.bout+1].name
+ return p.bout===2?'Cup champion   +'+cupWinnings(p):'Next opponent   /   '+p.cups[p.cup].bouts[p.bout+1].name
 }
 function arenaDraw(){
  let mob=mobile,n=animTime()/strikeLen(),running=pit.turn&&n<1
@@ -754,7 +777,7 @@ function arenaDraw(){
  const mode=beltFight?beltFight.offer.belt.toUpperCase():viewing?'REPLAY':sparring?'PRACTICE':cup.name.toUpperCase()
  const moveLabel=(!hp||!foe)?'KNOCKOUT':(viewing?'RIVAL   /   ':mob?'NEXT   /   ':'INCOMING    /    ')+incoming
  const round='BOUT '+(p.bout+1)+' / 3'
- const sub=beltFight?beltFight.offer.gear.toUpperCase():viewing||sparring?cup.name.toUpperCase():round
+ const sub=beltFight?beltFight.offer.gear.toUpperCase():viewing||sparring?cup.name.toUpperCase():broadcastFinal()?'FINAL   /   90% CUT +10%':round
  const count=viewing?round:'TURN   '+turn
  if(mob){
   rect(0,0,w,279,grad(0,277,'#0e1f38','#07142a','#11243e'))
@@ -768,23 +791,24 @@ function arenaDraw(){
   rect(0,258,w,122,'#09192bf2')
   big('CHARGE',26,316,33,C)
   for(let i=0;i<3;i++)rect(155+i*53,298,44,34,p.energy>i?G:'#37435c',p.energy>i?W:'#637491',2,5)
-  big(count,485,316,35,S,'center')
+  big(count,485,p.rules===2?292:316,35,S,'center')
   big(moveLabel,930,316,38,ringRed,'right',299)
  }else{
   rect(0,0,w,142,grad(0,140,'#0b192c','#0b1830','#101732ee'))
   hudBar(26,37,489,name,hp,p.player_stats.hp,C)
   hudBar(844,37,489,enemy,foe,p.enemy_stats.hp,ringRed)
   big(mode,680,33,32,G,'center',275)
-  big(sub,680,74,36,W,'center',282)
+  big(sub,680,74,36,broadcastFinal()?G:W,'center',282)
   big(count,680,115,23,S,'center')
   big('CHARGE',26,117,23,S)
   for(let i=0;i<3;i++)rect(112+i*69,108,62,17,p.energy>i?G:'#37435c',p.energy>i?W:'#637491',1.5,3)
-  if(p.energy===3)big('READY',335,117,23,G)
+  if(p.energy===3&&p.rules===1)big('READY',335,117,23,G)
   big(moveLabel,844,117,27,ringRed)
   tool('audio',1220,94,44)
   if(viewing)button('replayBack',1288,94,44,44,'×',B,34)
   else tool('pause',1288,94,44)
  }
+ if(p.rules===2)relayMeter(n)
  if(viewing){replayDraw();return}
  aimStrip(n,running)
  let titles=['JAB','SMASH','GUARD','OVERDRIVE'],fns=['Stops Smash','Breaks Guard','Parries Jab',p.energy===3?'Strike and block':p.energy+' / 3 charges'],inks=[C,'#ff9358','#96bdff',G]
@@ -797,7 +821,8 @@ function arenaDraw(){
   rect(bx+15,btop+16,mob?43:32,mob?42:32,fg,null,0,6)
   big(i+1+'',bx+(mob?36:31),btop+(mob?36:31),mob?33:24,can?c:K,'center')
   big(titles[i],bx+bw/2+9,btop+bh*.345,mob?53:40,fg,'center',bw-(mob?128:91))
-  label(fns[i],bx+bw/2,btop+bh*.747,mob?33:24,fg,'center','Ui',bw-17)
+  const forecast=can&&p.rules===2?relayMove(i,bx+bw-(mob?37:29),btop+(mob?38:33)):''
+  label(forecast||fns[i],bx+bw/2,btop+bh*.747,mob?33:24,fg,'center','Ui',bw-17)
   if(can)zone(id,bx,btop,bw,bh)
  }
  if(ringPanel)ringOverlay()
@@ -812,13 +837,13 @@ function ringOverlay(){
  let p=pit,champ=p.won&&p.bout===2,slot=p.cups[p.cup]
  if(ringPanel==='pause'){
   big('CORNER BREAK',mid,row(72),m?66:53,C,'center')
-  label(beltFight?beltFight.offer.goal:sparring?'Free practice. Test a counter or break a joint.':'Tap a target or press T. Sever one part and win to keep it.',mid,row(142),m?33:27,W,'center','Ui',bw-62)
+  label(beltFight?beltFight.offer.goal:sparring?'Free practice. Test a counter or break a joint.':broadcastFinal()?'Win with a 90% or better cut for a 10% purse bonus.':'Tap a target or press T. Sever one part and win to keep it.',mid,row(142),m?33:27,W,'center','Ui',bw-62)
   ;[['JAB','Interrupts a Smash.'],['SMASH','Breaks through Guard.'],['GUARD','Parries a Jab and hits back.'],['OVERDRIVE','Blocks and strikes at full charge.']].forEach(([title,body],i)=>{
    const yy=row(207+i*65),rh=m?73:55
    rect(x+33,yy-rh/2,bw-66,rh,'#193650',null,0,6)
    big(title,x+53,yy,m?36:28,G);label(body,x+261,yy,m?32:25,W,'left','Ui',bw-316)
   })
-  label('Counters give two charges and protect salvage value.',mid,row(471),m?32:25,C,'center','Ui',bw-68)
+  label(relayHint()||'Counters give two charges and protect salvage value.',mid,row(471),m?32:25,C,'center','Ui',bw-68)
   label(beltFight?'Leave to cancel this trial. Earned stamps stay safe.':sparring?'Leave practice at any time. Your tournament stays safe.':'Leaving for the yard restarts this bout on return.',mid,row(518),m?30:24,S,'center','Ui',bw-70)
   button(beltFight?'leaveTrial':sparring?'leavePractice':'home',x+23,row(554),222,buttonHeight,beltFight?'C   BELTS':sparring?'F   ROOM':'L   YARD',B,m?42:35)
   button('resume',x+262,row(554),bw-286,buttonHeight,'ESC   RESUME   ›',C,m?45:38)
@@ -849,7 +874,7 @@ function ringOverlay(){
   rect(px+19,row(355),pw-38,2,'#476383')
   label(prizeText(loot),px+pw/2,row(387),m?30:23,W,'center','Ui',pw-24)
  }
- big(p.won?(champ?'WINNINGS    +$'+slot.prize:p.enemy.name.toUpperCase()+' DEFEATED'):p.enemy.name.toUpperCase()+' WINS',mid,row(champ?447:457),m?51:42,col,'center',bw-78)
+ big(p.won?(champ?'WINNINGS    +'+cupWinnings(p):p.enemy.name.toUpperCase()+' DEFEATED'):p.enemy.name.toUpperCase()+' WINS',mid,row(champ?447:457),m?51:42,col,'center',bw-78)
  const extra=champ?'Trophies   '+yard.cups[p.cup]+'      •      Wallet   $'+yard.cash+(p.cup<2?'      •      '+p.cups[p.cup+1].name+' open':'      •      Pit King'):p.won?'Full repair   /   Next opponent   '+slot.bouts[p.bout+1].name:p.severed>0?'No loot this time. Win to keep the part.':'Try stronger parts. You keep your robot and cash.'
  if(champ)label(rematchPrize(p),mid,row(488),m?30:24,C,'center','Ui',bw-64)
  label(extra,mid,row(champ?524:511),m?32:26,W,'center','Ui',bw-64)

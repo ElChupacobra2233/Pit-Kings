@@ -58,7 +58,7 @@ function beltAction(id){
 }
 function startTrial(){
  const {cup,rival}=titleCard,offer=beltOffer()
- const p=sponsors.start(yard,cup,rival)
+ const p=sponsors.start(yard,cup,rival,yard.rules())
  if(!p)return
  const status=sponsors.progress()
  beltFight={previous:pit,offer,status,prior:status,earned:false,belt:'',ended:0}
@@ -67,7 +67,7 @@ function startTrial(){
  if(cup<2)pit.aim(cup+2)
  fx('bell')
  ann(offer.belt+' trial against '+pit.enemy.name+'. '+offer.goal+'. '+
-  (cup<2?ringTarget(pit.target)+' targeted.':'Press T to aim at either limb.')+' Incoming '+pit.moves[pit.intent]+'. C leaves.')
+  (cup<2?ringTarget(pit.target)+' targeted.':'Press T to aim at either limb.')+' Incoming '+pit.moves[pit.intent]+'. C leaves.'+relayIntro())
 }
 function scoreTrial(){
  const trial=beltFight

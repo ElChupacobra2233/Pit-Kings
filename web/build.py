@@ -13,7 +13,7 @@ mime = {'.png': 'image/png', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.ttf
 
 def enc(path):
     # Stock FLAC STREAMINFO stores the checksum of the original PCM samples.
-    # These two lossless web copies keep the download smaller than version 0.7.
+    # The web copies use lossless compression to keep downloads small.
     if path.suffix == '.wav' and path.stem in ('yard', 'workbench', 'freight'):
         flac = (here / 'music' / (path.stem + '.flac')).read_bytes()
         with wave.open(str(path)) as stream:
@@ -37,7 +37,7 @@ def build():
 
     html = (here / 'page.html').read_text(encoding='utf-8')
     values = {'assets': json.dumps(assets)}
-    for key, name in [('pitdata', 'pit'), ('orders', 'orders'), ('economy', 'economy'), ('journaldata', 'journal')]:
+    for key, name in [('pitdata', 'pit'), ('orders', 'orders'), ('economy', 'economy'), ('journaldata', 'journal'), ('freightdata', 'freight')]:
         values[key] = (src / f'{name}.json').read_text(encoding='utf-8')
     for font in ('display', 'ui'):
         values[font] = enc(src / 'art' / f'{font}.ttf')

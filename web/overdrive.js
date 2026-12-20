@@ -62,6 +62,7 @@ function walkClick(e){
 }
 function streetAction(id){
  if(id==='office')openOffice()
+ if(id==='freight')openFreight()
  if(/^stop[0-3]$/.test(id))walkTo(+id[4])
  if(id==='interact')enterStation(atStation())
  if(id==='campaign')go(career)
@@ -172,6 +173,7 @@ function streetDraw(){
   button('night',797,721,237,64,yard.wanted>=0?'MARKET   /   2×':'NIGHT MARKET',pink,30)
   button('garage',1045,721,287,64,yard.tier>=0?'RESUME CUP   ›':'PIT GARAGE   ›',C,33)
  }
+ if(!shape)freightDock()
  if(!storageOK||saveRecovered&&clock<9){
   rect(w/2-350,dy+120,700,50,K,R,2,8);label(storageOK?'Recovered a previous save.':'Saving is off. Keep this session open.',w/2,dy+145,26,W,'center')
  }

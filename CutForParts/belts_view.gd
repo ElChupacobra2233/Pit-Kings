@@ -66,7 +66,7 @@ func back(v) -> void:
 
 func start(v) -> void:
 	if active: cancel()
-	var fight = rules.start(v.yard,tier,rival)
+	var fight = rules.start(v.yard,tier,rival,v.yard.rules())
 	if not fight:
 		v.ui.sound("toggle")
 		return

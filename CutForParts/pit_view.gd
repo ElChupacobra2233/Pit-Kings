@@ -38,6 +38,7 @@ const SOURCE_BOXES := [Rect2(116,14,166,132),Rect2(72,104,216,178),Rect2(58,98,2
 
 const BUILDS := Rect2(249,20,149,54)
 var belts := preload("res://belts_view.gd").new()
+var relay := preload("res://link_view.gd").new()
 var film := preload("res://film_view.gd").new()
 var roster := preload("res://builds_view.gd").new()
 var current_paint:=0
@@ -66,7 +67,7 @@ func in_ring() -> bool:
 	return ui.screen in ["arena","pit_result","pit_pause","replay","fight_room","championships"]
 
 func visible() -> bool:
-	return ui.screen in ["garage","spares","builds"] or in_ring()
+	return ui.screen in ["garage","spares","builds","link"] or in_ring()
 
 func callsign() -> String:
 	if ui.screen=="replay": return film.reel.callsign if film.reel.callsign else auto_name(pit.parts)
@@ -90,7 +91,7 @@ func begin(cup:int) -> void:
 	if yard.tier!=cup:
 		ui.notice="Finish or withdraw from your current tournament first."
 		return
-	if not pit.start(cup,yard.bout,yard.fit): return
+	if not pit.start(cup,yard.bout,yard.fit,yard.rules()): return
 	film.practice=false
 	film.logger.start(pit,yard.paint,yard.callsign)
 	enter_ring()
@@ -201,6 +202,7 @@ func aim(i:int) -> void:
 		ui.sound("toggle")
 
 func buttons() -> Dictionary:
+	if ui.screen=="link": return relay.buttons()
 	if ui.screen=="championships" or (belts.active and ui.screen=="pit_result"): return belts.buttons(self)
 	if ui.screen in ["fight_room","replay"]: return film.buttons(self)
 	if ui.screen=="builds": return roster.buttons(ui)
@@ -214,6 +216,7 @@ func buttons() -> Dictionary:
 			options[350]=desk.OPEN
 			options[360]=BUILDS
 			options[449]=film.OPEN
+			options[490]=relay.OPEN
 			options[90]=LEAVE
 		"arena":
 			for i in 4: options[330+i]=move_rect(i)
@@ -229,6 +232,9 @@ func buttons() -> Dictionary:
 	return options
 
 func hit(id:int) -> void:
+	if ui.screen=="link":
+		relay.hit(self,id)
+		return
 	if ui.screen=="championships" or (belts.active and (ui.screen=="pit_result" or id==484)):
 		belts.hit(self,id)
 	elif ui.screen in ["fight_room","replay"]: film.hit(self,id)
@@ -237,6 +243,7 @@ func hit(id:int) -> void:
 	elif id==300: garage()
 	elif ui.screen=="garage":
 		if id==449: film.open(self)
+		elif id==490: relay.open(self)
 		elif id==360: roster.open(ui)
 		elif id==350: desk.open(ui)
 		elif id in range(301,305):
@@ -298,6 +305,7 @@ func confirm() -> void:
 	else: ui.advance_menu(1)
 
 func input(e:InputEvent) -> bool:
+	if ui.screen=="link": return relay.input(self,e)
 	# Mouse and touch use the main scene's shared hit testing.
 	if (ui.screen=="championships" or belts.active) and belts.input(self,e): return true
 	if ui.screen in ["fight_room","replay"]: return film.input(self,e)
@@ -317,6 +325,7 @@ func input(e:InputEvent) -> bool:
 			elif key==KEY_S: hit(350)
 			elif key==KEY_B: hit(360)
 			elif key==KEY_F: hit(449)
+			elif key==KEY_Z: hit(490)
 			elif key>=KEY_1 and key<=KEY_4:
 				hit(301+key-KEY_1)
 				ui.menu_key=310+yard.fit[slot]
@@ -334,6 +343,8 @@ func input(e:InputEvent) -> bool:
 				elif ui.screen=="pit_result": hit(448)
 			JOY_BUTTON_BACK:
 				if ui.screen=="garage": hit(449)
+			JOY_BUTTON_RIGHT_STICK:
+				if ui.screen=="garage": hit(490)
 			JOY_BUTTON_X:
 				if ui.screen=="garage": hit(350)
 			JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP: ui.advance_menu(-1)
@@ -364,6 +375,7 @@ func draw() -> void:
 	if ui.screen=="championships": belts.Layout.board(self,belts)
 	elif ui.screen=="fight_room": film.draw(self)
 	elif ui.screen=="builds": roster.draw(self)
+	elif ui.screen=="link": relay.draw(self)
 	elif ui.screen=="spares": desk.draw(self)
 	elif ui.screen=="garage": draw_garage()
 	else:
@@ -400,19 +412,16 @@ func draw_garage() -> void:
 	ui.button(film.OPEN,"F    FIGHT ROOM",449,STEEL,CYAN,22)
 	var found:=0
 	for row in yard.rack: found+=row.count(true)
-	var titles:=["PARTS FOUND","WALLET"]
-	var counts:=["%d / 28"%found,"$%d"%yard.cash]
+	relay.badge(self)
 	ui.button(desk.OPEN,"S   SPARES   %d"%yard.spares.size(),350,GOLD if yard.spares.size()>0 else STEEL,INK if yard.spares.size()>0 else SNOW,23)
-	for i in 2:
-		var x:=883+i*132
-		ui.box(x-14,22,2,51,STEEL)
-		label(x,37,titles[i],17,FOG)
-		label(x,70,counts[i],27,[CYAN,GOLD][i],0,114)
+	label(1043,37,"WALLET",17,FOG)
+	label(1043,70,"$%d"%yard.cash,27,GOLD,0,95)
 	ui.button(LEAVE,"L    BACK TO LOT",90,STEEL,SNOW,22)
 	# The fitted part and the rack are separate so unavailable builds can be compared.
 	ui.plate(Rect2(18,108,331,492),Color("#0b162af5"))
 	ui.plate(Rect2(1009,108,334,492),Color("#0b162af5"))
 	label(44,144,"01    CHOOSE SLOT",24,CYAN)
+	label(327,143,"%d / 28"%found,21,FOG,2)
 	label(1033,144,"02    FIT "+SLOTS[slot].to_upper(),24,CYAN)
 	label(1310,143,"%d / 7"%yard.rack[slot].count(true),21,FOG,2)
 	var stats:Dictionary=pit.stats(yard.fit)
@@ -457,6 +466,8 @@ func draw_slot(i:int) -> void:
 	if chosen:
 		ui.box(x+2,y+12,4,69,CYAN)
 		chevron(x+281,y+34,CYAN)
+	if yard.linked and i in pit.pair(yard.fit).slots:
+		relay.icon(ui,Vector2(x+268,y+61),SHADES[family],family==3)
 
 func chevron(x:float,y:float,c:Color) -> void:
 	ui.draw_polyline(PackedVector2Array([Vector2(x-4,y-7),Vector2(x+3,y),Vector2(x-4,y+7)]),c,3,true)
@@ -666,6 +677,10 @@ func fighter_bar(player:bool) -> void:
 	var who:String=callsign() if player else pit.enemy.name.to_upper()
 	if turn_time<(REPLY if player else IMPACT): hp+=pit.last.taken if player else pit.last.dealt
 	label(x,31,"YOUR FIGHTER" if player else "OPPONENT",17,c)
+	if player and pit.trait_family>=0:
+		var linked_color:Color=SHADES[pit.trait_family]
+		relay.icon(ui,Vector2(x+153,24),linked_color,pit.trait_family==3)
+		label(x+173,31,pit.families[pit.trait_family].to_upper()+" RELAY",19,linked_color)
 	label(x,68,who,35,SNOW,0,302)
 	label(x+474,68,"%d / %d HP"%[hp,stats.hp],26,c,2)
 	ui.plate(Rect2(x,79,475,19),STEEL,5)
@@ -729,6 +744,7 @@ func draw_arena() -> void:
 		elif turn_time>=IMPACT and pit.last.broken>0:
 			frame(Rect2(475,510,410,60),GOLD,INK)
 			label(680,551,SLOTS[pit.severed].to_upper()+" TORN FREE",32,GOLD,1)
+	if busy and turn_time>=IMPACT: relay.reward(self)
 	ui.box(0,615,1360,185,INK)
 	ui.box(0,615,1360,2,STEEL)
 	if ui.screen=="replay":
@@ -751,6 +767,8 @@ func draw_arena() -> void:
 	if film.practice:
 		var counter:int=(pit.intent+2)%3
 		help="Practice   /   %s counters %s. No parts or money change hands."%[pit.moves[counter],pit.moves[pit.intent]]
+	elif yard.route==2 and pit.bout==2 and (pit.severed<0 or pit.condition>=90):
+		help="Pit Radio   /   Win this final with a 90% cut for a 10% bonus."
 	if busy: help="Your "+pit.moves[pit.last.action]+"    /    Their "+pit.moves[pit.last.intent]
 	if ui.notice!="": help=ui.notice
 	detail(680,644,help,17,VIOLET if pit.energy==3 or ui.notice!="" else FOG,1,1210)
@@ -799,6 +817,11 @@ func draw_move(i:int,busy:bool) -> void:
 	label(x+40,y+47,str(i+1),26,INK if ready else FOG,1)
 	label(x+78,y+49,pit.moves[i].to_upper(),32,c,0,218)
 	var effect:String=EFFECTS[i]
+	if ready and pit.trait_family>=0:
+		var q:Dictionary=pit.preview(i)
+		if q.trait>=0:
+			relay.icon(ui,Vector2(x+276,y+36),SHADES[q.trait],q.refund>0)
+			effect="Strike   •   +1 charge" if q.refund else effect+"   •   Block %d"%q.absorbed
 	if i==3 and not ready: effect="Charge    %d / 3"%(prior_energy if turn_time<IMPACT else pit.energy)
 	detail(x+20,y+89,effect,18,SNOW if ready else FOG,0,277)
 
@@ -825,7 +848,9 @@ func draw_overlay() -> void:
 			if final:
 				var rival:Dictionary=yard.contracts[pit.cup+3]
 				first="Night Market   /   $%d bounty for one rematch win over %s."%[rival.bounty,rival.name]
+				var bonus:int=yard.tender_bonus(pit)
 				second="+$%d   banked     /     Wallet   $%d"%[cup.prize,yard.cash]
+				if bonus: second="+$%d incl. $%d broadcast     /     Wallet   $%d"%[cup.prize+bonus,bonus,yard.cash]
 				right="REPLAY CUP"
 				c=GOLD
 			else:
@@ -868,6 +893,8 @@ func draw_overlay() -> void:
 		part_thumb(loot.slot,loot.family,Vector2(434,448),76)
 		var status:String="NEW  /  REPAIRED FREE" if loot.fresh else ("SPARE  /  TRADE IN GARAGE" if loot.id else "BIN FULL  /  LEFT IN PIT")
 		label(491,440,"%s   •   %s %s   •   %d%%"%[["COMMON","RARE","LEGENDARY"][loot.rarity],pit.families[loot.family].to_upper(),SLOTS[loot.slot].to_upper(),loot.condition],24,ink,0,465)
+		if loot.id and not loot.fresh and loot.condition>pit.condition:
+			status="SPARE    /    FREE DEPOT REPAIR   +%d PTS"%(loot.condition-pit.condition)
 		label(491,471,status,19,SNOW)
 	elif pit.won and not film.practice:
 		detail(680,469,"Aim at a joint and break it before the KO to earn salvage.",17,FOG,1,604)
