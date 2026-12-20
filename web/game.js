@@ -11,6 +11,8 @@ const num=n=>String(n).padStart(2,'0')
 const task=()=>g.jobs[g.job],titleOf=j=>machines[j.machine]+'  /  DECK '+(j.deck+1)+' OF '+(j.machine+1)
 const partName=n=>n==='Head'?faces[task().deck]:n
 let page=0,equipped=[0,0,0],tab='work',music=null,musicGain=null,clock=0,notice='',noticeEnd=0,banked=0,discovery=false,settled='',startDeck=0,prevDeck=null,storageOK=true
+let campaignReplay=false
+const firstCompletion=()=>!campaignReplay&&yard.complete()
 // A current snapshot must preserve its saved state under normal loading.
 // Incomplete profiles must not silently reset a wallet or duplicate a receipt.
 const profileKey='cut_iron_06',backupKey=profileKey+'_bak'
@@ -70,6 +72,7 @@ function loadState(){
  career=cap(o.job|0,0,yard.unlocked)
  g.reset(career,...equipped);over=false;shape='';settled='';street=true;paused=true;halt()
  banked=Number.isSafeInteger(o.banked)&&o.banked>=0?o.banked:0;discovery=!!o.discovery;best=!!o.best
+ campaignReplay=o.campaignReplay===true
  if(yard.pending>=0){
   street=false;paused=false;over=true;shape='loot'
   g.done=g.won=g.captured=g.settled=true;g.score=banked;g.cuts=0
@@ -80,7 +83,8 @@ function save(job=saveIndex()){
  storageOK=false
  if(saveBlocked)return false
  try{
-  const next=JSON.stringify({version:6,muted,reduced:motionPreference,job,banked,discovery,best,yard:yard.dump()})
+  const next=JSON.stringify({version:6,muted,reduced:motionPreference,job,banked,discovery,best,
+   campaignReplay:yard.pending>=0?campaignReplay:undefined,yard:yard.dump()})
   const primary=localStorage.getItem(profileKey)??null,backup=localStorage.getItem(backupKey)
   // Avoid overwriting progress from another tab. Rotate only distinct,
   // verified primary snapshots so a reload never replaces a good backup.
@@ -502,7 +506,7 @@ function scenery(y){
  ctx.beginPath();ctx.rect(28,y,844,289);ctx.clip()
  im('village',450,y+145,false,844/960)
  for(let i=0;i<6;i++)if(yard.installed[i]){
-  const departure=i===5&&shape==='receipt'&&yard.complete()&&!reduced
+  const departure=i===5&&shape==='receipt'&&firstCompletion()&&!reduced
   let distance=departure?Math.min(887,Math.pow(Math.max(0,clock-clockAt-.32),1.62)*64):0
   im('village'+i,450+distance,y+145,false,844/960)
  }
@@ -511,11 +515,50 @@ function scenery(y){
  rect(28,y,844,289,null,'#597d93',2,5)
 }
 const rankColor=i=>i<3?C:i<5?'#c1acff':G
+let yardFocus=''
+function yardKey(k,reverse){
+ if(shape==='yard'&&['j','t','y'].includes(k)){
+  act(k==='t'?'town':k==='j'?'jobs':tab==='work'?'back':'work')
+  return true
+ }
+ if(!['arrowleft','arrowright','arrowup','arrowdown','tab','enter',' '].includes(k))return false
+ if(shape==='yard'&&tab==='jobs'&&(k==='arrowleft'||k==='arrowright')){
+  act(k==='arrowleft'?'prev':'more')
+  ann('Jobs page '+(page+1)+' of 3. Up or down to select a job.')
+  return true
+ }
+ // Use the same live targets as the pointer. Locked jobs and maxed tools
+ // have no button, so keyboard selection cannot reach them either.
+ const all=buttons.map(b=>b.id)
+ const rows=all.filter(id=>/^(job\d+|buy\d+|buildnow)$/.test(id))
+ const ids=k==='tab'||!rows.length?all:rows
+ const confirm=k==='enter'||k===' '
+ if(confirm&&all.includes(yardFocus)){act(yardFocus);return true}
+ if(!ids.length)return true
+ const dir=k==='arrowup'||k==='arrowleft'||(k==='tab'&&reverse)?-1:1
+ const i=ids.indexOf(yardFocus)
+ yardFocus=i<0?(dir>0?ids[0]:ids.at(-1)):ids[(i+dir+ids.length)%ids.length]
+ focus=''
+ const id=yardFocus
+ let name={back:'Back',work:'Gear',town:'Town',jobs:'Jobs',more:'Next page',prev:'Previous page'}[id]
+ if(id.startsWith('buy')){
+  const slot=Number(id[3])
+  name='Buy '+yard.gear[slot].name+' for $'+yard.cost(slot)
+ }else if(/^job\d+$/.test(id)){
+  const n=Number(id.slice(3))
+  name='Job '+(n+1)+'. '+g.jobs[n].name+'. '+yard.relics[g.jobs[n].relic].building
+ }else if(id==='buildnow'){
+  const plan=yard.plans[yard.expansion]
+  name='Build '+plan.name+' for $'+plan.cost
+ }
+ ann(name+'. Enter to confirm.')
+ return true
+}
 function yardScreen(){
  big('SCRAPYARD',35,60,57,W)
  big('$'+yard.cash,663,61,48,G,'right',270)
  button('back',697,29,172,66,'BACK',B,33)
- ;['work','town','jobs'].forEach((a,i)=>button(a,31+282*i,119,272,66,['GEAR','TOWN  '+yard.count()+'/6','JOBS  '+yard.cleared.filter(Boolean).length+'/18'][i],tab===a?C:B,33))
+ ;['work','town','jobs'].forEach((a,i)=>button(a,31+282*i,119,272,66,(mobile?'':['Y   ','T   ','J   '][i])+['GEAR','TOWN  '+yard.count()+'/6','JOBS  '+yard.cleared.filter(Boolean).length+'/18'][i],tab===a?C:B,33))
  const msg=clock<noticeEnd?notice:!storageOK?'Saving unavailable. Keep this game open.':''
  if(tab==='work'){
   for(let i=0;i<3;i++){
@@ -528,7 +571,7 @@ function yardScreen(){
    if(cost)button('buy'+i,607,y+30,233,82,'BUY  $'+cost,cost<=yard.cash?G:B,36)
    else big('MAXED',721,y+72,38,C,'center')
   }
-  label(msg||'New gear activates on your next job or retry.',450,726,26,W,'center','Ui',820)
+  label(msg||(mobile?'New gear activates on your next job or retry.':'↑ ↓  Select     •     Enter  Buy     •     Equipped next run'),450,726,26,W,'center','Ui',820)
  }else if(tab==='town'){
   scenery(207)
   yard.relics.forEach((r,i)=>{
@@ -551,7 +594,8 @@ function yardScreen(){
    if(ok)zone('job'+i,30,y,840,69)
   }
   button('prev',30,691,218,66,'‹  PREV',B,32);button('more',651,691,218,66,'NEXT  ›',B,32)
-  label('Page '+(page+1)+' of 3',450,724,27,S,'center')
+  label((mobile?'':'← →   ')+'Page '+(page+1)+' of 3',450,mobile?724:709,27,S,'center')
+  if(!mobile)label('↑ ↓  Select     •     Enter  Play',450,741,22,W,'center')
  }
 }
 function dialog(){
@@ -603,16 +647,17 @@ function dialog(){
   middle(r.name.toUpperCase(),481,65,W)
   line(r.building+(owned?' is already running. Sell the spare.':' needs this part to run again.'),557,W,30)
   line(owned?'Every spare adds cash for your next upgrade.':'If you sell it, replay this job to find another.',604)
-  if(!owned)button('install',30,660,491,98,'RESTORE '+r.building.toUpperCase(),C,39)
-  button('sell',owned?30:535,660,owned?840:335,98,'SELL   +$'+r.price,G,40)
+  if(!owned)button('install',30,660,491,98,(mobile?'':'I   ')+'RESTORE '+r.building.toUpperCase(),C,39)
+  button('sell',owned?30:535,660,owned?840:335,98,(mobile?'':'S   ')+'SELL   +$'+r.price,G,40)
  }
  if(shape==='receipt'){
-  let done=yard.complete(),end=g.job===17
+  const done=firstCompletion(),end=g.job===17
   middle(done?'THE LAST TRAIN HOME':'IRON VALLEY',70,61,G)
   line(settled,132,C,29)
   scenery(174)
-  middle(done?'18 JOBS COMPLETE    /    6 SITES RESTORED':yard.count()+' / 6 RESTORED    •    $'+yard.cash+' IN THE YARD',516,42,W)
-  line(done?'The mountain pass is open. The night train rolls again.':end?'Find the missing parts by replaying earlier jobs.':'Next up   /   '+g.jobs[g.job+1].name+'   •   '+titleOf(g.jobs[g.job+1]),594,W,27)
+  middle(yard.complete()?'18 JOBS COMPLETE    /    6 SITES RESTORED':yard.count()+' / 6 RESTORED    •    $'+yard.cash+' IN THE YARD',516,42,W)
+  const replay=yard.complete()?'Iron Valley is restored. Replay a job to beat your best.':'Find the missing parts by replaying earlier jobs.'
+  line(done?'The mountain pass is open. The night train rolls again.':end?replay:'Next up   /   '+g.jobs[g.job+1].name+'   •   '+titleOf(g.jobs[g.job+1]),594,W,27)
   button('again',30,662,204,91,'REPLAY',B,36);button('yard',248,662,232,91,'YARD',B,36)
   button('next',494,662,375,91,end||done?'BROWSE JOBS':j.rig===g.jobs[g.job+1].rig?'NEXT DECK   ›':'NEXT JOB   ›',G,38)
   if(done&&!reduced)for(let i=0;i<55;i++)dot(40+(i*173)%820,179+(i*79+clock*73)%269,2+i%3,[C,G,W][i%3])
@@ -624,7 +669,10 @@ function dialog(){
   big('GARAGE   /   '+n+' NEW PART'+(n===1?'':'S')+'    •    '+freshName()+'   ›',450,by,23,focus==='garage'?K:C,'center',586)
   zone('garage',148,by-20,604,40)
  }
- for(let b of buttons){b.x=dx+b.x*sw;b.y=dy+b.y*sw;b.w*=sw;b.h*=sw}
+ for(let b of buttons){
+  if(yardFocus===b.id)rect(b.x-3,b.y-3,b.w+6,b.h+6,null,W,4,8)
+  b.x=dx+b.x*sw;b.y=dy+b.y*sw;b.w*=sw;b.h*=sw
+ }
  ctx.restore()
 }
 
@@ -645,6 +693,8 @@ function consume(){
    }
    best=g.score>yard.best[g.job]
    discovery=!yard.seen[task().relic];banked=g.score
+   // Capture this before the pending receipt makes complete() false.
+   campaignReplay=yard.complete()
    yard.finish(g);over=true;shape=g.won?'loot':'miss';clockAt=clock
    save();focus='';ann((g.won?'Job complete':'Job missed')+' $'+g.score);continue
   }
@@ -652,7 +702,7 @@ function consume(){
   if(e.kind==='jackpot'){burstAt=clock;shove=5;ann(e.text);continue}
   let c=e.kind==='unlock'?C:e.kind==='chain'?lime:e.kind==='crunch'?R:e.kind==='bank'||e.kind==='pulse'?C:G
   if((e.kind==='cut'&&equipped[0])||e.kind==='chain')lasers.push({x:e.p.x,y:e.p.y,end:t+.2})
-  if(e.kind!=='toggle'){
+  if(!reduced&&e.kind!=='toggle'){
    if(e.kind==='crunch'||e.kind==='cut')shove=e.kind==='crunch'?4:2.5
    if(e.kind==='chain')shove=5
    let m=e.kind==='hit'?6:e.kind==='chain'?44:22
@@ -716,6 +766,7 @@ function leaveMenu(){
 }
 function act(id){
  unlockAudio()
+ yardFocus=''
  if(!id)return
  focus=''
  if(id==='audio'){muted=!muted;save(saveIndex());fx('toggle')}
@@ -728,11 +779,11 @@ function act(id){
  else if(id==='garage')openGarage()
  else if(shape==='loot'){
   if(id!=='sell'&&id!=='install')return
-  let i=yard.pending,r=yard.relics[i],inst=id==='install',wasDone=yard.cleared.every(Boolean)&&yard.count()===6&&yard.cleared[g.job]&&yard.best[g.job]>0
+  let i=yard.pending,r=yard.relics[i],inst=id==='install'
   if(!yard.resolve(inst))return
   settled=inst?r.building+' restored   •   +$'+banked+' salvage':r.name+' sold for $'+r.price+'   •   +$'+banked+' salvage'
   shape='receipt';clockAt=clock;fx(inst?'install':'sell');save(saveIndex());ann(settled)
-  if(yard.complete()&&(!wasDone||g.job===17))fx('train')
+  if(firstCompletion())fx('train')
  }else if(shape==='night')nightAction(id)
  else if(id==='night')night(inFight()&&!street?Math.floor(g.battle/3):0)
  else if(id==='home')home()
@@ -769,7 +820,7 @@ function act(id){
  }else if(over){
   if(id==='again'||id==='reset')rematch()
   if(id==='next'&&shape==='receipt'){
-   if(g.job===17||yard.complete())openYard('jobs')
+   if(g.job===17||firstCompletion())openYard('jobs')
    else go(g.job+1)
   }
  }else if(['pause','help','back'].includes(id)){
@@ -785,7 +836,7 @@ function act(id){
 }
 
 function cursor(e){let r=canvas.getBoundingClientRect();return hit((e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height)}
-canvas.addEventListener('pointermove',e=>{focus=cursor(e);canvas.style.cursor=focus?'pointer':'default'})
+canvas.addEventListener('pointermove',e=>{yardFocus='';focus=cursor(e);canvas.style.cursor=focus?'pointer':'default'})
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();focus='';canvas.focus({preventScroll:true});let id=cursor(e);if(!id)walkClick(e);act(id)})
 canvas.addEventListener('pointerleave',()=>focus='')
 window.addEventListener('keydown',e=>{
@@ -793,6 +844,7 @@ window.addEventListener('keydown',e=>{
  let k=e.key.toLowerCase()
  if(k==='f2'&&shape!=='arena'){e.preventDefault();act('motion');return}
  if(inPit()){e.preventDefault();pitKey(k);return}
+ if((shape==='yard'||shape==='build')&&yardKey(k,e.shiftKey)){e.preventDefault();return}
  if(k==='g'&&(street||over)&&yard.pending<0){e.preventDefault();act('garage');return}
  if(k==='n'){e.preventDefault();act('night');return}
  if(shape==='night'){
@@ -811,7 +863,7 @@ window.addEventListener('keydown',e=>{
  }
  let id=({l:'home',m:'audio',i:'install',s:'sell',escape:'back',p:'pause',h:'help',y:'yard',j:'jobs',r:'reset',
    a:'left',d:'right',arrowleft:'left',arrowright:'right',q:'flip0',e:'flip1',
-   enter:shape==='rushResult'?'next':shape==='guide'||shape==='build'?'back':shape==='miss'?'again':shape==='receipt'?'next':shape==='yard'?'back':shape==='help'?'resume':''})[k]||(/^[1-6]$/.test(k)?'cut'+(Number(k)-1):'')
+   enter:shape==='rushResult'?'next':shape==='guide'?'back':shape==='miss'?'again':shape==='receipt'?'next':shape==='help'?'resume':''})[k]||(/^[1-6]$/.test(k)?'cut'+(Number(k)-1):'')
  if(id){e.preventDefault();act(id)}
 })
 window.addEventListener('keyup',e=>walk.keys.delete(e.key.toLowerCase()))

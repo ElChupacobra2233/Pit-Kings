@@ -189,7 +189,7 @@ function buildScreen(mid,line){
   if(active)button('buildnow',603,y+25,243,78,'BUILD  $'+p.cost,yard.cash>=p.cost?G:B,36)
   else big(owned?'BUILT   +25%':'LOCKED   $'+p.cost,728,y+64,31,owned?C:S,'center',234)
  })
- line(clock<noticeEnd?notice:'Each build adds 25 percentage points to Overdrive pay.',649,C,25)
+ line(clock<noticeEnd?notice:mobile||yard.expansion===3?'Each build adds 25 percentage points to Overdrive pay.':'↑ ↓  Select     •     Enter  Build     •     +25% base pay per build',649,C,25)
  button('back',30,694,840,68,'BACK TO YARD',B,35)
 }
 function guideScreen(mid,line){

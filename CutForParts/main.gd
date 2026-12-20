@@ -119,6 +119,7 @@ var next_job := 0
 var active_levels := [0,0,0]
 var notice := ""
 var sale_value := 0
+var campaign_replay := false
 var lift := 0.0
 var departure := 0.0
 var order: Dictionary
@@ -170,6 +171,7 @@ func _ready() -> void:
 		load_section(n)
 		rig.score = int(profile.get_value("receipt","score",0))
 		rig.caught = profile.get_value("receipt","caught",[])
+		campaign_replay = profile.get_value("receipt","campaign_replay",false)
 		rig.captured = true
 		rig.done = true
 		rig.won = true
@@ -195,6 +197,7 @@ func save_profile() -> bool:
 	if yard.pending>=0:
 		profile.set_value("receipt","score",rig.score)
 		profile.set_value("receipt","caught",rig.caught)
+		profile.set_value("receipt","campaign_replay",campaign_replay)
 	storage_ok = profile_store.write(profile_path, profile)
 	return storage_ok
 
@@ -232,14 +235,13 @@ func reset_job(n:int) -> void:
 
 func settle(install:bool) -> void:
 	if screen!="choice" or yard.pending<0: return
-	var was_done: bool = yard.complete()
 	var price: int = yard.relics[yard.pending].price
 	if not yard.resolve(install): return
 	sale_value = 0 if install else price
 	next_job = mini(rig.job+1,yard.unlocked)
 	save_profile()
 	sound("install" if install else "sell")
-	if yard.complete() and not was_done:
+	if yard.complete() and not campaign_replay:
 		departure = 0.0
 		set_screen("ending")
 		sound("train")
@@ -461,6 +463,7 @@ func sound(key: String) -> void:
 	v.play()
 
 func consume() -> void:
+	if focus>=0 and not rig.selectable(focus): advance_focus(1)
 	for e in rig.events:
 		sound(e.kind)
 		if e.kind=="unlock":
@@ -485,6 +488,8 @@ func consume() -> void:
 	if rig.done and result_delay < 0.0:
 		hi = active_rank>yard.high and rig.won if rig.rush else rig.score > yard.best[rig.job]
 		night_first = rig.battle>=0 and rig.won and not has_print(rig.battle)
+		# A pending receipt makes complete() false, even on a post-game replay.
+		if not rig.rush: campaign_replay = yard.complete()
 		yard.finish(rig)
 		night_bank=yard.paid
 		night_premium=yard.premium
@@ -591,9 +596,9 @@ func button_id(p: Vector2) -> int:
 	var q := p-BOARD
 	if rig.cuts > 0:
 		for i in rig.parts.size():
-			if rig.parts[i].alive and q.distance_to(rig.parts[i].mark) <= 40: return i
+			if rig.selectable(i) and q.distance_to(rig.parts[i].mark) <= 40: return i
 		for i in [3,2,0,5,1,4]:
-			if rig.parts[i].alive:
+			if rig.selectable(i):
 				var dims: Vector2 = SIZES[TYPES[i]]*.85
 				if Rect2(rig.parts[i].p-dims*.5,dims).has_point(q): return i
 	for i in rig.bars.size():
@@ -605,7 +610,7 @@ func button_id(p: Vector2) -> int:
 func advance_focus(delta: int) -> void:
 	for i in 6:
 		focus = posmod(focus+delta,6)
-		if rig.parts[focus].alive: return
+		if rig.selectable(focus): return
 	focus = -1
 
 func advance_menu(delta:int) -> void:
@@ -679,7 +684,6 @@ func activate(id: int) -> void:
 		lift = 0
 		if id <= 5:
 			rig.cut(id)
-			if focus>=0 and not rig.parts[focus].alive: advance_focus(1)
 		elif id == 6 or id == 7: rig.toggle(id-6)
 		elif id in [10,11]:
 			if not rig.pulse(-1 if id == 10 else 1):
@@ -969,7 +973,7 @@ func draw_bot() -> void:
 	var selected := button_id(hover) if focus<0 else focus
 	for i in 6:
 		var part = rig.parts[i]
-		if not part.alive: continue
+		if not rig.selectable(i): continue
 		var p: Vector2 = part.mark
 		var target: bool = (not boss_match()) and part.name == rig.needed and not rig.captured
 		var col := AQUA if target else GOLD
@@ -1139,7 +1143,7 @@ func panorama(x:float,y:float,depart:=false) -> void:
 		var key := "village%d"%i
 		if not yard.installed[i] or not sprites.has(key): continue
 		var offset := 0.0
-		if i==5 and depart:
+		if i==5 and depart and not reduced:
 			offset = minf(994.0,pow(maxf(0.0,departure-.6),1.75)*59.0)
 		draw_texture_rect(sprites[key],Rect2(rect.position+Vector2(offset,0),rect.size),false)
 	if depart: box(x+960,y,200,330,INK)
@@ -1470,24 +1474,25 @@ func rush_wires() -> void:
 	var ids:Array = [order.fuse,order.links[0],order.links[1]]
 	if not rig.parts[ids[1]].alive and rig.parts[order.fuse].alive:
 		ids[1] = order.fuse
-	var pulse := .60+sin(t*8)*.28
+	var pulse := .8 if reduced else .60+sin(t*8)*.28
 	for i in 2:
 		var a:Vector2 = rig.parts[ids[i]].mark
 		var b:Vector2 = rig.parts[ids[i+1]].mark
 		if ids[i]==ids[i+1] or not rig.parts[ids[i+1]].alive: continue
 		if not rig.parts[order.fuse].alive and combo_time<=0: continue
 		var points := PackedVector2Array([a])
-		for j in range(1,8):
+		for j in range(1,1 if reduced else 8):
 			var point := a.lerp(b,j/8.0)+(b-a).orthogonal().normalized()*sin(j*43.0+floor(t*11)*4.0)*6
 			points.append(point)
 		points.append(b)
 		draw_polyline(points,Color(INK,.88),9,true)
 		draw_polyline(points,Color(NEON,pulse),5,true)
 		draw_polyline(points,SNOW,1.3,true)
-		draw_circle(a.lerp(b,fposmod(t*1.8,1.0)),5,SNOW,true,-1,true)
+		if not reduced: draw_circle(a.lerp(b,fposmod(t*1.8,1.0)),5,SNOW,true,-1,true)
 
 func rush_burst() -> void:
 	jackpot_timer = 2.25
+	if reduced: return
 	shake = 7.0
 	for i in 96:
 		var x := rng.randf_range(42,918)
@@ -1501,7 +1506,7 @@ func rush_fx() -> void:
 	if jackpot_timer<=0: return
 	var elapsed := 2.25-jackpot_timer
 	var alpha := minf(1.0,jackpot_timer*3)
-	if elapsed<.26: box(0,0,960,800,Color(GOLD,.25*(1.0-elapsed/.26)))
+	if not reduced and elapsed<.26: box(0,0,960,800,Color(GOLD,.25*(1.0-elapsed/.26)))
 	for o in win_coins:
 		var age:float=elapsed-o.delay
 		if age<0.0: continue

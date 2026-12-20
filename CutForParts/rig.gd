@@ -261,9 +261,14 @@ func pulse(dir: int) -> bool:
     return true
 
 
+# Fuse links are committed to dropping even while they are still on screen.
+# Locked cores stay selectable so the player can inspect their armor.
+func selectable(i: int) -> bool:
+    return not done and cuts > 0 and i >= 0 and i < parts.size() and parts[i].alive and i not in _queue
+
+
 func cut(i: int) -> bool:
-    if done or cuts <= 0 or i < 0 or i >= parts.size() or not parts[i].alive or i in _queue:
-        return false
+    if not selectable(i): return false
     if i == core and shields.any(func(k): return parts[k].alive):
         _event("toggle", parts[i].mark, "CORE LOCKED")
         return false
