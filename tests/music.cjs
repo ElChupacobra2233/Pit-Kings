@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const source=fs.readFileSync('web/game.js','utf8')
 const asset={},jobs=[],decoded=[],started=[]
-for(const name of ['toggle','workbench','yard','arena','bell','step','train','weld','linefloor','linebeat','gateplate']){
+for(const name of ['toggle','workbench','yard','arena','bell','step','train','weld','linefloor','linebeat','gateplate','roll0','roll1','roll2','platform']){
  asset[name]='data:audio/wav;base64,'+Buffer.from(name).toString('base64')
 }
 class Audio {
@@ -79,7 +79,15 @@ async function test(){
  assert.equal(run('music.offset'),10)
  assert.equal(run('lineBeat.offset'),2)
  assert.equal(run('lineGain.gain.value'),0)
- run("shape='garage';syncMusic()")
+ run("shape='roll';crewCall('roll0');syncMusic();crewCall('roll1')")
+ await flush()
+ assert.equal(run('track'),'platform')
+ assert(!started.some(s=>s.buffer.key==='roll0'),'rapid navigation does not play late crew calls')
+ assert.equal(run('crewVoice.buffer.key'),'roll1')
+ run("crewCall('roll2');shape='garage';syncMusic()")
+ await flush()
+ assert(!started.some(s=>s.buffer.key==='roll2'),'leaving the board cancels a pending call')
+ assert(run('!crewVoice&&!crewCue'))
  run("document.hidden=true;syncMusic();fx('bell')")
  await flush()
  assert(!decoded.includes('bell'))

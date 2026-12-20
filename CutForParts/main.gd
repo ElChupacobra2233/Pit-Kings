@@ -27,6 +27,7 @@ var pit_view
 var office:=preload("res://office.gd").new()
 var freight:=preload("res://freight.gd").new()
 var workshop:=preload("res://line_shop.gd").new()
+var roll:=preload("res://roll_call.gd").new()
 const NIGHT_BACK := Rect2(1128,29,170,58)
 const NIGHT_ACTION := Rect2(705,605,299,64)
 const NIGHT_RETRY := Rect2(356,605,299,64)
@@ -157,6 +158,7 @@ func _ready() -> void:
 	load_art("dealer")
 	load_art("porter")
 	load_art("porter_lid")
+	for i in 6: load_art("crew%d"%i)
 	for key in ["line_gate","line_plate","line_winding","foreman","foreman0","foreman1","foreman2"]: load_art(key)
 	for i in 6: load_art("plan%d"%i)
 	for i in 3:
@@ -165,7 +167,8 @@ func _ready() -> void:
 	create_night_cards()
 	pit_view=preload("res://pit_view.gd").new(self)
 	for key in ["sever","weld","crash","bell","punch","smash","guard","champ","roar","unlock","plan","forge","cut","pulse","hit","bank","crunch","toggle","win","miss","buy","sell","install","train","chain","jackpot","step","expand","radio","hatch","freight",
-		"gateplate","gatecoil","dropplate","dropcoil","binfull","stamp","tinready"]:
+		"gateplate","gatecoil","dropplate","dropcoil","binfull","stamp","tinready",
+		"roll0","roll1","roll2","roll3","roll4","roll5","homesix"]:
 		var path = "res://audio/" + key + ".wav"
 		if ResourceLoader.exists(path): clips[key] = load(path)
 	for i in 10:
@@ -187,6 +190,7 @@ func _ready() -> void:
 	resume_profile(true)
 
 func resume_profile(initial:bool) -> void:
+	roll.receipt={}
 	var n := clampi(profile.get_value("iron","job",0),0,yard.unlocked)
 	if yard.pending>=0:
 		# An unclaimed part must be resolved once, even after a quit.
@@ -194,6 +198,7 @@ func resume_profile(initial:bool) -> void:
 		rig.score = int(profile.get_value("receipt","score",0))
 		rig.caught = profile.get_value("receipt","caught",[])
 		campaign_replay = profile.get_value("receipt","campaign_replay",false)
+		if campaign_replay: roll.recapture(yard,n)
 		rig.captured = true
 		rig.done = true
 		rig.won = true
@@ -260,8 +265,9 @@ func _exit_tree() -> void:
 	if static_menu: OS.low_processor_usage_mode = was_low_power
 
 func set_screen(mode:String) -> void:
+	if screen=="roll" and mode!="roll": roll.silence(self)
 	screen = mode
-	static_menu = mode in ["yard","orders","pit_pause","spares","office","line"]
+	static_menu = mode in ["yard","orders","pit_pause","spares","office","line","roll"]
 	OS.low_processor_usage_mode = static_menu or was_low_power
 	keys_down.clear()
 	update_music()
@@ -287,6 +293,7 @@ func reset_job(n:int) -> void:
 	labels.clear()
 	shake = 0.0
 	sale_value = 0
+	roll.receipt={}
 	load_section(n)
 	update_music()
 	next_job = n
@@ -299,6 +306,7 @@ func settle(install:bool) -> void:
 	if not yard.resolve(install): return
 	sale_value = 0 if install else price
 	next_job = mini(rig.job+1,yard.unlocked)
+	if not roll.receipt.is_empty() and yard.trip_job()>=0: next_job=yard.trip_job()
 	save_profile()
 	sound("install" if install else "sell")
 	if yard.complete() and not campaign_replay:
@@ -484,6 +492,7 @@ func lot_input(e:InputEvent) -> bool:
 			KEY_I: office.open(self)
 			KEY_K: freight.open(self)
 			KEY_F: workshop.open(self)
+			KEY_R: roll.open(self)
 			KEY_F2: activate(94)
 			KEY_O: run_rush()
 			KEY_C: run_campaign()
@@ -511,18 +520,22 @@ func lot_input(e:InputEvent) -> bool:
 			JOY_BUTTON_B: destination=Vector2(-1,-1); walking_site=-1
 			JOY_BUTTON_Y: run_campaign()
 			JOY_BUTTON_START: run_rush()
-			JOY_BUTTON_X,JOY_BUTTON_BACK: return false
+			JOY_BUTTON_BACK:
+				if roll.ready(yard): roll.open(self,-1,true)
+				else: return false
+			JOY_BUTTON_X: return false
 		return true
 	return false
 
 func load_music() -> void:
-	for song in ["yard","rush","titans","arena","workbench","linefloor"]:
+	for song in ["yard","rush","titans","arena","workbench","linefloor","platform"]:
 		var path:String = "res://audio/"+song+".wav"
 		if not ResourceLoader.exists(path): continue
 		var track: AudioStreamWAV = load(path).duplicate()
 		track.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		track.loop_begin = 0
 		track.loop_end = roundi(track.get_length()*track.mix_rate)
+		if song=="platform": track.loop_end-=1 # Guard QOA interpolation across the seam.
 		var player := AudioStreamPlayer.new()
 		player.stream = _line_score(track) if song=="linefloor" else track
 		player.volume_linear = 0.0
@@ -564,6 +577,7 @@ func update_music() -> void:
 	if pit_view.in_ring() and loops.has("arena"): key="arena"
 	if screen in ["garage","spares","builds","link"] and loops.has("workbench"): key="workbench"
 	if screen=="line" and loops.has("linefloor"): key="linefloor"
+	if screen=="roll" and loops.has("platform"): key="platform"
 	playing_song = key
 	music = loops[key]
 	if music_fade: music_fade.kill()
@@ -574,7 +588,7 @@ func update_music() -> void:
 		return
 	# Pause the departing track only after it fades, retaining the playhead
 	# when a player visits the garage several times in quick succession.
-	var db := -18 if key in ["workbench","linefloor"] else (-16 if screen in ["lot","play","arena"] else -21)
+	var db := -18 if key in ["workbench","linefloor","platform"] else (-16 if screen in ["lot","play","arena"] else -21)
 	if screen=="freight" and freight.page=="reveal" and freight.time>=freight.HATCH: db=-31
 	music_fade = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	for player in loops.values():
@@ -601,7 +615,7 @@ func sound(key: String) -> void:
 func consume() -> void:
 	if focus>=0 and not rig.selectable(focus): advance_focus(1)
 	for e in rig.events:
-		sound(e.kind)
+		if e.kind!="win" or rig.rush: sound(e.kind)
 		if e.kind=="unlock":
 			night_open=.85
 			shake=4.0
@@ -627,6 +641,9 @@ func consume() -> void:
 		# A pending receipt makes complete() false, even on a post-game replay.
 		if not rig.rush: campaign_replay = yard.complete()
 		yard.finish(rig)
+		roll.receipt=yard.trip_result.duplicate()
+		if rig.won and not rig.rush:
+			sound("homesix" if roll.receipt.get("returned",false) and yard.crews_home()==6 else "win")
 		night_bank=yard.paid
 		night_premium=yard.premium
 		result_delay = maxf(.50,jackpot_timer) if rig.rush else .50
@@ -641,7 +658,8 @@ func _process(dt: float) -> void:
 		var banner_done := save_recovered and previous<9 and t>=9
 		var welding:bool = screen=="spares" and not reduced and previous-pit_view.desk.welded_at<.54
 		var sorting:bool=screen=="line" and workshop.tick(self,dt)
-		if banner_done or welding or sorting:
+		var tuning:bool=screen=="roll" and not reduced and previous-roll.tuned<.24
+		if banner_done or welding or sorting or tuning:
 			queue_redraw()
 		return
 	if screen!="play":
@@ -696,10 +714,12 @@ func open_buttons() -> Dictionary:
 		"office": return office.buttons()
 		"freight": return freight.buttons()
 		"line": return workshop.buttons()
+		"roll": return roll.buttons(yard)
 		"night": return night_buttons()
 		"lot":
 			var sites := {91:HUB_RUSH,92:HUB_STORY,200:HUB_MARKET,300:HUB_PIT,22:HUB_SOUND,94:HUB_MOTION,500:office.OPEN,600:freight.DOCK}
 			if yard.expansion: sites[700]=workshop.DOCK
+			if roll.ready(yard): sites[800]=roll.DOCK
 			for i in 4: sites[80+i] = Rect2(340*i,111,340,379)
 			sites[84] = Rect2(0,490,1360,214)
 			return sites
@@ -793,6 +813,7 @@ func show_following() -> void:
 		else: begin_fight(rig.battle)
 	elif rig.rush: run_rush()
 	elif not rig.won: reset_job(rig.job)
+	elif not roll.receipt.is_empty(): roll.following(self)
 	elif rig.job==17: open_section("orders" if not yard.complete() else "yard")
 	else: reset_job(next_job)
 
@@ -811,6 +832,7 @@ func activate(id: int) -> void:
 		reduced=not reduced
 		save_profile()
 		sound("toggle")
+	elif id>=800: roll.activate(self,id)
 	elif id>=700: workshop.activate(self,id)
 	elif id>=600: freight.activate(self,id)
 	elif id>=500: office.activate(self,id)
@@ -854,6 +876,7 @@ func _input(e: InputEvent) -> void:
 	if screen=="office" and office.input(self,e): return
 	if screen=="freight" and freight.input(self,e): return
 	if screen=="line" and workshop.input(self,e): return
+	if screen=="roll" and roll.input(self,e): return
 	if screen=="expand" and yard.expansion and ((e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F) or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_Y)):
 		workshop.open(self)
 		workshop.pad=e is InputEventJoypadButton
@@ -991,7 +1014,10 @@ func panel() -> void:
 	if rig.battle>=0: fight_panel()
 	elif rig.rush: rush_panel()
 	else:
-		text(28,165,"ORDER  %02d / 18"%(rig.job+1),18,FOG,TITLE)
+		if yard.trip_job()==rig.job:
+			var trip:int=yard.dispatch.active
+			text(28,165,"%s    /    %d OF 3"%[yard.manifests[trip].crew.to_upper(),yard.dispatch.legs[trip]+1],18,GOLD,TITLE,0,168)
+		else: text(28,165,"ORDER  %02d / 18"%(rig.job+1),18,FOG,TITLE)
 		text(370,165,"%s  %02d   /   DECK %d OF %d"%[NAMES[order.machine],order.rig+1,order.deck+1,order.machine+1],17,COLORS[order.machine],TITLE,2)
 		text(28,209,str(order.name).to_upper(),38,SNOW,TITLE,0,343)
 		paragraph(28,236,order.story,343,16)
@@ -1451,7 +1477,11 @@ func receipt() -> void:
 	text(680,419,item.name.to_upper(),60,SNOW,TITLE,1)
 	if is_copy:
 		text(680,471,"The %s is already restored."%item.building.to_lower(),20,SNOW,UI,1,587)
-		text(680,506,"Sell this extra part to fund upgrades.",18,FOG,UI,1)
+		if not roll.receipt.is_empty():
+			var r:Dictionary=roll.receipt
+			var name:String=yard.manifests[r.id].crew.to_upper()
+			text(680,506,name+"    /    "+("HOME" if r.returned else "%d OF 3 STOPS"%r.leg),23,AQUA,TITLE,1)
+		else: text(680,506,"Sell this extra part to fund upgrades.",18,FOG,UI,1)
 	else:
 		text(680,471,"Install it in the %s or sell it for extra cash."%item.building.to_lower(),20,SNOW,UI,1,591)
 		text(680,506,"You can recover a sold part by replaying its order.",18,FOG,UI,1)
@@ -1469,6 +1499,9 @@ func dialogue() -> void:
 		return
 	if rig.rush and not manual:
 		rush_result()
+		return
+	if not manual and not roll.receipt.is_empty() and (roll.receipt.returned or yard.trip_job()>=0):
+		roll.Layout.result(self,roll)
 		return
 	var color := GOLD if manual else (AQUA if rig.won else RED)
 	box(0,0,1360,800,Color(INK,.78))
@@ -1601,6 +1634,7 @@ func draw_lot() -> void:
 	if screen=="lot":
 		freight.Layout.dock(self,freight)
 		if yard.expansion: workshop.Layout.dock(self,workshop)
+		if roll.ready(yard): roll.Layout.dock(self,roll)
 	if expansion_time>0 and yard.expansion>0:
 		# Keep the newly built conveyor, furnace and airship in view.
 		var alpha := minf(1.0,expansion_time*2.5)
@@ -1761,6 +1795,7 @@ func draw_scene() -> void:
 		"office": office.Layout.draw(self,office)
 		"freight": freight.Layout.draw(self,freight)
 		"line": workshop.Layout.draw(self,workshop)
+		"roll": roll.Layout.draw(self,roll)
 		"night": draw_night()
 		"lot": draw_lot()
 		"expand": expansion_shop()

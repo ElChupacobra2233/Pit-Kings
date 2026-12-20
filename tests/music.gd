@@ -77,6 +77,12 @@ func run() -> void:
 	game.line_fade.custom_step(.3)
 	game.music_fade.custom_step(.3)
 	check(not game.line_active and score.get_sync_stream_volume(1)<=-79,"reset on exit")
+	game.set_screen("roll")
+	game.music_fade.custom_step(.3)
+	check(game.playing_song=="platform" and is_equal_approx(game.music.volume_db,-18),"crew score")
+	check(game.music.stream.loop_end==661499,"station loop including the final interpolation guard")
+	for i in 6: check(game.clips.has("roll%d"%i),"crew call %d"%i)
+	check(game.clips.has("homesix"),"return whistle")
 	await create_timer(.15).timeout
 	for player in game.loops.values(): player.stop()
 	game.free()

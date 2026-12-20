@@ -179,6 +179,8 @@ godot_check line_ui --path CutForParts --script ../tests/line_ui.gd
 cat line_ui.log
 godot_check tin_shift --path CutForParts --script ../tests/tin_shift.gd
 cat tin_shift.log
+godot_check roll_call --path CutForParts --script ../tests/roll_call.gd
+cat roll_call.log
 godot_check pack --path CutForParts --export-pack 'Windows Desktop' "$work/build/CutForParts.pck"
 test -s build/CutForParts.pck
 godot_check launch --main-pack "$work/build/CutForParts.pck" --quit-after 5
@@ -200,6 +202,8 @@ godot_check packed_line --main-pack "$work/build/CutForParts.pck" --script "$wor
 cat packed_line.log
 godot_check packed_tin --main-pack "$work/build/CutForParts.pck" --script "$work/tests/tin_shift.gd"
 cat packed_tin.log
+godot_check packed_roll --main-pack "$work/build/CutForParts.pck" --script "$work/tests/roll_call.gd"
+cat packed_roll.log
 node tests/fabrication.cjs --pack "$work/build/CutForParts.pck"
 node tests/pairs.cjs --pack "$work/build/CutForParts.pck"
 node tests/freight.cjs --pack "$work/build/CutForParts.pck"

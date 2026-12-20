@@ -132,7 +132,8 @@ const pad=(()=>{
   // Two simultaneous controls are useful on the floor or in combat,
   // but never a command in a menu. A direction and A cannot buy together.
   if(shape&&!(shape==='arena'&&!ringPanel)&&bits!==fresh)return
-  const key=codes[31-Math.clz32(fresh)]
+  const raw=codes[31-Math.clz32(fresh)]
+  const key=shape==='roll'?({LB:'LEFT',RB:'RIGHT',VIEW:'B',START:'A'})[raw]||raw:raw
   const entry=bindings().filter(Boolean).find(([tag])=>tag===key||groups[tag]?.includes(key))
   if(!entry)return
   const op=entry[2]
@@ -228,10 +229,16 @@ const pad=(()=>{
    if(!street)return salvage()
    return [['DIR','Walk'],['A','Enter','interact'],['Y',firstLight()?'First Light':'Job','campaign'],['X','Guide','help'],
     ['LB','Garage','garage'],['RB','Market','night'],['L3','Journal','office'],['R3','Radio','freight'],
-    ['START','Rush','playrush']]
+    has('roll')&&['VIEW','Roll Call','roll'],['START','Rush','playrush']]
   }
   if(editor)return nameKeys()
   switch(shape){
+   case 'roll':{
+    const run=rollPrimary()
+    const name=rollActions[run]
+    return [['DIR','Crew',k=>rollMove(k.toLowerCase())],visible(run,name),
+     rollPark()&&['X','Park',rollPark()],['B','Yard','rollBack']]
+   }
    case 'guide':return [['X','Motion','motion'],['A','Yard','back'],back]
    case 'help':return [['A','Resume','resume'],['B','Resume','resume'],['START','Resume','resume'],
     ['X',inFight()?'Contracts':g.rush?'Gear':'Jobs',inFight()?'night':g.rush?'yard':'jobs'],['Y','Yard','home']]

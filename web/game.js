@@ -12,7 +12,7 @@ const num=n=>String(n).padStart(2,'0')
 const task=()=>g.jobs[g.job],titleOf=j=>machines[j.machine]+'  /  DECK '+(j.deck+1)+' OF '+(j.machine+1)
 const partName=n=>n==='Head'?faces[task().deck]:n
 let page=0,equipped=[0,0,0],tab='work',music=null,musicGain=null,clock=0,notice='',noticeEnd=0,banked=0,discovery=false,settled='',startDeck=0,prevDeck=null,storageOK=true
-let campaignReplay=false
+let campaignReplay=false,tripReceipt=null
 // Film is optional. A damaged or outdated reel cannot block access to the yard.
 let lastBout={},pinnedBout={}
 const sponsors=typeof Sponsors==='undefined'?null:new Sponsors()
@@ -90,12 +90,13 @@ function applyProfile(o){
  career=cap(o.job|0,0,yard.unlocked)
  g.reset(career,...equipped);over=false;shape='';settled='';street=true;paused=true;yardFocus='';halt()
  banked=Number.isSafeInteger(o.banked)&&o.banked>=0?o.banked:0;discovery=!!o.discovery;best=!!o.best
- campaignReplay=o.campaignReplay===true
+ campaignReplay=o.campaignReplay===true;tripReceipt=null
  lastBout=readFilm(o.lastBout)
  pinnedBout=readFilm(o.pinnedBout)
  if(yard.pending>=0){
   street=false;paused=false;over=true;shape='loot'
   g.done=g.won=g.captured=g.settled=true;g.score=banked;g.cuts=0
+  if(campaignReplay&&yard.dispatch.legs.some(Boolean))tripReceipt=restoreStop(career)
   ann(relicPrompt())
   if(Array.isArray(o.caught)&&o.caught.length<=6&&o.caught.every(n=>['Head','Motor','Arm','Claw'].includes(n)))g.caught=o.caught.slice()
  }
@@ -163,6 +164,7 @@ function setReduced(value){
  return save()
 }
 function syncMusic(){
+ if(shape!=='roll'&&crewCue)crewCall('')
  if(shape!=='line')setLineBusy(false)
  if(!audio)return
  const now=audio.currentTime, quiet=muted||document.hidden
@@ -203,7 +205,7 @@ function syncMusic(){
   lineGain.gain.setTargetAtTime(lineActive?10**(-3/20):0,now,.05)
  }
  const dim=shape==='arena'?!!ringPanel:!!shape
- const db=shape==='freight'&&freight.page==='reveal'&&freight.time>=1.35?-31:['workbench','linefloor'].includes(key)?-18:dim?-21:-16
+ const db=shape==='freight'&&freight.page==='reveal'&&freight.time>=1.35?-31:['workbench','linefloor','platform'].includes(key)?-18:dim?-21:-16
  musicGain.gain.setTargetAtTime(10**(db/20),now,.05)
 }
 let lineBeat=null,lineGain=null,lineActive=false
@@ -216,7 +218,16 @@ function setLineBusy(active){
 let musicBus,effectsBus,songStarted=0
 const loadingClips=new Set(),waitingFX=new Set(),activeFX=new Set(),songOffsets={}
 const effectDB={step:-14,toggle:-5.5,hit:-10,weld:-6.5,forge:-8.5,bell:-8,sell:-7,install:-7,smash:-5}
+// Tuning away cancels both a pending decode and an already playing call.
+let crewCue='',crewVoice=null
+function crewCall(key){
+ if(crewCue)waitingFX.delete(crewCue)
+ if(crewVoice){crewVoice.stop();crewVoice=null}
+ crewCue=key
+ if(key)fx(key)
+}
 function songKey(){
+ if(shape==='roll')return 'platform'
  if(shape==='line')return 'linefloor'
  if(['arena','fightRoom','replay','championships'].includes(shape))return 'arena'
  if(['garage','cups','spares','builds','link'].includes(shape))return 'workbench'
@@ -276,17 +287,21 @@ function fx(key){
  a.buffer=sounds[key];v.gain.value=10**((effectDB[key]??-4)/20)
  a.connect(v);v.connect(effectsBus)
  if(key==='hit'||key==='cut'||key==='bank')a.playbackRate.value=.96+Math.random()*.12
- activeFX.add(a);a.onended=()=>activeFX.delete(a)
+ if(key===crewCue)crewVoice=a
+ activeFX.add(a)
+ a.onended=()=>{activeFX.delete(a);if(crewVoice===a)crewVoice=null}
  a.start()
 }
-let fullHeightLine=false
+let fullHeight=false
+const tallPanel=()=>shape==='line'||shape==='roll'
 function size(){
  const css=getComputedStyle(document.body)
  let X=document.body.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),Y=document.body.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)
  mobile=X/Y<1.14;w=mobile?960:1360;h=mobile?1430:800;ox=mobile?0:400;oy=mobile?278:0
- fullHeightLine=shape==='line'
- if(fullHeightLine)lineDesk.dirty=true
- if(mobile&&fullHeightLine)h=Math.min(1960,Math.max(h,Math.floor(Y*w/X-pad.height())))
+ fullHeight=tallPanel()
+ if(shape==='line')lineDesk.dirty=true
+ if(shape==='roll')rollHover=null
+ if(mobile&&fullHeight)h=Math.min(1960,Math.max(h,Math.floor(Y*w/X-pad.height())))
  let fit=Math.min(X/w,Y/(h+pad.height()))
  pad.resize(fit)
  canvas.style.width=w*fit+'px';canvas.style.height=h*fit+'px'
@@ -308,9 +323,11 @@ function go(n,id=-1){
  else{career=n;g.reset(n,...equipped)}
  halt();street=false;shape='';settled='';paused=false;over=false;focus='';best=false;tip='';floaters=[];sparks=[];arcs=[];lasers=[]
  closeAt=0;burstAt=-99;acc=0;shove=0;save()
+ tripReceipt=null
  let brief=task().goal
  if(inFight())brief+=contractPay?'. Bounty $'+contractPay:'. No bounty. Win to keep your haul.'
  else if(!g.rush)brief+='. Bank $'+task().target+'. '+modeLine()
+ if(!g.rush&&yard.trip_job()===g.job)brief=crewCaption()+'. '+brief
  ann(brief)
  fx(titan()?'roar':'toggle');syncMusic()
 }
@@ -617,9 +634,14 @@ function logo(x,y,sm=false){
  ctx.restore()
 }
 let clockAt=0,lasers=[]
+function crewCaption(){
+ const {active,legs}=yard.dispatch
+ return yard.manifests[active].crew.toUpperCase()+'   /   '+(legs[active]+1)+' OF 3'
+}
 function panel(){
  const j=task(),goal=g.rush?'CHAIN  '+g.linked+'/3   +$'+j.prize:g.captured?partName(g.needed).toUpperCase()+' SAVED':j.goal.toUpperCase()
- const desc='JOB '+num(g.job+1)+' / 18', money='$'+yard.cash,bank='$'+g.score+' / $'+j.target
+ const trip=!g.rush&&yard.trip_job()===g.job?crewCaption():''
+ const desc=trip||'JOB '+num(g.job+1)+' / 18', money='$'+yard.cash,bank='$'+g.score+' / $'+j.target
  const prog=(x,y,width)=>{
   rect(x,y,width,10,'#263f57',null,0,4)
   if(g.score)rect(x,y,width*Math.min(1,g.score/j.target),10,g.score>=j.target?C:G,null,0,4)
@@ -628,7 +650,7 @@ function panel(){
   rect(0,0,400,800,grad(0,800,'#102b44','#081625','#081725'))
   rect(395,0,5,800,'#243e51');stripe(0,0,395,8,'#edaa24',10)
   ctx.save();ctx.translate(31,51);ctx.scale(.7,.7);logo(0,0,true);ctx.restore()
-  label(g.rush?(yard.mod!==-1?chipName():inFight()?'N I G H T   M A R K E T':'O V E R D R I V E'):'I R O N   V A L L E Y',32,99,16,inFight()?pink:g.rush?lime:S)
+  label(g.rush?(yard.mod!==-1?chipName():inFight()?'N I G H T   M A R K E T':'O V E R D R I V E'):trip||'I R O N   V A L L E Y',32,99,16,inFight()?pink:g.rush?lime:trip?G:S,'left','Ui',204)
   big(money,364,99,26,G,'right',126)
   button(inFight()?'night':'home',28,126,167,51,inFight()?'CONTRACTS':'YARD',inFight()?pink:G,27);button(g.rush?'yard':'jobs',205,126,161,51,g.rush?'GEAR':'JOBS   '+num(g.job+1)+'/18',B,26)
   if(inFight())fightHUD(j)
@@ -726,7 +748,7 @@ function yardKey(k,reverse){
  const id=yardFocus
  let name={back:'Back',work:'Gear',town:'Town',jobs:'Jobs',more:'Next page',prev:'Previous page',
   home:'Yard',yard:'Gear',again:shape==='miss'?'Retry':'Replay',garage:'Garage',
-  next:g.job===17||firstCompletion()?'Browse jobs':'Next job'}[id]
+  next:tripReceipt?(tripReceipt.returned?'Roll Call':'Next stop'):g.job===17||firstCompletion()?'Browse jobs':'Next job'}[id]
  if(shape==='loot')name=relicChoice(id)
  if(id.startsWith('buy')){
   const slot=Number(id[3])
@@ -841,16 +863,19 @@ function dialog(){
  }
  if(shape==='receipt'){
   const done=firstCompletion(),end=g.job===17
-  middle(done?'THE LAST TRAIN HOME':'IRON VALLEY',70,61,G)
-  line(settled,132,C,29)
-  scenery(174)
-  middle(yard.complete()?'18 JOBS COMPLETE    /    6 SITES RESTORED':yard.count()+' / 6 RESTORED    •    $'+yard.cash+' IN THE YARD',516,42,W)
-  const replay=yard.complete()?'Iron Valley is restored. Replay a job to beat your best.':'Find the missing parts by replaying earlier jobs.'
-  line(done?'The mountain pass is open. The night train rolls again.':end?replay:'Next up   /   '+g.jobs[g.job+1].name+'   •   '+titleOf(g.jobs[g.job+1]),mobile&&yard.fresh.length?566:594,W,27)
+  if(tripReceipt)rollReceipt(tripReceipt,middle,line)
+  else{
+   middle(done?'THE LAST TRAIN HOME':'IRON VALLEY',70,61,G)
+   line(settled,132,C,29)
+   scenery(174)
+   middle(yard.complete()?'18 JOBS COMPLETE    /    6 SITES RESTORED':yard.count()+' / 6 RESTORED    •    $'+yard.cash+' IN THE YARD',516,42,W)
+   const replay=yard.complete()?'Iron Valley is restored. Replay a job to beat your best.':'Find the missing parts by replaying earlier jobs.'
+   line(done?'The mountain pass is open. The night train rolls again.':end?replay:'Next up   /   '+g.jobs[g.job+1].name+'   •   '+titleOf(g.jobs[g.job+1]),mobile&&yard.fresh.length?566:594,W,27)
+  }
   button('again',30,662,155,91,'REPLAY',B,35)
   button('home',200,662,142,91,'YARD',B,35)
   button('yard',357,662,142,91,'GEAR',B,35)
-  button('next',514,662,356,91,end||done?'BROWSE JOBS':j.rig===g.jobs[g.job+1].rig?'NEXT DECK   ›':'NEXT JOB   ›',G,38)
+  button('next',514,662,356,91,tripReceipt?(tripReceipt.returned?'ROLL CALL   ›':'NEXT STOP   ›'):end||done?'BROWSE JOBS':j.rig===g.jobs[g.job+1].rig?'NEXT DECK   ›':'NEXT JOB   ›',G,38)
   if(done&&!reduced)for(let i=0;i<55;i++)dot(40+(i*173)%820,179+(i*79+clock*73)%269,2+i%3,[C,G,W][i%3])
  }
  if(g.won&&yard.fresh.length&&['receipt','rushResult'].includes(shape)){
@@ -875,7 +900,7 @@ function wrap(txt,x,y,m,z,step,c){
 }
 function consume(){
  for(let e of g.events){
-  fx(e.kind)
+  if(e.kind!=='win'||g.rush)fx(e.kind)
   if(e.kind==='win'||e.kind==='miss'){
    if(g.rush){
     yard.finish(g);over=true;clockAt=clock;focus=''
@@ -891,6 +916,8 @@ function consume(){
    // Capture this before the pending receipt makes complete() false.
    campaignReplay=yard.complete()
    yard.finish(g);over=true;shape=g.won?'loot':'miss';clockAt=clock;syncMusic()
+   tripReceipt=yard.trip_result.leg?yard.trip_result:null
+   if(g.won)fx(tripReceipt?.returned&&yard.crews_home()===6?'homesix':'win')
    save();focus='';yardFocus='';ann(g.won?relicPrompt():'Job missed. $'+g.score+' of $'+task().target+'. Enter to retry.');continue
   }
   if(e.kind==='unlock'){unsealed=t;shove=5;tipFor(task().trick,1.3)}
@@ -913,13 +940,14 @@ function consume(){
  }g.events.length=0
 }
 function draw(){
- if(fullHeightLine!==(shape==='line'))size()
+ if(fullHeight!==tallPanel())size()
  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
  rect(0,0,w,h,K);buttons=[]
  if(inPit())pitDraw()
  else if(shape==='night')nightDraw()
  else if(shape==='freight')freightDraw()
  else if(shape==='line')lineDraw()
+ else if(shape==='roll')rollDraw()
  else{
   if(street)streetDraw();else{board();panel()}
   if(shape){
@@ -946,7 +974,8 @@ function frame(now){
  }
  if(shape==='freight')freightTick(now)
  // Keep polling controllers and audio without repainting idle machinery.
- const repaint=shape!=='line'||lineTick(dt)
+ const repaint=shape==='roll'?rollHover!==focus||saveRecovered&&clock-dt<9&&clock>=9:
+  shape!=='line'||lineTick(dt)
  if(street&&!shape&&!document.hidden)move(dt,pad.x,pad.y)
  if(!street&&over&&g.rush&&!shape&&clock>=closeAt){shape='rushResult';syncMusic()}
  if(!street&&!paused&&!over){
@@ -963,6 +992,7 @@ function frame(now){
 }
 function saveIndex(){
  if(street||g.rush)return career
+ if(over&&settled&&tripReceipt&&!tripReceipt.returned&&tripReceipt.id===yard.dispatch.active&&yard.trip_job()>=0)return yard.trip_job()
  return over&&settled?Math.min(g.job+1,yard.unlocked):g.job
 }
 function openYard(which){
@@ -991,6 +1021,7 @@ function act(id){
  else if(shape==='office')officeAction(id)
  else if(shape==='freight')freightAction(id)
  else if(shape==='line')lineAction(id)
+ else if(shape==='roll')rollAction(id)
  else if(id==='sorting')openLine()
  else if(inPit())pitAction(id)
  else if(id==='garage')openGarage()
@@ -999,7 +1030,8 @@ function act(id){
   let i=yard.pending,r=yard.relics[i],inst=id==='install'
   if(!yard.resolve(inst))return
   settled=inst?r.building+' restored   •   +$'+banked+' salvage':r.name+' sold for $'+r.price+'   •   +$'+banked+' salvage'
-  shape='receipt';clockAt=clock;fx(inst?'install':'sell');save(saveIndex());ann(settled)
+  shape='receipt';clockAt=clock;fx(inst?'install':'sell');save(saveIndex())
+  ann(settled+(tripReceipt?'. '+rollStatus(tripReceipt):''))
   if(firstCompletion())fx('train')
  }else if(shape==='night')nightAction(id)
  else if(id==='night')night(inFight()&&!street?Math.floor(g.battle/3):0)
@@ -1037,7 +1069,8 @@ function act(id){
  }else if(over){
   if(id==='again'||id==='reset')rematch()
   if(id==='next'&&shape==='receipt'){
-   if(g.job===17||firstCompletion())openYard('jobs')
+   if(tripReceipt)nextStop(tripReceipt)
+   else if(g.job===17||firstCompletion())openYard('jobs')
    else go(g.job+1)
   }
  }else if(['pause','help','back'].includes(id)){
@@ -1060,7 +1093,7 @@ canvas.addEventListener('focus',()=>{
  yardFocus='campaign';ann('First Light. Enter to start. '+firstTip());draw()
 })
 canvas.addEventListener('blur',()=>{if(yardFocus==='campaign')yardFocus=''})
-let relicTap=null
+let relicTap=null,rollTap=null
 canvas.addEventListener('pointermove',e=>{yardFocus='';focus=cursor(e);canvas.style.cursor=focus?'pointer':'default'})
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();focus='';canvas.focus({preventScroll:true});let id=cursor(e)
  // Compare the time of contact, so a stalled frame cannot turn buffered taps
@@ -1069,11 +1102,14 @@ canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefaul
   const now=performance.now(),pressedAt=Math.min(e.timeStamp||now,now)
   if(pressedAt<lineDesk.ignoreSpend)return
  }
- // A second tap on Restore or Sell can hit Yard or Next in the new panel.
- if(shape==='receipt'&&relicTap&&e.timeStamp-relicTap.at<350&&
-  Math.hypot(e.clientX-relicTap.x,e.clientY-relicTap.y)<22)return
+ // Block a repeated tap from activating a different button under the
+ // same finger after a relic choice or a Roll Call screen transition.
+ const lastTap=rollTap||(shape==='receipt'&&relicTap)
+ if(lastTap&&e.timeStamp-lastTap.at<350&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<22)return
  if(!id)walkClick(e)
- relicTap=shape==='loot'&&(id==='install'||id==='sell')?{at:e.timeStamp,x:e.clientX,y:e.clientY}:null
+ const tap={at:e.timeStamp,x:e.clientX,y:e.clientY}
+ relicTap=shape==='loot'&&(id==='install'||id==='sell')?tap:null
+ rollTap=id.startsWith('roll')||shape==='receipt'&&tripReceipt&&id==='next'?tap:null
  act(id)
 })
 canvas.addEventListener('pointerleave',()=>focus='')
@@ -1084,6 +1120,7 @@ window.addEventListener('keydown',e=>{
  if(k==='f2'&&shape!=='arena'){e.preventDefault();act('motion');return}
  if(shape==='freight'){e.preventDefault();freightKey(k);return}
  if(shape==='line'){e.preventDefault();lineKey(k);return}
+ if(shape==='roll'){e.preventDefault();rollKey(k,e.shiftKey);return}
  if(street&&(!shape||shape==='build')&&k==='f'){e.preventDefault();act('sorting');return}
  if(inPit()){e.preventDefault();pitKey(k);return}
  if(['yard','build','loot','receipt','miss'].includes(shape)&&yardKey(k,e.shiftKey)){e.preventDefault();return}
@@ -1097,6 +1134,7 @@ window.addEventListener('keydown',e=>{
   return
  }
  if(street&&!shape){
+  if(k==='r'&&rollReady()){e.preventDefault();act('roll');return}
   if(k==='k'){e.preventDefault();act('freight');return}
   if(k==='i'){e.preventDefault();act('office');return}
   if(k==='o'||k==='c'){e.preventDefault();act(k==='o'?'playrush':'campaign');return}
