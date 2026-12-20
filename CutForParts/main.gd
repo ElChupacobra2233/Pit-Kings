@@ -267,7 +267,10 @@ func _exit_tree() -> void:
 func set_screen(mode:String) -> void:
 	if screen=="roll" and mode!="roll": roll.silence(self)
 	screen = mode
-	static_menu = mode in ["yard","orders","pit_pause","spares","office","line","roll"]
+	# Freeze the board behind the manual and receipts. Keep timed results live.
+	static_menu = mode in ["yard","orders","pit_pause","spares","office","line","roll","manual","choice","link"] \
+		or (mode=="result" and not rig.rush and rig.battle<0) \
+		or (reduced and mode in ["garage","builds","fight_room","championships"])
 	OS.low_processor_usage_mode = static_menu or was_low_power
 	keys_down.clear()
 	update_music()
@@ -887,9 +890,8 @@ func _input(e: InputEvent) -> void:
 		focus = -1
 		menu_key = -1
 		hover = e.position
-		var id := button_id(hover)
-		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if id >= 0 else Input.CURSOR_ARROW)
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+			var id := button_id(hover)
 			# Both receipt actions sit over another button on the results sheet.
 			if screen in ["ending","result"] and (e.double_click or t-last_trade_at<.36) and last_trade_pos.distance_to(hover)<32:
 				return
@@ -946,7 +948,13 @@ func _input(e: InputEvent) -> void:
 					advance_focus(-1 if k==JOY_BUTTON_DPAD_LEFT else 1)
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT: keys_down.clear()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		keys_down.clear()
+		hover=Vector2(-10,-10)
+		queue_redraw()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and is_node_ready():
+		hover=get_local_mouse_position()
+		queue_redraw()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and screen=="replay": pit_view.film.playing=false
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and rig and screen=="play" and not rig.done and rig.cuts<3+active_levels[0]:
 		open_section("manual")
@@ -1778,7 +1786,11 @@ func _draw() -> void:
 	if not rig: return
 	# Every highlighted control shares the same hit test for this draw.
 	# Clicks and focus movement still evaluate the current layout immediately.
+	# A screen may open or dismiss a button beneath a stationary pointer.
+	var was_hot := drawn_hover>=0
 	drawn_hover = button_id(hover) if menu_key<0 or screen=="play" else -1
+	if was_hot != (drawn_hover>=0):
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if drawn_hover>=0 else Input.CURSOR_ARROW)
 	draw_scene()
 	if screen!="office" and (not storage_ok or (save_recovered and t<9)):
 		var message:="Recovered a previous save." if storage_ok else "Saving unavailable. Keep this session open."
