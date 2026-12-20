@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="400" viewBox="0 0 420 400">
+<defs>
+<linearGradient id="f5_motorY" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="15%" stop-color="#ffcb24"/><stop offset="60%" stop-color="#ffbb0f"/><stop offset="100%" stop-color="#f3900a"/></linearGradient>
+<linearGradient id="f5_motorO" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f3900a"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ffcb24"/><stop offset="82%" stop-color="#f3900a"/><stop offset="100%" stop-color="#de580b"/></linearGradient>
+<linearGradient id="f5_motorT" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1c2f44"/><stop offset="20%" stop-color="#345271"/><stop offset="30%" stop-color="#90afc5"/><stop offset="40%" stop-color="#dbeff5"/><stop offset="47%" stop-color="#577796"/><stop offset="73%" stop-color="#345271"/><stop offset="92%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#577796"/></linearGradient>
+<linearGradient id="f5_motorS" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#90afc5"/><stop offset="18%" stop-color="#577796"/><stop offset="40%" stop-color="#345271"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#101f35"/></linearGradient>
+<linearGradient id="f5_motorD" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="f5_motorB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#577796"/><stop offset="25%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="f5_motorC" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff9c3d"/><stop offset="24%" stop-color="#ffdd79"/><stop offset="37%" stop-color="#ff8a30"/><stop offset="62%" stop-color="#d74812"/><stop offset="83%" stop-color="#8c2b18"/><stop offset="100%" stop-color="#f28524"/></linearGradient>
+<radialGradient id="f5_motorA"><stop offset="0%" stop-color="#cffffc"/><stop offset="33%" stop-color="#28ffff"/><stop offset="67%" stop-color="#00c4ea"/><stop offset="100%" stop-color="#057abe"/></radialGradient>
+<linearGradient id="f5_motorG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#064277"/><stop offset="20%" stop-color="#0bf3ff"/><stop offset="40%" stop-color="#cfffff"/><stop offset="60%" stop-color="#11f9f5"/><stop offset="80%" stop-color="#01b8dc"/><stop offset="100%" stop-color="#12557b"/></linearGradient>
+<linearGradient id="f5_motorbase" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#69d9ff"/><stop offset="25%" stop-color="#3887ff"/><stop offset="50%" stop-color="#1447da"/><stop offset="75%" stop-color="#221889"/><stop offset="100%" stop-color="#26044c"/></linearGradient>
+<linearGradient id="f5_motortrim" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#efffff"/><stop offset="33%" stop-color="#69fff8"/><stop offset="67%" stop-color="#11c8fa"/><stop offset="100%" stop-color="#0c67da"/></linearGradient>
+<linearGradient id="f5_motormetal" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#f5fbff"/><stop offset="25%" stop-color="#aebfcd"/><stop offset="50%" stop-color="#647b93"/><stop offset="75%" stop-color="#324457"/><stop offset="100%" stop-color="#171d34"/></linearGradient>
+<radialGradient id="f5_motorgem"><stop offset="0%" stop-color="#f7ffff"/><stop offset="33%" stop-color="#efffff"/><stop offset="67%" stop-color="#69fff8"/><stop offset="100%" stop-color="#0c67da"/></radialGradient>
+<linearGradient id="f5_motorgrip" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0c67da"/><stop offset="25%" stop-color="#69fff8"/><stop offset="50%" stop-color="#efffff"/><stop offset="75%" stop-color="#69fff8"/><stop offset="100%" stop-color="#0c67da"/></linearGradient>
+<radialGradient id="f5_motorburn"><stop offset="0%" stop-color="#ffffa6"/><stop offset="25%" stop-color="#ffbb15"/><stop offset="50%" stop-color="#ff580a"/><stop offset="75%" stop-color="#bb1215"/><stop offset="100%" stop-color="#530b22"/></radialGradient>
+<linearGradient id="f5_motorring" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#26044c"/><stop offset="17%" stop-color="#1447da"/><stop offset="33%" stop-color="#3887ff"/><stop offset="50%" stop-color="#69d9ff"/><stop offset="67%" stop-color="#1447da"/><stop offset="83%" stop-color="#221889"/><stop offset="100%" stop-color="#26044c"/></linearGradient>
+<radialGradient id="f5_motoreye"><stop offset="0%" stop-color="#f7ffff"/><stop offset="50%" stop-color="#93fffa"/><stop offset="100%" stop-color="#0164eb"/></radialGradient>
+<linearGradient id="f5_motorpower" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0164eb"/><stop offset="25%" stop-color="#93fffa"/><stop offset="50%" stop-color="#f7ffff"/><stop offset="75%" stop-color="#93fffa"/><stop offset="100%" stop-color="#0164eb"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(92 149) rotate(-28) scale(0.85)">
+<rect x="-14" y="-80" width="28" height="92" rx="6" fill="url(#f5_motorring)" stroke="#081322" stroke-width="4"/>
+<rect x="-22" y="-58" width="44" height="10" rx="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3"/>
+<rect x="-22" y="-46" width="44" height="10" rx="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3"/>
+<rect x="-22" y="-34" width="44" height="10" rx="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3"/>
+<rect x="-22" y="-22" width="44" height="10" rx="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3"/>
+<rect x="-22" y="-10" width="44" height="10" rx="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3"/>
+<circle cx="0" cy="-78" r="18" fill="url(#f5_motormetal)" stroke="#081322" stroke-width="4"/>
+<circle cx="0" cy="-78" r="13.5" fill="#050c15" stroke="#081322" stroke-width="2"/>
+<circle cx="0" cy="-78" r="9.9" fill="#93fffa"/>
+<circle cx="-2.88" cy="-81.42" r="3.2399999999999998" fill="#f7ffff"/>
+<g transform="translate(-5 -83) rotate(0) scale(1)">
+<path d="M0 -13L2 -2L12 0L2 2L0 13L-2 2L-12 0L-2 -2Z" fill="#fff"/>
+</g>
+</g>
+<g transform="translate(124 137) rotate(-20) scale(1)">
+<rect x="-14" y="-80" width="28" height="92" rx="6" fill="url(#f5_motorring)" stroke="#081322" stroke-width="4"/>
+<rect x="-22" y="-58" width="44" height="10" rx="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3"/>
+<rect x="-22" y="-46" width="44" height="10" rx="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3"/>
+<rect x="-22" y="-34" width="44" height="10" rx="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3"/>
+<rect x="-22" y="-22" width="44" height="10" rx="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3"/>
+<rect x="-22" y="-10" width="44" height="10" rx="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3"/>
+<circle cx="0" cy="-78" r="18" fill="url(#f5_motormetal)" stroke="#081322" stroke-width="4"/>
+<circle cx="0" cy="-78" r="13.5" fill="#050c15" stroke="#081322" stroke-width="2"/>
+<circle cx="0" cy="-78" r="9.9" fill="#93fffa"/>
+<circle cx="-2.88" cy="-81.42" r="3.2399999999999998" fill="#f7ffff"/>
+<g transform="translate(-5 -83) rotate(0) scale(1)">
+<path d="M0 -13L2 -2L12 0L2 2L0 13L-2 2L-12 0L-2 -2Z" fill="#fff"/>
+</g>
+</g>
+<path d="M40 74L59 45L71 59L105 50" fill="none" stroke="#93fffa" stroke-width="4"/>
+<rect x="88" y="105" width="88" height="122" rx="19" fill="url(#f5_motorS)" stroke="#081322" stroke-width="6"/>
+<rect x="149" y="83" width="78" height="74" rx="12" fill="url(#f5_motorT)" stroke="#081322" stroke-width="6"/>
+<rect x="142" y="97" width="90" height="10" rx="4" fill="url(#f5_motorB)" stroke="#081322" stroke-width="2"/>
+<rect x="142" y="113" width="90" height="10" rx="4" fill="url(#f5_motorB)" stroke="#081322" stroke-width="2"/>
+<rect x="142" y="129" width="90" height="10" rx="4" fill="url(#f5_motorB)" stroke="#081322" stroke-width="2"/>
+<rect x="142" y="145" width="90" height="10" rx="4" fill="url(#f5_motorB)" stroke="#081322" stroke-width="2"/>
+<path d="M108 149L146 114L221 115L254 132L264 191L234 246L226 282L134 286L115 229Z" fill="url(#f5_motorS)" stroke="#081322" stroke-width="6"/>
+<rect x="129" y="195" width="108" height="87" rx="18" fill="url(#f5_motorD)" stroke="#081322" stroke-width="4"/>
+<rect x="137" y="216" width="96" height="11" rx="3" fill="url(#f5_motormetal)" stroke="#081322" stroke-width="3"/>
+<rect x="137" y="231" width="96" height="11" rx="3" fill="url(#f5_motormetal)" stroke="#081322" stroke-width="3"/>
+<rect x="137" y="246" width="96" height="11" rx="3" fill="url(#f5_motormetal)" stroke="#081322" stroke-width="3"/>
+<path d="M115 240L153 253L224 245L244 259L233 283L174 296L120 278Z" fill="url(#f5_motorbase)" stroke="#081322" stroke-width="5"/>
+<path d="M146 250L179 257L213 251L227 273L176 286L149 275Z" fill="url(#f5_motormetal)" stroke="#081322" stroke-width="3.7"/>
+<rect x="169" y="264" width="40" height="6" rx="2" fill="#081322"/>
+<rect x="170" y="265" width="38" height="3" rx="1" fill="#93fffa"/>
+<path d="M172 266h33" fill="none" stroke="#efffff" stroke-width="1"/>
+<circle cx="132" cy="262.6" r="4.9" fill="#081322"/>
+<circle cx="132" cy="262" r="4" fill="url(#f5_motorS)"/>
+<path d="M129.44 262.6l5.12 -1.4" fill="none" stroke="#101e2c" stroke-width="2.48"/>
+<circle cx="131.35" cy="259.72" r="0.96" fill="#dbeff5"/>
+<circle cx="231" cy="260.6" r="4.9" fill="#081322"/>
+<circle cx="231" cy="260" r="4" fill="url(#f5_motorS)"/>
+<path d="M228.44 260.6l5.12 -1.4" fill="none" stroke="#101e2c" stroke-width="2.48"/>
+<circle cx="230.35" cy="257.72" r="0.96" fill="#dbeff5"/>
+<path d="M92 147L115 110L181 129L234 115L258 147L250 199L221 231L169 238L112 207Z" fill="url(#f5_motorbase)" stroke="#081322" stroke-width="6"/>
+<path d="M111 110L171 122L217 132L240 118L261 141L243 163L177 173L111 154Z" fill="url(#f5_motorbase)" stroke="#081322" stroke-width="4.6"/>
+<path d="M121 116L171 127L217 137L237 125" fill="none" stroke="#69d9ff" stroke-width="3.3"/>
+<path d="M156 152L209 154L248 139L238 159L210 169L176 166Z" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="3.5"/>
+<rect x="115" y="169" width="44" height="43" rx="4" fill="url(#f5_motorD)" stroke="#081322" stroke-width="3"/>
+<rect x="120" y="174" width="34" height="5.49" rx="1.5" fill="#93fffa"/>
+<rect x="122" y="174" width="30" height="1" rx="0.4" fill="#f7ffff"/>
+<rect x="120" y="183" width="34" height="5.49" rx="1.5" fill="#93fffa"/>
+<rect x="122" y="183" width="30" height="1" rx="0.4" fill="#f7ffff"/>
+<rect x="120" y="192" width="34" height="5.49" rx="1.5" fill="#93fffa"/>
+<rect x="122" y="192" width="30" height="1" rx="0.4" fill="#f7ffff"/>
+<rect x="120" y="201" width="34" height="5.49" rx="1.5" fill="#93fffa"/>
+<rect x="122" y="201" width="30" height="1" rx="0.4" fill="#f7ffff"/>
+<path d="M222.92 157.97L244.03 179.08L244.03 208.92L222.92 230.03L193.08 230.03L171.97 208.92L171.97 179.08L193.08 157.97Z" fill="url(#f5_motormetal)" stroke="#081322" stroke-width="4.6"/>
+<path d="M220.63 163.51L238.49 181.37L238.49 206.63L220.63 224.49L195.37 224.49L177.51 206.63L177.51 181.37L195.37 163.51Z" fill="url(#f5_motorpower)" stroke="#081322" stroke-width="3.2"/>
+<g transform="translate(208 194) rotate(0) scale(1.04)">
+<path d="M9.95 -24.02L24.02 -9.95L24.02 9.95L9.95 24.02L-9.95 24.02L-24.02 9.95L-24.02 -9.95L-9.95 -24.02Z" fill="url(#f5_motormetal)" stroke="#081322" stroke-width="3.5"/>
+<path d="M8.04 -19.40L19.40 -8.04L19.40 8.04L8.04 19.40L-8.04 19.40L-19.40 8.04L-19.40 -8.04L-8.04 -19.40Z" fill="#050c15" stroke="#081322" stroke-width="2"/>
+<path d="M1 -15L-13 3H-2L-7 15L13 -5H3L9 -15Z" fill="url(#f5_motorpower)" stroke="#93fffa" stroke-width="1.8"/>
+</g>
+<circle cx="133" cy="137" r="5" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="2"/>
+<circle cx="133" cy="137" r="2.15" fill="#081322"/>
+<circle cx="131.5" cy="135.2" r="0.75" fill="#efffff"/>
+<circle cx="240" cy="139" r="4" fill="url(#f5_motortrim)" stroke="#081322" stroke-width="2"/>
+<circle cx="240" cy="139" r="1.72" fill="#081322"/>
+<circle cx="238.5" cy="137.2" r="0.6" fill="#efffff"/>
+</g>
+</svg>

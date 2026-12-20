@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="steel" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#daefff"/><stop offset="25%" stop-color="#7ca3c7"/><stop offset="50%" stop-color="#426a90"/><stop offset="75%" stop-color="#2a4666"/><stop offset="100%" stop-color="#162e4d"/></linearGradient><linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#41678a"/><stop offset="17%" stop-color="#a0c2db"/><stop offset="33%" stop-color="#efffff"/><stop offset="50%" stop-color="#7095b8"/><stop offset="67%" stop-color="#537598"/><stop offset="83%" stop-color="#284866"/><stop offset="100%" stop-color="#557799"/></linearGradient><linearGradient id="copper" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffbc4c"/><stop offset="20%" stop-color="#fff78d"/><stop offset="40%" stop-color="#ff9935"/><stop offset="60%" stop-color="#ff6c14"/><stop offset="80%" stop-color="#ae3020"/><stop offset="100%" stop-color="#fc631f"/></linearGradient><linearGradient id="brass" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff27c"/><stop offset="33%" stop-color="#ffca2a"/><stop offset="67%" stop-color="#ffac00"/><stop offset="100%" stop-color="#d95511"/></linearGradient><linearGradient id="red" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffaf5c"/><stop offset="33%" stop-color="#ff6040"/><stop offset="67%" stop-color="#ff3833"/><stop offset="100%" stop-color="#a2183b"/></linearGradient><linearGradient id="blue" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#92f8ff"/><stop offset="33%" stop-color="#28c8ff"/><stop offset="67%" stop-color="#227dec"/><stop offset="100%" stop-color="#3947a6"/></linearGradient><linearGradient id="vio" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffcfff"/><stop offset="33%" stop-color="#d276ff"/><stop offset="67%" stop-color="#8a53e1"/><stop offset="100%" stop-color="#442492"/></linearGradient><linearGradient id="mint" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#dfffff"/><stop offset="33%" stop-color="#4ffae0"/><stop offset="67%" stop-color="#09b4a2"/><stop offset="100%" stop-color="#036473"/></linearGradient></defs><g stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-27 64 64)"><rect x="40" y="7" width="48" height="36" rx="6" fill="url(#metal)" stroke="#071525" stroke-width="5"/>
+<rect x="30" y="19" width="68" height="27" rx="5" fill="url(#red)" stroke="#071525" stroke-width="5"/>
+<path d="M40 36l6 -10" fill="none" stroke="#071525" stroke-width="7"/>
+<path d="M57 36l6 -10" fill="none" stroke="#071525" stroke-width="7"/>
+<path d="M74 36l6 -10" fill="none" stroke="#071525" stroke-width="7"/>
+<path d="M44 37L20 49L11 77L26 106L48 109L36 87L43 81L36 74L44 65L58 59Z" fill="url(#red)" stroke="#071525" stroke-width="5"/>
+<path d="M42 46L25 55L18 75L30 98" fill="none" stroke="#ffb66a" stroke-width="4"/>
+<path d="M42 67L31 74L40 91L46 106L28 102L24 86L28 67Z" fill="url(#steel)" stroke="#071525" stroke-width="3"/>
+<circle cx="33" cy="55" r="6" fill="#14304a" stroke="#071525" stroke-width="2"/>
+<circle cx="32.3" cy="54" r="3.96" fill="#9cbcdf"/>
+<path d="M30.3 56.38l4.92 -4.800000000000001" fill="none" stroke="#14304a" stroke-width="1.5"/>
+<g transform="translate(128 0) scale(-1 1)"><path d="M44 37L20 49L11 77L26 106L48 109L36 87L43 81L36 74L44 65L58 59Z" fill="url(#red)" stroke="#071525" stroke-width="5"/>
+<path d="M42 46L25 55L18 75L30 98" fill="none" stroke="#ffb66a" stroke-width="4"/>
+<path d="M42 67L31 74L40 91L46 106L28 102L24 86L28 67Z" fill="url(#steel)" stroke="#071525" stroke-width="3"/>
+<circle cx="33" cy="55" r="6" fill="#14304a" stroke="#071525" stroke-width="2"/>
+<circle cx="32.3" cy="54" r="3.96" fill="#9cbcdf"/>
+<path d="M30.3 56.38l4.92 -4.800000000000001" fill="none" stroke="#14304a" stroke-width="1.5"/>
+</g><circle cx="64" cy="48" r="20" fill="url(#steel)" stroke="#071525" stroke-width="4"/>
+<circle cx="64" cy="48" r="11" fill="url(#red)" stroke="#071525" stroke-width="3"/>
+<circle cx="63" cy="47" r="5" fill="#ffdb72"/>
+</g><path d="M47 91Q47 80 64 65Q63 79 71 79Q80 77 80 70Q92 90 80 107Q67 121 54 113Q37 107 45 81Z" fill="url(#red)" stroke="#071525" stroke-width="4"/>
+<path d="M53 102Q52 96 65 82Q63 91 71 94L76 91Q80 105 68 112Q55 114 53 102Z" fill="#ffde37"/>
+<path d="M59 107L65 97L69 107L65 111Z" fill="#fffefd"/>
+</g></svg>

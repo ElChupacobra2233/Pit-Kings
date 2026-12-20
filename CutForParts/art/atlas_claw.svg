@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="122" height="137" viewBox="0 0 122 137">
+<defs>
+<linearGradient id="atlas_clawY" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="15%" stop-color="#ffcb24"/><stop offset="60%" stop-color="#ffbb0f"/><stop offset="100%" stop-color="#f3900a"/></linearGradient>
+<linearGradient id="atlas_clawO" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f3900a"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ffcb24"/><stop offset="82%" stop-color="#f3900a"/><stop offset="100%" stop-color="#de580b"/></linearGradient>
+<linearGradient id="atlas_clawT" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1c2f44"/><stop offset="20%" stop-color="#345271"/><stop offset="30%" stop-color="#90afc5"/><stop offset="40%" stop-color="#dbeff5"/><stop offset="47%" stop-color="#577796"/><stop offset="73%" stop-color="#345271"/><stop offset="92%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#577796"/></linearGradient>
+<linearGradient id="atlas_clawS" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#90afc5"/><stop offset="18%" stop-color="#577796"/><stop offset="40%" stop-color="#345271"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#101f35"/></linearGradient>
+<linearGradient id="atlas_clawD" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="atlas_clawB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#577796"/><stop offset="25%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="atlas_clawC" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff9c3d"/><stop offset="24%" stop-color="#ffdd79"/><stop offset="37%" stop-color="#ff8a30"/><stop offset="62%" stop-color="#d74812"/><stop offset="83%" stop-color="#8c2b18"/><stop offset="100%" stop-color="#f28524"/></linearGradient>
+<radialGradient id="atlas_clawA"><stop offset="0%" stop-color="#cffffc"/><stop offset="33%" stop-color="#28ffff"/><stop offset="67%" stop-color="#00c4ea"/><stop offset="100%" stop-color="#057abe"/></radialGradient>
+<linearGradient id="atlas_clawG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#064277"/><stop offset="20%" stop-color="#0bf3ff"/><stop offset="40%" stop-color="#cfffff"/><stop offset="60%" stop-color="#11f9f5"/><stop offset="80%" stop-color="#01b8dc"/><stop offset="100%" stop-color="#12557b"/></linearGradient>
+<linearGradient id="atlas_clawice" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#efffff"/><stop offset="28%" stop-color="#b7edff"/><stop offset="72%" stop-color="#76c9f8"/><stop offset="100%" stop-color="#36649a"/></linearGradient>
+<linearGradient id="atlas_clawviolet" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#bc9bff"/><stop offset="17%" stop-color="#7566b3"/><stop offset="45%" stop-color="#413875"/><stop offset="75%" stop-color="#252456"/><stop offset="100%" stop-color="#101e2c"/></linearGradient>
+<linearGradient id="atlas_clawdeep" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#405b9c"/><stop offset="35%" stop-color="#252456"/><stop offset="100%" stop-color="#101e2c"/></linearGradient>
+<linearGradient id="atlas_clawlight" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4f0cba"/><stop offset="17%" stop-color="#9d34f2"/><stop offset="33%" stop-color="#f08dff"/><stop offset="50%" stop-color="#fcf7ff"/><stop offset="67%" stop-color="#ce56ff"/><stop offset="83%" stop-color="#811df2"/><stop offset="100%" stop-color="#481193"/></linearGradient>
+<radialGradient id="atlas_clawcore"><stop offset="0%" stop-color="#f5ffea"/><stop offset="25%" stop-color="#ccffab"/><stop offset="50%" stop-color="#4bff88"/><stop offset="75%" stop-color="#08ad6d"/><stop offset="100%" stop-color="#13724c"/></radialGradient>
+<linearGradient id="atlas_clawred" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff993d"/><stop offset="23%" stop-color="#ff5124"/><stop offset="63%" stop-color="#f13d12"/><stop offset="75%" stop-color="#c6221b"/><stop offset="100%" stop-color="#931421"/></linearGradient>
+<linearGradient id="atlas_clawsignal" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6f161c"/><stop offset="20%" stop-color="#c6221b"/><stop offset="40%" stop-color="#ff5124"/><stop offset="53%" stop-color="#ff6131"/><stop offset="80%" stop-color="#c6221b"/><stop offset="100%" stop-color="#6f161c"/></linearGradient>
+<linearGradient id="atlas_clawgold" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ed961b"/><stop offset="75%" stop-color="#b05c14"/><stop offset="100%" stop-color="#ffe169"/></linearGradient>
+<linearGradient id="atlas_clawivory" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fffdf6"/><stop offset="33%" stop-color="#fff6da"/><stop offset="67%" stop-color="#e9d8b6"/><stop offset="100%" stop-color="#967c72"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M11 50L108 50L100 79L61 131L22 84Z" fill="url(#atlas_clawviolet)" stroke="#081322" stroke-width="5"/>
+<path d="M29 61H87L61 130L51 106Z" fill="url(#atlas_clawT)" stroke="#081322" stroke-width="2"/>
+<path d="M41 103Q61 121 81 117L76 132Q61 138 44 120Z" fill="url(#atlas_clawice)" stroke="#081322" stroke-width="3.7"/>
+<path d="M45 114Q61 131 76 124L74 130Q61 134 46 119Z" fill="#36649a"/>
+<path d="M45 108Q61 125 76 121" fill="none" stroke="#efffff" stroke-width="2"/>
+<path d="M31 82Q61 100 91 96L86 111Q61 117 34 99Z" fill="url(#atlas_clawice)" stroke="#081322" stroke-width="3.7"/>
+<path d="M35 93Q61 110 86 103L84 109Q61 113 36 98Z" fill="#36649a"/>
+<path d="M35 87Q61 104 86 100" fill="none" stroke="#efffff" stroke-width="2"/>
+<path d="M21 61Q61 79 101 75L96 90Q61 96 24 78Z" fill="url(#atlas_clawice)" stroke="#081322" stroke-width="3.7"/>
+<path d="M25 72Q61 89 96 82L94 88Q61 92 26 77Z" fill="#36649a"/>
+<path d="M25 66Q61 83 96 79" fill="none" stroke="#efffff" stroke-width="2"/>
+<path d="M11 40Q61 58 111 54L106 69Q61 75 14 57Z" fill="url(#atlas_clawice)" stroke="#081322" stroke-width="3.7"/>
+<path d="M15 51Q61 68 106 61L104 67Q61 71 16 56Z" fill="#36649a"/>
+<path d="M15 45Q61 62 106 58" fill="none" stroke="#efffff" stroke-width="2"/>
+<rect x="12" y="7" width="98" height="45" rx="8" fill="url(#atlas_clawviolet)" stroke="#081322" stroke-width="4"/>
+<path d="M9 22L22 12H100L113 22L116 47L104 58H18L6 47Z" fill="url(#atlas_clawice)" stroke="#081322" stroke-width="4.5"/>
+<path d="M9 40L113 40L104 55H19Z" fill="#36649a"/>
+<rect x="11" y="28" width="100" height="15" rx="5" fill="url(#atlas_clawdeep)" stroke="#081322" stroke-width="2.5"/>
+<rect x="16" y="31" width="10" height="9" rx="2" fill="url(#atlas_clawlight)" stroke="#081322" stroke-width="1"/>
+<rect x="29" y="31" width="10" height="9" rx="2" fill="url(#atlas_clawlight)" stroke="#081322" stroke-width="1"/>
+<rect x="42" y="31" width="10" height="9" rx="2" fill="url(#atlas_clawlight)" stroke="#081322" stroke-width="1"/>
+<rect x="55" y="31" width="10" height="9" rx="2" fill="url(#atlas_clawlight)" stroke="#081322" stroke-width="1"/>
+<rect x="68" y="31" width="10" height="9" rx="2" fill="url(#atlas_clawlight)" stroke="#081322" stroke-width="1"/>
+<rect x="81" y="31" width="10" height="9" rx="2" fill="url(#atlas_clawlight)" stroke="#081322" stroke-width="1"/>
+<rect x="94" y="31" width="10" height="9" rx="2" fill="url(#atlas_clawlight)" stroke="#081322" stroke-width="1"/>
+<rect x="10" y="48" width="102" height="10" rx="3" fill="url(#atlas_clawgold)" stroke="#081322" stroke-width="3"/>
+<circle cx="20" cy="21.6" r="3.9" fill="#081322"/>
+<circle cx="20" cy="21" r="3" fill="url(#atlas_clawS)"/>
+<path d="M18.08 21.6l3.84 -1.4" fill="none" stroke="#101e2c" stroke-width="1.8599999999999999"/>
+<circle cx="19.35" cy="19.29" r="0.72" fill="#dbeff5"/>
+<circle cx="102" cy="21.6" r="3.9" fill="#081322"/>
+<circle cx="102" cy="21" r="3" fill="url(#atlas_clawS)"/>
+<path d="M100.08 21.6l3.84 -1.4" fill="none" stroke="#101e2c" stroke-width="1.8599999999999999"/>
+<circle cx="101.35" cy="19.29" r="0.72" fill="#dbeff5"/>
+</g>
+</svg>

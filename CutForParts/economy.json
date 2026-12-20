@@ -1,0 +1,36 @@
+{
+ "contracts":[
+  {"name":"Crownjaw","tag":"King of the breakers","quote":"His left bumper kicks when the armor cracks.","bounty":300},
+  {"name":"Stormbell","tag":"The drowned tower","quote":"The last shield sends a surge through both bumpers.","bounty":500},
+  {"name":"Kilnheart","tag":"The walking furnace","quote":"Two hot pins erupt when the furnace opens.","bounty":850},
+  {"name":"Mara Voss","tag":"Redline Salvage","quote":"You can keep the paint. The motor is mine.","bounty":250},
+  {"name":"Otis Pike","tag":"Low Tide Metals","quote":"A good haul starts with knowing where it lands.","bounty":450},
+  {"name":"Vera Knox","tag":"Prism Works","quote":"I bid on the whole machine. Every last bolt.","bounty":750}
+ ],
+ "designs":[
+  {"name":"Arc magnet","detail":"+1 magnetic pulse","price":400},
+  {"name":"Ghost belt","detail":"+1 automatic rescue","price":640},
+  {"name":"Split laser","detail":"+1 cutting charge","price":880},
+  {"name":"Gold sieve","detail":"+$100 on every win","price":480},
+  {"name":"Storm cell","detail":"+1 pulse and +1 rescue","price":1080},
+  {"name":"Vault drive","detail":"+$250 on jackpot or boss wins","price":1480}
+ ],
+ "plans":[
+  {"name":"Sorting conveyor","cost":750,"detail":"Open the sorting line along the yard."},
+  {"name":"Plasma smelter","cost":2200,"detail":"Fire up the furnace above the shop."},
+  {"name":"Salvage airship","cost":4750,"detail":"Launch the airship over Iron Valley."}
+ ],
+ "gear":[
+  {"name":"Cutting laser","benefit":"+1 cut per job","costs":[550,1650]},
+  {"name":"Pulse magnet","benefit":"+1 pulse per job","costs":[350,1250]},
+  {"name":"Auto sorter","benefit":"Save 1 extra drop","costs":[950,2300]}
+ ],
+ "relics":[
+  {"name":"Arc coil","building":"Powerhouse","price":140,"tier":"Rare"},
+  {"name":"Prism gauge","building":"Water tower","price":180,"tier":"Rare"},
+  {"name":"Cinder grip","building":"Foundry","price":210,"tier":"Rare"},
+  {"name":"Ghost receiver","building":"Radio mast","price":300,"tier":"Experimental"},
+  {"name":"Titan jack","building":"Rail bridge","price":350,"tier":"Experimental"},
+  {"name":"Sunfire core","building":"Locomotive","price":500,"tier":"Legendary"}
+ ]
+}

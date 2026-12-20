@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="118" viewBox="0 0 128 118">
+<defs>
+<linearGradient id="motorY" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="15%" stop-color="#ffcb24"/><stop offset="60%" stop-color="#ffbb0f"/><stop offset="100%" stop-color="#f3900a"/></linearGradient>
+<linearGradient id="motorO" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f3900a"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ffcb24"/><stop offset="82%" stop-color="#f3900a"/><stop offset="100%" stop-color="#de580b"/></linearGradient>
+<linearGradient id="motorT" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1c2f44"/><stop offset="20%" stop-color="#345271"/><stop offset="30%" stop-color="#90afc5"/><stop offset="40%" stop-color="#dbeff5"/><stop offset="47%" stop-color="#577796"/><stop offset="73%" stop-color="#345271"/><stop offset="92%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#577796"/></linearGradient>
+<linearGradient id="motorS" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#90afc5"/><stop offset="18%" stop-color="#577796"/><stop offset="40%" stop-color="#345271"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#101f35"/></linearGradient>
+<linearGradient id="motorD" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="motorB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#577796"/><stop offset="25%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="motorC" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff9c3d"/><stop offset="24%" stop-color="#ffdd79"/><stop offset="37%" stop-color="#ff8a30"/><stop offset="62%" stop-color="#d74812"/><stop offset="83%" stop-color="#8c2b18"/><stop offset="100%" stop-color="#f28524"/></linearGradient>
+<radialGradient id="motorA"><stop offset="0%" stop-color="#cffffc"/><stop offset="33%" stop-color="#28ffff"/><stop offset="67%" stop-color="#00c4ea"/><stop offset="100%" stop-color="#057abe"/></radialGradient>
+<linearGradient id="motorG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#064277"/><stop offset="20%" stop-color="#0bf3ff"/><stop offset="40%" stop-color="#cfffff"/><stop offset="60%" stop-color="#11f9f5"/><stop offset="80%" stop-color="#01b8dc"/><stop offset="100%" stop-color="#12557b"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M18 15L40 10H88L110 15L118 32V84L107 100L79 107H48L21 100L10 83V31Z" fill="url(#motorB)" stroke="#081322" stroke-width="4"/>
+<rect x="20" y="14" width="88" height="90" rx="16" fill="url(#motorS)" stroke="#081322" stroke-width="4"/>
+<rect x="35" y="9" width="58" height="9" rx="3" fill="url(#motorT)" stroke="#081322" stroke-width="2"/>
+<rect x="38" y="99" width="52" height="13" rx="4" fill="url(#motorT)" stroke="#081322" stroke-width="2"/>
+<rect x="6" y="30" width="116" height="58" rx="7" fill="url(#motorT)" stroke="#081322" stroke-width="4.7"/>
+<rect x="17" y="24" width="94" height="70" rx="9" fill="url(#motorD)" stroke="#081322" stroke-width="3"/>
+<rect x="29" y="31" width="70" height="56" rx="6" fill="url(#motorG)" stroke="#050c15" stroke-width="3"/>
+<path d="M30 37h68" fill="none" stroke="#08688a" stroke-width="2"/>
+<path d="M30 39h68" fill="none" stroke="#c3fffe" stroke-width="1.5"/>
+<path d="M30 47h68" fill="none" stroke="#08688a" stroke-width="2"/>
+<path d="M30 49h68" fill="none" stroke="#c3fffe" stroke-width="1.5"/>
+<path d="M30 57h68" fill="none" stroke="#08688a" stroke-width="2"/>
+<path d="M30 59h68" fill="none" stroke="#c3fffe" stroke-width="1.5"/>
+<path d="M30 67h68" fill="none" stroke="#08688a" stroke-width="2"/>
+<path d="M30 69h68" fill="none" stroke="#c3fffe" stroke-width="1.5"/>
+<path d="M30 77h68" fill="none" stroke="#08688a" stroke-width="2"/>
+<path d="M30 79h68" fill="none" stroke="#c3fffe" stroke-width="1.5"/>
+<rect x="21" y="24" width="9" height="70" rx="4.2" fill="url(#motorC)" stroke="#712d18" stroke-width="1.6"/>
+<path d="M24 36v9" fill="none" stroke="#fff7c5" stroke-width="1.3"/>
+<rect x="27" y="25.68" width="9" height="66.64" rx="4.2" fill="url(#motorC)" stroke="#712d18" stroke-width="1.6"/>
+<path d="M30 36v9" fill="none" stroke="#fff7c5" stroke-width="1.3"/>
+<rect x="33" y="27.36" width="9" height="63.28" rx="4.2" fill="url(#motorC)" stroke="#712d18" stroke-width="1.6"/>
+<path d="M36 36v9" fill="none" stroke="#fff7c5" stroke-width="1.3"/>
+<rect x="39" y="29.04" width="9" height="59.92" rx="4.2" fill="url(#motorC)" stroke="#712d18" stroke-width="1.6"/>
+<path d="M42 36v9" fill="none" stroke="#fff7c5" stroke-width="1.3"/>
+<rect x="13" y="20" width="12" height="78" rx="6" fill="url(#motorS)" stroke="#081322" stroke-width="3"/>
+<rect x="15" y="29" width="8" height="11" rx="2" fill="#90afc5"/>
+<rect x="5" y="36" width="13" height="46" rx="5" fill="url(#motorB)" stroke="#081322" stroke-width="3"/>
+<rect x="6" y="46" width="6" height="24" rx="2" fill="url(#motorG)" stroke="#101e2c" stroke-width="1"/>
+<circle cx="19" cy="86.6" r="3.5" fill="#081322"/>
+<circle cx="19" cy="86" r="2.6" fill="url(#motorS)"/>
+<path d="M17.336 86.6l3.3280000000000003 -1.4" fill="none" stroke="#101e2c" stroke-width="1.612"/>
+<circle cx="18.35" cy="84.518" r="0.624" fill="#dbeff5"/>
+<circle cx="19" cy="27.6" r="3.5" fill="#081322"/>
+<circle cx="19" cy="27" r="2.6" fill="url(#motorS)"/>
+<path d="M17.336 27.6l3.3280000000000003 -1.4" fill="none" stroke="#101e2c" stroke-width="1.612"/>
+<circle cx="18.35" cy="25.518" r="0.624" fill="#dbeff5"/>
+<rect x="44" y="23" width="5" height="72" rx="2" fill="url(#motorT)" stroke="#081322" stroke-width="2"/>
+<g transform="translate(128 0) scale(-1 1)">
+<rect x="21" y="24" width="9" height="70" rx="4.2" fill="url(#motorC)" stroke="#712d18" stroke-width="1.6"/>
+<path d="M24 36v9" fill="none" stroke="#fff7c5" stroke-width="1.3"/>
+<rect x="27" y="25.68" width="9" height="66.64" rx="4.2" fill="url(#motorC)" stroke="#712d18" stroke-width="1.6"/>
+<path d="M30 36v9" fill="none" stroke="#fff7c5" stroke-width="1.3"/>
+<rect x="33" y="27.36" width="9" height="63.28" rx="4.2" fill="url(#motorC)" stroke="#712d18" stroke-width="1.6"/>
+<path d="M36 36v9" fill="none" stroke="#fff7c5" stroke-width="1.3"/>
+<rect x="39" y="29.04" width="9" height="59.92" rx="4.2" fill="url(#motorC)" stroke="#712d18" stroke-width="1.6"/>
+<path d="M42 36v9" fill="none" stroke="#fff7c5" stroke-width="1.3"/>
+<rect x="13" y="20" width="12" height="78" rx="6" fill="url(#motorS)" stroke="#081322" stroke-width="3"/>
+<rect x="15" y="29" width="8" height="11" rx="2" fill="#90afc5"/>
+<rect x="5" y="36" width="13" height="46" rx="5" fill="url(#motorB)" stroke="#081322" stroke-width="3"/>
+<rect x="6" y="46" width="6" height="24" rx="2" fill="url(#motorG)" stroke="#101e2c" stroke-width="1"/>
+<circle cx="19" cy="86.6" r="3.5" fill="#081322"/>
+<circle cx="19" cy="86" r="2.6" fill="url(#motorS)"/>
+<path d="M17.336 86.6l3.3280000000000003 -1.4" fill="none" stroke="#101e2c" stroke-width="1.612"/>
+<circle cx="18.35" cy="84.518" r="0.624" fill="#dbeff5"/>
+<circle cx="19" cy="27.6" r="3.5" fill="#081322"/>
+<circle cx="19" cy="27" r="2.6" fill="url(#motorS)"/>
+<path d="M17.336 27.6l3.3280000000000003 -1.4" fill="none" stroke="#101e2c" stroke-width="1.612"/>
+<circle cx="18.35" cy="25.518" r="0.624" fill="#dbeff5"/>
+<rect x="44" y="23" width="5" height="72" rx="2" fill="url(#motorT)" stroke="#081322" stroke-width="2"/>
+</g>
+<path d="M48 23H80M48 95H80" fill="none" stroke="#12ecff" stroke-width="2.5"/>
+<rect x="45" y="34" width="38" height="50" rx="8" fill="url(#motorD)" stroke="#081322" stroke-width="2.5"/>
+<path d="M64 38L80 46V72L64 80L48 72V46Z" fill="#101e2c" stroke="#12ecff" stroke-width="2"/>
+<path d="M66 42L53 61L62 61L58 75L75 54L66 55L71 42Z" fill="#befeff" stroke="#12ecff" stroke-width="1.6"/>
+</g>
+</svg>

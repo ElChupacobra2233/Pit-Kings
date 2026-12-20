@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="118" viewBox="0 0 128 118">
+<defs>
+<linearGradient id="mammoth_motorY" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="15%" stop-color="#ffcb24"/><stop offset="60%" stop-color="#ffbb0f"/><stop offset="100%" stop-color="#f3900a"/></linearGradient>
+<linearGradient id="mammoth_motorO" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f3900a"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ffcb24"/><stop offset="82%" stop-color="#f3900a"/><stop offset="100%" stop-color="#de580b"/></linearGradient>
+<linearGradient id="mammoth_motorT" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1c2f44"/><stop offset="20%" stop-color="#345271"/><stop offset="30%" stop-color="#90afc5"/><stop offset="40%" stop-color="#dbeff5"/><stop offset="47%" stop-color="#577796"/><stop offset="73%" stop-color="#345271"/><stop offset="92%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#577796"/></linearGradient>
+<linearGradient id="mammoth_motorS" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#90afc5"/><stop offset="18%" stop-color="#577796"/><stop offset="40%" stop-color="#345271"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#101f35"/></linearGradient>
+<linearGradient id="mammoth_motorD" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="mammoth_motorB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#577796"/><stop offset="25%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="mammoth_motorC" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff9c3d"/><stop offset="24%" stop-color="#ffdd79"/><stop offset="37%" stop-color="#ff8a30"/><stop offset="62%" stop-color="#d74812"/><stop offset="83%" stop-color="#8c2b18"/><stop offset="100%" stop-color="#f28524"/></linearGradient>
+<radialGradient id="mammoth_motorA"><stop offset="0%" stop-color="#cffffc"/><stop offset="33%" stop-color="#28ffff"/><stop offset="67%" stop-color="#00c4ea"/><stop offset="100%" stop-color="#057abe"/></radialGradient>
+<linearGradient id="mammoth_motorG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#064277"/><stop offset="20%" stop-color="#0bf3ff"/><stop offset="40%" stop-color="#cfffff"/><stop offset="60%" stop-color="#11f9f5"/><stop offset="80%" stop-color="#01b8dc"/><stop offset="100%" stop-color="#12557b"/></linearGradient>
+<linearGradient id="mammoth_motorice" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#efffff"/><stop offset="28%" stop-color="#b7edff"/><stop offset="72%" stop-color="#76c9f8"/><stop offset="100%" stop-color="#36649a"/></linearGradient>
+<linearGradient id="mammoth_motorviolet" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#bc9bff"/><stop offset="17%" stop-color="#7566b3"/><stop offset="45%" stop-color="#413875"/><stop offset="75%" stop-color="#252456"/><stop offset="100%" stop-color="#101e2c"/></linearGradient>
+<linearGradient id="mammoth_motordeep" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#405b9c"/><stop offset="35%" stop-color="#252456"/><stop offset="100%" stop-color="#101e2c"/></linearGradient>
+<linearGradient id="mammoth_motorlight" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4f0cba"/><stop offset="17%" stop-color="#9d34f2"/><stop offset="33%" stop-color="#f08dff"/><stop offset="50%" stop-color="#fcf7ff"/><stop offset="67%" stop-color="#ce56ff"/><stop offset="83%" stop-color="#811df2"/><stop offset="100%" stop-color="#481193"/></linearGradient>
+<radialGradient id="mammoth_motorcore"><stop offset="0%" stop-color="#f5ffea"/><stop offset="25%" stop-color="#ccffab"/><stop offset="50%" stop-color="#4bff88"/><stop offset="75%" stop-color="#08ad6d"/><stop offset="100%" stop-color="#13724c"/></radialGradient>
+<linearGradient id="mammoth_motorred" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff993d"/><stop offset="23%" stop-color="#ff5124"/><stop offset="63%" stop-color="#f13d12"/><stop offset="75%" stop-color="#c6221b"/><stop offset="100%" stop-color="#931421"/></linearGradient>
+<linearGradient id="mammoth_motorsignal" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6f161c"/><stop offset="20%" stop-color="#c6221b"/><stop offset="40%" stop-color="#ff5124"/><stop offset="53%" stop-color="#ff6131"/><stop offset="80%" stop-color="#c6221b"/><stop offset="100%" stop-color="#6f161c"/></linearGradient>
+<linearGradient id="mammoth_motorgold" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ed961b"/><stop offset="75%" stop-color="#b05c14"/><stop offset="100%" stop-color="#ffe169"/></linearGradient>
+<linearGradient id="mammoth_motorivory" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fffdf6"/><stop offset="33%" stop-color="#fff6da"/><stop offset="67%" stop-color="#e9d8b6"/><stop offset="100%" stop-color="#967c72"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<rect x="6" y="37" width="116" height="47" rx="6" fill="url(#mammoth_motorT)" stroke="#081322" stroke-width="4.5"/>
+<rect x="27" y="9" width="74" height="100" rx="8" fill="url(#mammoth_motorsignal)" stroke="#081322" stroke-width="4"/>
+<rect x="15" y="21" width="17" height="76" rx="4" fill="url(#mammoth_motorT)" stroke="#081322" stroke-width="3"/>
+<rect x="12" y="23" width="23" height="8" rx="2" fill="url(#mammoth_motorS)" stroke="#081322" stroke-width="2"/>
+<rect x="12" y="86" width="23" height="8" rx="2" fill="url(#mammoth_motorS)" stroke="#081322" stroke-width="2"/>
+<rect x="22" y="15" width="15" height="87" rx="6" fill="url(#mammoth_motorD)" stroke="#081322" stroke-width="3"/>
+<rect x="20" y="24" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="34" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="44" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="54" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="64" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="74" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="84" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="94" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<g transform="translate(128 0) scale(-1 1)">
+<rect x="15" y="21" width="17" height="76" rx="4" fill="url(#mammoth_motorT)" stroke="#081322" stroke-width="3"/>
+<rect x="12" y="23" width="23" height="8" rx="2" fill="url(#mammoth_motorS)" stroke="#081322" stroke-width="2"/>
+<rect x="12" y="86" width="23" height="8" rx="2" fill="url(#mammoth_motorS)" stroke="#081322" stroke-width="2"/>
+<rect x="22" y="15" width="15" height="87" rx="6" fill="url(#mammoth_motorD)" stroke="#081322" stroke-width="3"/>
+<rect x="20" y="24" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="34" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="44" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="54" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="64" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="74" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="84" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+<rect x="20" y="94" width="20" height="7" rx="2" fill="url(#mammoth_motorC)" stroke="#081322" stroke-width="1.8"/>
+</g>
+<path d="M83.52 11.88L111.12 39.48L111.12 78.52L83.52 106.12L44.48 106.12L16.88 78.52L16.88 39.48L44.48 11.88Z" fill="url(#mammoth_motorS)" stroke="#081322" stroke-width="4"/>
+<path d="M80.84 18.35L104.65 42.16L104.65 75.84L80.84 99.65L47.16 99.65L23.35 75.84L23.35 42.16L47.16 18.35Z" fill="#ffbb0f" stroke="#081322" stroke-width="2.5"/>
+<g transform="rotate(0 64 59)">
+<path d="M48 24L51 20L67 19L62 29L55 33Z" fill="#101e2c"/>
+<circle cx="74" cy="24.6" r="3.6" fill="#081322"/>
+<circle cx="74" cy="24" r="2.7" fill="url(#mammoth_motorS)"/>
+<path d="M72.272 24.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="73.35" cy="22.461" r="0.648" fill="#dbeff5"/>
+</g>
+<g transform="rotate(45 64 59)">
+<path d="M48 24L51 20L67 19L62 29L55 33Z" fill="#101e2c"/>
+<circle cx="74" cy="24.6" r="3.6" fill="#081322"/>
+<circle cx="74" cy="24" r="2.7" fill="url(#mammoth_motorS)"/>
+<path d="M72.272 24.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="73.35" cy="22.461" r="0.648" fill="#dbeff5"/>
+</g>
+<g transform="rotate(90 64 59)">
+<path d="M48 24L51 20L67 19L62 29L55 33Z" fill="#101e2c"/>
+<circle cx="74" cy="24.6" r="3.6" fill="#081322"/>
+<circle cx="74" cy="24" r="2.7" fill="url(#mammoth_motorS)"/>
+<path d="M72.272 24.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="73.35" cy="22.461" r="0.648" fill="#dbeff5"/>
+</g>
+<g transform="rotate(135 64 59)">
+<path d="M48 24L51 20L67 19L62 29L55 33Z" fill="#101e2c"/>
+<circle cx="74" cy="24.6" r="3.6" fill="#081322"/>
+<circle cx="74" cy="24" r="2.7" fill="url(#mammoth_motorS)"/>
+<path d="M72.272 24.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="73.35" cy="22.461" r="0.648" fill="#dbeff5"/>
+</g>
+<g transform="rotate(180 64 59)">
+<path d="M48 24L51 20L67 19L62 29L55 33Z" fill="#101e2c"/>
+<circle cx="74" cy="24.6" r="3.6" fill="#081322"/>
+<circle cx="74" cy="24" r="2.7" fill="url(#mammoth_motorS)"/>
+<path d="M72.272 24.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="73.35" cy="22.461" r="0.648" fill="#dbeff5"/>
+</g>
+<g transform="rotate(225 64 59)">
+<path d="M48 24L51 20L67 19L62 29L55 33Z" fill="#101e2c"/>
+<circle cx="74" cy="24.6" r="3.6" fill="#081322"/>
+<circle cx="74" cy="24" r="2.7" fill="url(#mammoth_motorS)"/>
+<path d="M72.272 24.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="73.35" cy="22.461" r="0.648" fill="#dbeff5"/>
+</g>
+<g transform="rotate(270 64 59)">
+<path d="M48 24L51 20L67 19L62 29L55 33Z" fill="#101e2c"/>
+<circle cx="74" cy="24.6" r="3.6" fill="#081322"/>
+<circle cx="74" cy="24" r="2.7" fill="url(#mammoth_motorS)"/>
+<path d="M72.272 24.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="73.35" cy="22.461" r="0.648" fill="#dbeff5"/>
+</g>
+<g transform="rotate(315 64 59)">
+<path d="M48 24L51 20L67 19L62 29L55 33Z" fill="#101e2c"/>
+<circle cx="74" cy="24.6" r="3.6" fill="#081322"/>
+<circle cx="74" cy="24" r="2.7" fill="url(#mammoth_motorS)"/>
+<path d="M72.272 24.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="73.35" cy="22.461" r="0.648" fill="#dbeff5"/>
+</g>
+<circle cx="64" cy="59" r="30" fill="url(#mammoth_motorD)" stroke="#081322" stroke-width="3"/>
+<circle cx="64" cy="59" r="24" fill="url(#mammoth_motorcore)" stroke="#4bff88" stroke-width="2.3"/>
+<path d="M67 39L49 63H61L56 80L79 53H66L73 39Z" fill="#101e2c" stroke="#e9ffed" stroke-width="1.2"/>
+</g>
+</svg>

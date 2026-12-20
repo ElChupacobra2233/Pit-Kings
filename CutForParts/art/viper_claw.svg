@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="122" height="137" viewBox="0 0 122 137">
+<defs>
+<linearGradient id="viper_clawY" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="15%" stop-color="#ffcb24"/><stop offset="60%" stop-color="#ffbb0f"/><stop offset="100%" stop-color="#f3900a"/></linearGradient>
+<linearGradient id="viper_clawO" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f3900a"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ffcb24"/><stop offset="82%" stop-color="#f3900a"/><stop offset="100%" stop-color="#de580b"/></linearGradient>
+<linearGradient id="viper_clawT" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1c2f44"/><stop offset="20%" stop-color="#345271"/><stop offset="30%" stop-color="#90afc5"/><stop offset="40%" stop-color="#dbeff5"/><stop offset="47%" stop-color="#577796"/><stop offset="73%" stop-color="#345271"/><stop offset="92%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#577796"/></linearGradient>
+<linearGradient id="viper_clawS" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#90afc5"/><stop offset="18%" stop-color="#577796"/><stop offset="40%" stop-color="#345271"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#101f35"/></linearGradient>
+<linearGradient id="viper_clawD" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="viper_clawB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#577796"/><stop offset="25%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="viper_clawC" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff9c3d"/><stop offset="24%" stop-color="#ffdd79"/><stop offset="37%" stop-color="#ff8a30"/><stop offset="62%" stop-color="#d74812"/><stop offset="83%" stop-color="#8c2b18"/><stop offset="100%" stop-color="#f28524"/></linearGradient>
+<radialGradient id="viper_clawA"><stop offset="0%" stop-color="#cffffc"/><stop offset="33%" stop-color="#28ffff"/><stop offset="67%" stop-color="#00c4ea"/><stop offset="100%" stop-color="#057abe"/></radialGradient>
+<linearGradient id="viper_clawG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#064277"/><stop offset="20%" stop-color="#0bf3ff"/><stop offset="40%" stop-color="#cfffff"/><stop offset="60%" stop-color="#11f9f5"/><stop offset="80%" stop-color="#01b8dc"/><stop offset="100%" stop-color="#12557b"/></linearGradient>
+<linearGradient id="viper_clawshell" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#e8ff6c"/><stop offset="20%" stop-color="#baff25"/><stop offset="55%" stop-color="#79e316"/><stop offset="79%" stop-color="#40b425"/><stop offset="100%" stop-color="#067255"/></linearGradient>
+<linearGradient id="viper_clawceramic" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f7ffff"/><stop offset="22%" stop-color="#c7ffed"/><stop offset="60%" stop-color="#65f4d1"/><stop offset="75%" stop-color="#06bcbc"/><stop offset="100%" stop-color="#067255"/></linearGradient>
+<linearGradient id="viper_clawonyx" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#639ba1"/><stop offset="18%" stop-color="#33515b"/><stop offset="67%" stop-color="#192d36"/><stop offset="100%" stop-color="#102027"/></linearGradient>
+<linearGradient id="viper_claweye" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff99c"/><stop offset="25%" stop-color="#ffb269"/><stop offset="60%" stop-color="#ff5270"/><stop offset="75%" stop-color="#f0174d"/><stop offset="100%" stop-color="#a91540"/></linearGradient>
+<linearGradient id="viper_clawtank" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#12615d"/><stop offset="17%" stop-color="#14aca5"/><stop offset="33%" stop-color="#1ff5ce"/><stop offset="50%" stop-color="#f8ffbd"/><stop offset="67%" stop-color="#8bfc5a"/><stop offset="83%" stop-color="#18a767"/><stop offset="100%" stop-color="#135759"/></linearGradient>
+<linearGradient id="viper_clawcoil" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#067255"/><stop offset="17%" stop-color="#5cd410"/><stop offset="33%" stop-color="#9dff14"/><stop offset="50%" stop-color="#e9ff26"/><stop offset="67%" stop-color="#a6ff04"/><stop offset="83%" stop-color="#269531"/><stop offset="100%" stop-color="#067255"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<rect x="24" y="7" width="74" height="53" rx="8" fill="url(#viper_clawT)" stroke="#081322" stroke-width="4.5"/>
+<path d="M39 39H83L100 60L74 87H48L22 60Z" fill="url(#viper_clawonyx)" stroke="#081322" stroke-width="4"/>
+<path d="M52 79H70L60 118Z" fill="#06bcbc" stroke="#081322" stroke-width="3"/>
+<path d="M57 83L60 104" fill="none" stroke="#20ffec" stroke-width="2"/>
+<path d="M8 49L21 39L44 51L49 78L29 95L34 111L48 130L24 122L10 101Z" fill="url(#viper_clawonyx)" stroke="#081322" stroke-width="4.5"/>
+<path d="M7 78L19 80L38 76L27 94Q27 106 48 131L24 120L10 100Z" fill="url(#viper_clawshell)" stroke="#081322" stroke-width="4"/>
+<path d="M30 82L24 95L29 109L15 100L12 87Z" fill="#067255"/>
+<path d="M29 92L36 82L43 82L39 99L54 126L45 132Q24 112 29 92Z" fill="url(#viper_clawceramic)" stroke="#081322" stroke-width="3.1"/>
+<path d="M35 87Q26 105 48 126" fill="none" stroke="#f7ffff" stroke-width="2.1"/>
+<path d="M12 85L15 99L24 111" fill="none" stroke="#e9ff26" stroke-width="2"/>
+<circle cx="28" cy="66" r="14" fill="url(#viper_clawB)" stroke="#081322" stroke-width="3"/>
+<circle cx="28" cy="66" r="10" fill="url(#viper_clawS)" stroke="#081322" stroke-width="1.5"/>
+<path d="M28.00 73.00L34.06 69.50L34.06 62.50L28.00 59.00L21.94 62.50L21.94 69.50Z" fill="url(#viper_clawS)" stroke="#081322" stroke-width="1.8"/>
+<circle cx="28" cy="66" r="2.59" fill="#081322"/>
+<path d="M22.54 62.78l4.8999999999999995 -3.01" fill="none" stroke="#90afc5" stroke-width="1.3"/>
+<circle cx="20" cy="96.6" r="3.9" fill="#081322"/>
+<circle cx="20" cy="96" r="3" fill="url(#viper_clawS)"/>
+<path d="M18.08 96.6l3.84 -1.4" fill="none" stroke="#101e2c" stroke-width="1.8599999999999999"/>
+<circle cx="19.35" cy="94.29" r="0.72" fill="#dbeff5"/>
+<g transform="translate(122 0) scale(-1 1)">
+<path d="M8 49L21 39L44 51L49 78L29 95L34 111L48 130L24 122L10 101Z" fill="url(#viper_clawonyx)" stroke="#081322" stroke-width="4.5"/>
+<path d="M7 78L19 80L38 76L27 94Q27 106 48 131L24 120L10 100Z" fill="url(#viper_clawshell)" stroke="#081322" stroke-width="4"/>
+<path d="M30 82L24 95L29 109L15 100L12 87Z" fill="#067255"/>
+<path d="M29 92L36 82L43 82L39 99L54 126L45 132Q24 112 29 92Z" fill="url(#viper_clawceramic)" stroke="#081322" stroke-width="3.1"/>
+<path d="M35 87Q26 105 48 126" fill="none" stroke="#f7ffff" stroke-width="2.1"/>
+<path d="M12 85L15 99L24 111" fill="none" stroke="#e9ff26" stroke-width="2"/>
+<circle cx="28" cy="66" r="14" fill="url(#viper_clawB)" stroke="#081322" stroke-width="3"/>
+<circle cx="28" cy="66" r="10" fill="url(#viper_clawS)" stroke="#081322" stroke-width="1.5"/>
+<path d="M28.00 73.00L34.06 69.50L34.06 62.50L28.00 59.00L21.94 62.50L21.94 69.50Z" fill="url(#viper_clawS)" stroke="#081322" stroke-width="1.8"/>
+<circle cx="28" cy="66" r="2.59" fill="#081322"/>
+<path d="M22.54 62.78l4.8999999999999995 -3.01" fill="none" stroke="#90afc5" stroke-width="1.3"/>
+<circle cx="20" cy="96.6" r="3.9" fill="#081322"/>
+<circle cx="20" cy="96" r="3" fill="url(#viper_clawS)"/>
+<path d="M18.08 96.6l3.84 -1.4" fill="none" stroke="#101e2c" stroke-width="1.8599999999999999"/>
+<circle cx="19.35" cy="94.29" r="0.72" fill="#dbeff5"/>
+</g>
+<path d="M15 11H106L116 27L109 51L93 61L73 55L61 67L49 55L29 61L13 51L6 27Z" fill="url(#viper_clawshell)" stroke="#081322" stroke-width="4.5"/>
+<path d="M16 34L32 45L49 44L61 55L73 44L90 45L111 34L107 47L93 58L73 52L61 63L49 52L28 58L15 49Z" fill="#067255"/>
+<path d="M13 25L19 15H103L109 25" fill="none" stroke="#e9ff26" stroke-width="3"/>
+<path d="M14 29L46 21L46 39L28 45Z" fill="url(#viper_clawonyx)" stroke="#081322" stroke-width="2.4"/>
+<path d="M19 30L39 28L28 38Z" fill="#ff4277"/>
+<circle cx="32" cy="51.6" r="3.9" fill="#081322"/>
+<circle cx="32" cy="51" r="3" fill="url(#viper_clawS)"/>
+<path d="M30.08 51.6l3.84 -1.4" fill="none" stroke="#101e2c" stroke-width="1.8599999999999999"/>
+<circle cx="31.35" cy="49.29" r="0.72" fill="#dbeff5"/>
+<g transform="translate(122 0) scale(-1 1)">
+<path d="M14 29L46 21L46 39L28 45Z" fill="url(#viper_clawonyx)" stroke="#081322" stroke-width="2.4"/>
+<path d="M19 30L39 28L28 38Z" fill="#ff4277"/>
+<circle cx="32" cy="51.6" r="3.9" fill="#081322"/>
+<circle cx="32" cy="51" r="3" fill="url(#viper_clawS)"/>
+<path d="M30.08 51.6l3.84 -1.4" fill="none" stroke="#101e2c" stroke-width="1.8599999999999999"/>
+<circle cx="31.35" cy="49.29" r="0.72" fill="#dbeff5"/>
+</g>
+<g transform="translate(35 17) scale(1.28)">
+<path d="M0 6L7 1L14 6L12 12L7 15L2 12Z" fill="url(#viper_clawonyx)" stroke="#081322" stroke-width="1.5"/>
+<path d="M2 6L7 3L12 6" fill="none" stroke="#06bcbc" stroke-width="1.4"/>
+</g>
+<g transform="translate(52 17) scale(1.28)">
+<path d="M0 6L7 1L14 6L12 12L7 15L2 12Z" fill="url(#viper_clawonyx)" stroke="#081322" stroke-width="1.5"/>
+<path d="M2 6L7 3L12 6" fill="none" stroke="#06bcbc" stroke-width="1.4"/>
+</g>
+<g transform="translate(69 17) scale(1.28)">
+<path d="M0 6L7 1L14 6L12 12L7 15L2 12Z" fill="url(#viper_clawonyx)" stroke="#081322" stroke-width="1.5"/>
+<path d="M2 6L7 3L12 6" fill="none" stroke="#06bcbc" stroke-width="1.4"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,162 @@
+class Yard{
+ constructor(data={}){
+  const db=typeof ECONOMY==='undefined'?require('../CutForParts/economy.json'):ECONOMY
+  this.contracts=db.contracts;this.designs=db.designs;this.plans=db.plans;this.gear=db.gear;this.relics=db.relics;this.restore(data)
+ }
+ restore(data={}){
+  if(!data||typeof data!=='object')data={}
+  const vector=(k,n,f)=>Array.from({length:n},(_,i)=>f(Array.isArray(data[k])?data[k][i]:undefined))
+  this.cash=Number.isFinite(data.cash)?Math.max(0,Math.floor(data.cash)):0
+  this.unlocked=Math.min(17,Math.max(0,data.unlocked|0))
+  this.pending=Number.isInteger(data.pending)&&data.pending>=0&&data.pending<6?data.pending:-1
+  this.installed=vector('installed',6,Boolean);this.seen=vector('seen',6,Boolean)
+  this.cleared=vector('cleared',18,Boolean);this.best=vector('best',18,x=>Math.max(0,x|0))
+  this.levels=vector('levels',3,x=>Math.min(2,Math.max(0,x|0)))
+  this.rank=Math.max(1,data.rank|0)
+  this.high=Math.max(this.rank-1,data.high|0)
+  this.expansion=Math.max(0,Math.min(3,data.expansion|0))
+  this.spins=Math.max(0,data.spins|0)
+  this.pots=Math.max(0,Math.min(this.spins,data.pots|0))
+  this.seed=Math.min(20000000,Math.max(1,(data.seed|0)||1+Math.floor(Math.random()*20000000)))
+  this.wins=vector('wins',6,n=>Math.max(0,n|0))
+  this.built=vector('built',6,Boolean).map((b,i)=>b&&this.wins[i]>0)
+  this.mod=Number.isInteger(data.mod)&&this.built[data.mod]?data.mod:-1
+  this.deal=Math.max(0,Math.min(5,data.deal|0))
+  this.wanted=Number.isInteger(data.wanted)&&data.wanted>=0&&data.wanted<3&&this.available(data.wanted)?data.wanted:-1
+  this.rack=Array.from({length:4},(_,slot)=>Array.from({length:7},(_,family)=>
+   family===0||slot===2&&family===1||slot===0&&family===3||
+   (Array.isArray(data.rack?.[slot])&&data.rack[slot][family]===true)))
+  // Legacy saves prove required catches only. Optional drops had no socket history.
+  if(!Array.isArray(data.rack)){
+   const jobs=typeof ORDERS==='undefined'?require('../CutForParts/orders.json'):ORDERS
+   this.cleared.forEach((yes,i)=>{
+    if(yes)this.rack[['Head','Motor','Arm','Claw'].indexOf(jobs[i].needed)][jobs[i].machine]=true
+   })
+   for(let i=0;i<3;i++)if(this.wins[i])this.rack[i===1?0:1][4+i]=true
+  }
+  this.fresh=[]
+  this.fit=Array.from({length:4},(_,s)=>{
+   const f=Array.isArray(data.fit)?data.fit[s]:0
+   return Number.isInteger(f)&&this.rack[s][f]===true?f:0
+  })
+  this.cups=vector('cups',3,n=>Number.isSafeInteger(n)&&n>0?n:0)
+  for(let i=1;i<3;i++)if(!this.cups[i-1])this.cups[i]=0
+  this.retire()
+  if(this.cup_open(data.tier)&&[0,1,2].includes(data.bout)){
+   this.tier=data.tier;this.bout=data.bout
+  }
+  this.last=null;this.paid=0;this.premium=0
+ }
+ dump(){
+  const {cash,unlocked,pending,levels,cleared,best,installed,seen}=this
+  const {rank,high,seed,expansion,spins,pots}=this
+  const {wanted,mod,deal}=this
+  return {rack:this.rack.map(row=>row.slice()),fit:[...this.fit],cups:[...this.cups],tier:this.tier,bout:this.bout,
+   wins:[...this.wins],built:[...this.built],wanted,mod,deal,rank,high,seed,expansion,spins,pots,cash,unlocked,pending,levels:[...levels],cleared:[...cleared],best:[...best],installed:[...installed],seen:[...seen]}
+ }
+ mount(slot,family){
+  if(this.tier!==-1||this.pending!==-1||!Number.isInteger(slot)||!Number.isInteger(family)||this.rack[slot]?.[family]!==true)return false
+  this.fit[slot]=family
+  return true
+ }
+ cup_open(i){return Number.isInteger(i)&&i>=0&&i<3&&(i===0||this.cups[i-1]>0)}
+ enter(i){
+  if(this.pending!==-1||this.tier!==-1||!this.cup_open(i))return false
+  this.tier=i;this.bout=0
+  return true
+ }
+ retire(){this.tier=-1;this.bout=0}
+ resolve_bout(pit){
+  if(this.pending!==-1||this.tier<0||!pit?.done||pit.settled||pit.cup!==this.tier||pit.bout!==this.bout)return false
+  if(!Array.isArray(pit.parts)||pit.parts.length!==4||this.fit.some((f,i)=>pit.parts[i]!==f))return false
+  pit.settled=true
+  if(!pit.won)this.retire()
+  else if(this.bout<2)this.bout++
+  else{
+   this.cash+=pit.cups[this.tier].prize
+   this.cups[this.tier]++
+   this.retire()
+  }
+  return true
+ }
+ collect(r){
+  const j=r.jobs[r.job]
+  for(const id of r.caught_ids){
+   const slot=[3,2,0,1,2,3][id]
+   const family=r.battle>=0&&r.battle<3?r.battle+4:(j.models?.[id]??j.machine)
+   if(this.rack[slot][family])continue
+   this.rack[slot][family]=true
+   this.fresh.push([slot,family])
+  }
+ }
+ count(){return this.installed.filter(Boolean).length}
+ complete(){return this.pending<0&&this.count()===6&&this.cleared.every(Boolean)}
+ cost(i){return this.gear[i]?.costs[this.levels[i]]||0}
+ buy(i){
+  let price=this.cost(i)
+  if(this.pending>=0||price<=0||this.cash<price)return false
+  this.cash-=price;this.levels[i]++;return true
+ }
+ expand(){
+  if(this.pending>=0||this.expansion>=3||this.cash<this.plans[this.expansion].cost)return false
+  this.cash-=this.plans[this.expansion].cost;this.expansion++
+  return true
+ }
+ available(i){return Number.isInteger(i)&&i>=0&&i<6&&(i%3===0||this.wins[i-1]>0)}
+ price(i){return this.designs[i]?.price*(this.deal===i ? .75 : 1)||0}
+ bounty(i){return (this.contracts[i]?.bounty||0)*(this.wanted===i?2:1)}
+ forge(i){
+  if(this.pending!==-1||!this.wins[i]||!this.available(i))return false
+  if(!this.built[i]){
+   const cost=this.price(i)
+   if(this.cash<cost)return false
+   this.cash-=cost;this.built[i]=true
+  }
+  this.mod=i===this.mod?-1:i
+  return true
+ }
+ loadout(){
+  let [l,m,s]=this.levels
+  return [l+(this.mod===2),m+([0,4].includes(this.mod)),s+([1,4].includes(this.mod))]
+ }
+ finish(r){
+  if(!r.done||this.pending>=0||(r.job!==18&&r.job>this.unlocked)||this.last===r.parts)return false
+  this.last=r.parts;this.paid=0;this.premium=0;this.fresh=[]
+  if(r.job===18){
+   const id=r.battle??-1
+   if(id>=0&&!this.available(id))return false
+   this.deal=(this.deal+1)%6
+   if(r.won){
+    this.collect(r)
+    this.premium=this.mod===3?100:this.mod===5&&(r.jackpot||id>=0&&id<3)?250:0
+    this.paid=r.score+this.premium+(id>=0?this.bounty(id):0)
+    this.cash+=this.paid
+   }
+   if(id>=0){
+    if(r.won){this.wins[id]++;if(this.wanted===id)this.wanted=-1}
+    return r.won
+   }
+   this.spins++;if(r.jackpot)this.pots++
+   this.seed=(this.seed*482801+36)%20000000+1
+   const open=this.available(2)?3:this.available(1)?2:1
+   this.wanted=this.spins%4===0?(this.spins/4-1)%open:-1
+   if(r.won){
+    this.high=Math.max(this.rank,this.high);this.rank++
+   }else this.rank=1
+   return r.won
+  }
+  this.best[r.job]=Math.max(this.best[r.job],r.score)
+  if(!r.won)return false
+  this.collect(r)
+  this.cash+=r.score;this.pending=r.jobs[r.job].relic
+  this.unlocked=Math.max(this.unlocked,Math.min(17,r.job+1))
+  this.cleared[r.job]=true;this.seen[this.pending]=true;return true
+ }
+ resolve(install){
+  if(this.pending<0||install&&this.installed[this.pending])return false
+  if(install)this.installed[this.pending]=true
+  else this.cash+=this.relics[this.pending].price
+  this.pending=-1;return true
+ }
+}
+if(typeof module!=='undefined')module.exports=Yard

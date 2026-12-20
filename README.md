@@ -1,0 +1,195 @@
+# Cut for Parts • Pit Kings
+
+**Playtest 0.5.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
+
+There’s a freight elevator under Patch’s workshop. Every night it carries a dozen loads of scrap down to the cage. Tonight your best salvage is going down on two feet.
+
+## Play now
+
+This checkout includes editable source for the Godot and browser versions. See [HANDOFF.md](HANDOFF.md) for the project state and the proposed next milestone.
+
+Run these commands from the project root with Python 3 and Node.js installed. The first checks the game in a temporary copy. The second creates the playable file.
+
+```sh
+sh scripts/verify.sh --web
+python3 web/build.py
+```
+
+Open **Cut_for_Parts_Pit_Kings.html** in a modern desktop browser with JavaScript enabled. All art, fonts, music and code are included. You can play offline. The browser version also has a portrait layout. Some mobile file viewers don't run scripts and may stay on the loading screen.
+
+From the yard select **Pit Garage** or press **G**. Try a Viper head and a Mammoth arm on your starter robot. You’ve built Fang Jack. Open **Tournaments** and enter **Scrapyard**. In Godot the three cups appear right inside the garage.
+
+## Build a fighter
+
+Each new profile starts with a complete Miner, a spare Viper head and a Mammoth arm. Four interchangeable slots and seven families give 28 collectible components and 2,401 possible builds. The motor determines the torso and legs. Each arm or claw supplies a matching pair. The head and claws set the fighter’s ring name.
+
+1. Win a salvage job, an Overdrive shift, a boss hunt or a rival duel. Your garage keeps each new component that reached a bin. This includes auto-rescued drops and both pieces of a joined arm and claw in the campaign. Losing a shift adds nothing.
+2. You still get the full salvage payout. Installing a part is free and keeps the previous part in your collection. For another chance at a specific piece, replay its machine. A part lost to the shredder cannot be fitted.
+3. Pick a slot, then choose an unlocked part to fit. Compare HP, power and guard. HP keeps you in the fight. Power increases outgoing damage. Guard absorbs incoming damage, including the small hits that can get through a correct counter.
+4. Choose a locked part to check where to find it. Miner parts come with your starter frame. Mammoth and Atlas parts appear in campaign jobs 4–9 and 10–18 respectively. Regular Overdrive rigs and rival machines mix the first four families, including Viper. The remaining three families come from the matching boss hunts.
+
+For a first boss build, hunt Crownjaw. Cut 2, 5 and 4 in order, letting each piece land before the next cut. Open the garage after the win and fit the Crownjaw motor and arm. For more parts per hunt, upgrade the cutting laser and the automatic sorter. Prototype gear affects salvage only. It cannot fight for you.
+
+## Enter the underground circuit
+
+Each tournament costs nothing to enter. Your current build locks in for three bouts, with a full repair and a fresh energy meter between opponents. All opponents are computer-controlled. There is no time limit on choosing an action.
+
+| Cup | Opponents in order | Purse |
+| --- | --- | ---: |
+| Scrapyard | Tin Lizzy, Ratchet, Iron Ox | $1,200 |
+| High Voltage | Switchback, Flashpoint, Tesla Fang | $2,500 |
+| Main Event | Red Monarch, Black Tide, Furnace King | $5,000 |
+
+Read the incoming move, then choose a counter. Each successful counter earns two charges. Other basic moves earn one. The meter holds three.
+
+| Key | Move | When to use it |
+| --- | --- | --- |
+| 1 | Jab | Interrupt an incoming Smash. |
+| 2 | Smash | Break through Guard. |
+| 3 | Guard | Parry a Jab and strike back. |
+| 4 | Overdrive | Spend three charges to strike through any defense and take no damage. |
+
+A cup win pays the full purse once and unlocks the next bracket. You can re-enter for another trophy and purse. Losing or withdrawing ends that run. All parts, prizes and earlier trophies stay yours. A stock Miner can beat the first two cups. The Main Event takes upgrades. Try a mix of Atlas and Viper components if you're avoiding the boss hunts.
+
+**Browser controls** — Click or tap the garage slots and parts, or use 1–4 for the slots and left or right to cycle collected parts. Enter opens the tournaments. Q, W and E select a cup, as do 1–3 on the tournament screen. During a fight press Escape or P for the move guide. Choose Yard to pause a cup between attempts. Reopen the garage to resume the current bout from full health, or choose Withdraw to change your build.
+
+**Godot controls** — Press G or the left shoulder button from the lot. Choose 1–4 for a slot. Navigate with arrows and Enter or with the D-pad and A. Q, W and E enter cups. Escape or B pauses a bout and offers withdrawal. Enter or A confirms the next bout when available.
+
+## Night Market
+
+Press **N** in the yard or select **Night Market**. Choose **Hunt** under Crownjaw or open **Rivals** to take on Mara Voss. You can start either path immediately. The first victory on each contract earns its blueprint. Choose **Black Market** on the results screen to meet Patch and build it.
+
+## After hours
+
+**Bosses** wear two shields. Cut the marked joints to expose the core. The board changes when the second shield breaks. Catch the core in a salvage bin and hit the quota. If the shredder gets the core, try again. You can win every hunt with the original three cuts.
+
+**Rivals** play a three-cut sequence on the same machine with starter equipment. Their score updates as you cut. Beat their final haul to win. A tie goes to the rival. Look for the fuse to set up a jackpot. The owners use repeatable, simulated moves so you can learn their tactics.
+
+| Opponent | Watch for | Bounty | Blueprint | Regular price | Benefit |
+| --- | --- | ---: | --- | ---: | --- |
+| Crownjaw | Left bumper reverses | $300 | Arc magnet | $400 | One more pulse |
+| Stormbell | Both bumpers reverse | $500 | Ghost belt | $640 | One more rescue |
+| Kilnheart | Two new furnace pins | $850 | Split laser | $880 | One more cut |
+| Mara Voss, Redline Salvage | Banks the motor early | $250 | Gold sieve | $480 | $100 extra per win |
+| Otis Pike, Low Tide Metals | Saves a pulse for the motor | $450 | Storm cell | $1,080 | One more pulse and rescue |
+| Vera Knox, Prism Works | Opens with a jackpot | $750 | Vault drive | $1,480 | $250 extra for a boss win or winning with a jackpot |
+
+- Wins unlock the next opponent on that path. Each successful rematch pays the posted bounty plus your haul. A lost contract leaves your wallet and Overdrive streak intact.
+- Every fourth completed regular Overdrive run posts a double bounty for an unlocked boss. You can retry it until you win or finish another regular Overdrive run. The bonus doubles the bounty alone.
+- Patch discounts one design by 25%. The deal rotates after every completed Overdrive run, hunt or duel, even on losses. The shop takes in-game salvage only.
+- Build a prototype once to keep it. Select a built design to equip or remove it for free. One can be active at a time in Overdrive, hunts and duels. Regular workshop gear stacks with it. The story campaign uses workshop gear alone.
+- In the browser, use the left and right arrows to change tabs. Press 1–3 to start a contract on the open tab, or 1–6 to select a blueprint in the shop and Enter to act on it. In Godot, 1–3 switch tabs. On a controller, press the right shoulder button in the yard to open the market, then navigate with the D-pad and A.
+
+**First hunt hint** — Leave both bumpers alone. Cut joint 2 and wait for the arm to land. Cut 5 and let the other arm land. Cut 4 to bank the exposed motor. The $390 haul and $300 bounty will cover the Arc magnet.
+
+## Overdrive and the yard
+
+Choose **Play Overdrive** and cut the green lightning joint first. The dotted cable shows the other two parts that will break free. Guide all three into the two glowing salvage bins to earn a jackpot. Even if you lose one part, you can still make the quota. Use the remaining cuts, then let the last parts land. One win banks the entire haul.
+
+### Walk the yard
+
+Click a building to walk there and enter. Tap the street to move freely, or use WASD or the arrows. Press E at the nearest station. While you're outside, 1–4 walk to the stations in order, O starts Overdrive, N opens the Night Market and C continues the campaign. Press L to get back to the yard during a shift. Returning to the yard leaves the current attempt behind. Any unclaimed campaign relic needs a decision first.
+
+| Station | What you can do |
+| --- | --- |
+| Overdrive | Take on randomized machines made of Miner, Mammoth, Atlas and Viper modules. Each completed round brings a fresh machine. |
+| Workshop | Buy more cuts, magnet charges and automatic rescues. Gear works in all modes. |
+| Dispatch | Select a campaign job. Win relics to repair the railway town or sell them to fund equipment. |
+| Expand | Install the sorting conveyor for $750, fire up the plasma smelter for $2,200 and launch the salvage airship for $4,750. |
+
+### How Overdrive pays
+
+- Every machine has six independent joints. One fuse cut releases up to three parts, with the two linked joints breaking 0.2 and 0.4 seconds after your cut. Cutting a linked part first breaks that chance at a jackpot.
+- The marked dollar figure is your quota. Reach it to collect your full score, including the jackpot. A miss resets the winning streak and pays nothing. Money already earned, gear and yard buildings stay with you.
+- Every win adds 20 percentage points to the next rate, up to 280% after nine straight wins. The quota also rises. Each expansion adds a permanent 25 percentage points to the value of parts and the jackpot, up to a combined 355%. Buildings leave the quota unchanged.
+- A fresh layout appears after a completed round. Retry a live machine to practice its bumper settings. Pulses affect all parts still in free fall, including the ones you sent toward the opposite bin.
+- The jackpot is an in-game bonus for skillful salvage. There are no purchases with real money.
+
+## Iron Valley campaign
+
+Choose Campaign for the story. A winter blackout has stranded a railway town. Recover parts from nine mining rigs, turn the lights back on and bring the last train home.
+
+On the first machine, cut the cyan **4** joint and quickly press **Left** while the motor falls. The two lit bins on the sides will pay for whatever lands in them. The center shredder eats parts. Spend the rest of your cuts and wait for everything to land. You need both the marked part and the posted salvage amount to collect your pay.
+
+| Action | Mouse, touch or keyboard |
+| --- | --- |
+| Cut a part | Click or tap a joint, or press 1 to 6 |
+| Pull falling parts left or right | A or D, left or right arrow, or a pulse button |
+| Flip a striped bumper | Q or E, or tap the bar |
+| Open the scrapyard or the job list | Y or J |
+| Retry the current job for free | R |
+| Pause and read the manual | P or Escape |
+| Install or sell a recovered part | I or S, or select a button |
+| Toggle music and effects | M |
+
+In the Godot yard, use the controller D-pad to walk, A to enter, Start for Overdrive and Y for the campaign. In a shift, use the D-pad to select joints and A to cut. The shoulder buttons pulse. Up and down flip the left and right bumpers. X opens the yard, Back opens the jobs, Y retries, and Start opens the manual. Use the D-pad and A in menus.
+
+### Campaign rewards
+
+- Each job pays the total you caught if you meet both goals. Failed jobs cost nothing. The job list lets you replay any unlocked shift.
+- A motor pays $200. The head, turbine or exhaust stacks pay $150. An arm with the claw still attached pays $105. Cut the claw first and you can collect $60 for it and $95 for the remaining arm. A claw attached to an arm won't count as a loose claw.
+- Cutting one shoulder changes the direction the next central part will fall. A magnetic pulse affects every loose part at once. Parts can bounce off pegs and bumpers independently and pass through each other.
+- Each completed shift awards a specific relic. Install it to repair one of six sites, or sell it to buy gear sooner. Replay that shift to recover another copy. You can sell spares once the associated site is running.
+- The laser increases your available cuts, the magnet adds pulses and the automatic sorter can divert a doomed drop into a side bin. Each has two upgrade levels. Retry or start the next job to use new equipment. If you detach everything early, the shift ends even if you have spare cuts.
+- The three Miner rigs each have one deck, the three Mammoths have two each, and the three Atlases have three each. The lift moves between sections of the same machine. Finish all 18 shifts and restore all six sites to see the train depart.
+
+## Saves
+
+The game saves progress automatically between shifts. The browser uses local storage under `cut_iron_05` and checks for `cut_iron_04`, `cut_iron_03` and `cut_iron_02` in that order on first launch. The browser must make the same storage available to both files. A different filename or local file policy may give this version separate storage. Private browsing and blocked storage can prevent saves. The Godot version uses `user://scrapyard5.cfg` and can import the earlier 4, 3 and 2 profiles in the same profile. An import leaves the old save intact. Browser and Godot profiles are separate. In-flight parts reset when reopening. Cup progress saves between bouts. An unfinished fight restarts at the beginning of that bout. A loss or victory is recorded when the final move resolves.
+
+Older versions did not log the exact pieces that landed in each bin. When importing, the garage credits guaranteed campaign targets and defeated boss cores alongside the starter kit. Optional parts can be recovered by replaying the machines.
+
+## Desktop project
+
+Import **CutForParts/project.godot** into Godot 4.8 and press F5. The native version uses landscape mode. To build the native data pack and launch it, run the following from the repository root with the matching Godot engine.
+
+```sh
+mkdir -p build
+godot --headless --path CutForParts --import
+godot --headless --path CutForParts --export-pack "Windows Desktop" ../build/CutForParts.pck
+godot --main-pack build/CutForParts.pck
+```
+
+The included Windows Desktop x86-64 preset needs Godot 4.8 Windows export templates. With those installed, run the following from the repository root to build an unsigned executable.
+
+```sh
+godot --headless --path CutForParts --export-release "Windows Desktop" ../build/CutForParts.exe
+```
+
+This playtest package has no Windows executable, Steamworks integration, cloud saves, online services or store submission.
+
+## Development and verification
+
+**CutForParts/orders.json** describes the layouts, goals and story. **CutForParts/economy.json** contains contracts, designs, costs, benefits and relic values. **CutForParts/pit.json** sets fighter bonuses, move messages, rival patterns, difficulty and purses. The renderers share these files, fonts, graphics and audio. Update both implementations of any changed rule in **rig.gd** and **web/rig.js** for physics or **yard.gd** and **web/yard.js** for progression and shop rules. Fight rules live in **pit.gd** and **web/pit.js**. The presentation code lives in **main.gd**, **pit_view.gd**, **web/game.js**, **web/overdrive.js**, **web/garage.js** and **web/night.js**.
+
+For the full isolated suite, use Python 3, Node.js, Godot 4.8 on PATH as `godot`, and the software canvas module. The game itself has no npm dependency.
+
+```sh
+npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100
+sh scripts/verify.sh --full
+```
+
+For individual checks use these commands after creating the build directory.
+
+```sh
+python3 web/build.py
+godot --headless --path CutForParts --import
+node tests/parity.cjs
+node tests/overdrive.cjs
+node tests/battle.cjs
+node tests/market.cjs
+node tests/pit.cjs
+node tests/garage.cjs
+godot --headless --path CutForParts --script ../tests/native_game_test.gd
+godot --headless --path CutForParts --export-pack "Windows Desktop" ../build/CutForParts.pck
+```
+
+The parity suite checks one winning route per job with starter equipment and compares the two simulations across 1,620 schedules. The Overdrive test compares a further 320 schedules including burst timing and prize accounting. It independently checks all 512 lane layouts with each of four initial bumper orientations, including a winning strategy with starter tools for each layout. Another 144 schedules compare bosses, duels and loadouts for a combined 2,084 cross-engine simulations. The market test covers payouts, discounts, saving and equipping prototypes. The fight suite compares 2,401 builds against nine opponents, plus 54 alternate move sequences. The garage suite earns every part in a single profile and plays through all nine bouts with exact purse checks. The Godot interface test uses a temporary profile. The routes in **tests/routes.json** and **tests/duels.json** use zero-based indices and 120 ticks per second. Reading them will spoil the puzzles.
+
+For software-rendered layout and interface tests, install `@napi-rs/canvas` (tested with 0.1.100) in Node.js. Run `node tests/preview.cjs` to exercise both layouts and write screenshots to the tests directory. This harness simulates a browser environment. For the gameplay montage, run `bash tests/record.sh` with FFmpeg installed. It records the game at 30 fps, plays intervening jobs and bouts off-camera in one profile, and mixes the 32-second Scrap Circuit theme and sound effects against recorded events.
+
+These tests do not cover live web browsers, physical phones, native display drivers, speakers, actual controllers or a Windows build.
+
+## Credits
+
+The factory backdrop is AI-generated concept art made for this project. The worker, industrial street, modular robots, arena, garage, fighting machines, bosses, blueprints, portraits, gear, relics and town are original vector art. The generator scripts are **tests/robot_art.cjs**, **tests/heavy_art.cjs**, **tests/items.cjs**, **tests/viper_art.cjs**, **tests/worker.cjs**, **tests/lot.cjs**, **tests/boss_art.cjs**, **tests/owners.cjs**, **tests/night_art.cjs**, **tests/pit_art.cjs**, **tests/fighter_art.cjs** and **tests/village.cjs**. The original soundtrack and effects are synthesized with **tests/iron_music.py**, **tests/rush_music.py**, **tests/titans_music.py**, **tests/arena_music.py** and **tests/synthesize_audio.py** using NumPy and SciPy. Barlow Condensed and DM Sans are distributed under the SIL Open Font License. The license files accompany the fonts in the art folder and are embedded in the HTML.

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="122" height="137" viewBox="0 0 122 137">
+<defs>
+<linearGradient id="mammoth_clawY" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="15%" stop-color="#ffcb24"/><stop offset="60%" stop-color="#ffbb0f"/><stop offset="100%" stop-color="#f3900a"/></linearGradient>
+<linearGradient id="mammoth_clawO" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f3900a"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ffcb24"/><stop offset="82%" stop-color="#f3900a"/><stop offset="100%" stop-color="#de580b"/></linearGradient>
+<linearGradient id="mammoth_clawT" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1c2f44"/><stop offset="20%" stop-color="#345271"/><stop offset="30%" stop-color="#90afc5"/><stop offset="40%" stop-color="#dbeff5"/><stop offset="47%" stop-color="#577796"/><stop offset="73%" stop-color="#345271"/><stop offset="92%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#577796"/></linearGradient>
+<linearGradient id="mammoth_clawS" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#90afc5"/><stop offset="18%" stop-color="#577796"/><stop offset="40%" stop-color="#345271"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#101f35"/></linearGradient>
+<linearGradient id="mammoth_clawD" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="mammoth_clawB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#577796"/><stop offset="25%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="mammoth_clawC" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff9c3d"/><stop offset="24%" stop-color="#ffdd79"/><stop offset="37%" stop-color="#ff8a30"/><stop offset="62%" stop-color="#d74812"/><stop offset="83%" stop-color="#8c2b18"/><stop offset="100%" stop-color="#f28524"/></linearGradient>
+<radialGradient id="mammoth_clawA"><stop offset="0%" stop-color="#cffffc"/><stop offset="33%" stop-color="#28ffff"/><stop offset="67%" stop-color="#00c4ea"/><stop offset="100%" stop-color="#057abe"/></radialGradient>
+<linearGradient id="mammoth_clawG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#064277"/><stop offset="20%" stop-color="#0bf3ff"/><stop offset="40%" stop-color="#cfffff"/><stop offset="60%" stop-color="#11f9f5"/><stop offset="80%" stop-color="#01b8dc"/><stop offset="100%" stop-color="#12557b"/></linearGradient>
+<linearGradient id="mammoth_clawice" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#efffff"/><stop offset="28%" stop-color="#b7edff"/><stop offset="72%" stop-color="#76c9f8"/><stop offset="100%" stop-color="#36649a"/></linearGradient>
+<linearGradient id="mammoth_clawviolet" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#bc9bff"/><stop offset="17%" stop-color="#7566b3"/><stop offset="45%" stop-color="#413875"/><stop offset="75%" stop-color="#252456"/><stop offset="100%" stop-color="#101e2c"/></linearGradient>
+<linearGradient id="mammoth_clawdeep" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#405b9c"/><stop offset="35%" stop-color="#252456"/><stop offset="100%" stop-color="#101e2c"/></linearGradient>
+<linearGradient id="mammoth_clawlight" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4f0cba"/><stop offset="17%" stop-color="#9d34f2"/><stop offset="33%" stop-color="#f08dff"/><stop offset="50%" stop-color="#fcf7ff"/><stop offset="67%" stop-color="#ce56ff"/><stop offset="83%" stop-color="#811df2"/><stop offset="100%" stop-color="#481193"/></linearGradient>
+<radialGradient id="mammoth_clawcore"><stop offset="0%" stop-color="#f5ffea"/><stop offset="25%" stop-color="#ccffab"/><stop offset="50%" stop-color="#4bff88"/><stop offset="75%" stop-color="#08ad6d"/><stop offset="100%" stop-color="#13724c"/></radialGradient>
+<linearGradient id="mammoth_clawred" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff993d"/><stop offset="23%" stop-color="#ff5124"/><stop offset="63%" stop-color="#f13d12"/><stop offset="75%" stop-color="#c6221b"/><stop offset="100%" stop-color="#931421"/></linearGradient>
+<linearGradient id="mammoth_clawsignal" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6f161c"/><stop offset="20%" stop-color="#c6221b"/><stop offset="40%" stop-color="#ff5124"/><stop offset="53%" stop-color="#ff6131"/><stop offset="80%" stop-color="#c6221b"/><stop offset="100%" stop-color="#6f161c"/></linearGradient>
+<linearGradient id="mammoth_clawgold" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ed961b"/><stop offset="75%" stop-color="#b05c14"/><stop offset="100%" stop-color="#ffe169"/></linearGradient>
+<linearGradient id="mammoth_clawivory" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fffdf6"/><stop offset="33%" stop-color="#fff6da"/><stop offset="67%" stop-color="#e9d8b6"/><stop offset="100%" stop-color="#967c72"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<rect x="24" y="6" width="74" height="73" rx="8" fill="url(#mammoth_clawT)" stroke="#081322" stroke-width="4"/>
+<rect x="12" y="16" width="30" height="60" rx="4" fill="url(#mammoth_clawred)" stroke="#081322" stroke-width="4"/>
+<circle cx="26" cy="61" r="14" fill="url(#mammoth_clawB)" stroke="#081322" stroke-width="3"/>
+<circle cx="26" cy="61" r="10" fill="url(#mammoth_clawS)" stroke="#081322" stroke-width="1.5"/>
+<path d="M26.00 68.00L32.06 64.50L32.06 57.50L26.00 54.00L19.94 57.50L19.94 64.50Z" fill="url(#mammoth_clawS)" stroke="#081322" stroke-width="1.8"/>
+<circle cx="26" cy="61" r="2.59" fill="#081322"/>
+<path d="M20.54 57.78l4.8999999999999995 -3.01" fill="none" stroke="#90afc5" stroke-width="1.3"/>
+<circle cx="21" cy="27.6" r="3.9" fill="#081322"/>
+<circle cx="21" cy="27" r="3" fill="url(#mammoth_clawS)"/>
+<path d="M19.08 27.6l3.84 -1.4" fill="none" stroke="#101e2c" stroke-width="1.8599999999999999"/>
+<circle cx="20.35" cy="25.29" r="0.72" fill="#dbeff5"/>
+<g transform="translate(122 0) scale(-1 1)">
+<rect x="12" y="16" width="30" height="60" rx="4" fill="url(#mammoth_clawred)" stroke="#081322" stroke-width="4"/>
+<circle cx="26" cy="61" r="14" fill="url(#mammoth_clawB)" stroke="#081322" stroke-width="3"/>
+<circle cx="26" cy="61" r="10" fill="url(#mammoth_clawS)" stroke="#081322" stroke-width="1.5"/>
+<path d="M26.00 68.00L32.06 64.50L32.06 57.50L26.00 54.00L19.94 57.50L19.94 64.50Z" fill="url(#mammoth_clawS)" stroke="#081322" stroke-width="1.8"/>
+<circle cx="26" cy="61" r="2.59" fill="#081322"/>
+<path d="M20.54 57.78l4.8999999999999995 -3.01" fill="none" stroke="#90afc5" stroke-width="1.3"/>
+<circle cx="21" cy="27.6" r="3.9" fill="#081322"/>
+<circle cx="21" cy="27" r="3" fill="url(#mammoth_clawS)"/>
+<path d="M19.08 27.6l3.84 -1.4" fill="none" stroke="#101e2c" stroke-width="1.8599999999999999"/>
+<circle cx="20.35" cy="25.29" r="0.72" fill="#dbeff5"/>
+</g>
+<rect x="14" y="10" width="94" height="30" rx="7" fill="url(#mammoth_clawsignal)" stroke="#081322" stroke-width="4"/>
+<path d="M21 15H102" fill="none" stroke="#ff993d" stroke-width="2.4"/>
+<circle cx="25" cy="26.6" r="3.9" fill="#081322"/>
+<circle cx="25" cy="26" r="3" fill="url(#mammoth_clawS)"/>
+<path d="M23.08 26.6l3.84 -1.4" fill="none" stroke="#101e2c" stroke-width="1.8599999999999999"/>
+<circle cx="24.35" cy="24.29" r="0.72" fill="#dbeff5"/>
+<circle cx="97" cy="26.6" r="3.9" fill="#081322"/>
+<circle cx="97" cy="26" r="3" fill="url(#mammoth_clawS)"/>
+<path d="M95.08 26.6l3.84 -1.4" fill="none" stroke="#101e2c" stroke-width="1.8599999999999999"/>
+<circle cx="96.35" cy="24.29" r="0.72" fill="#dbeff5"/>
+<path d="M10 64L24 52H98L112 64L116 99L104 112H18L6 99Z" fill="url(#mammoth_clawred)" stroke="#081322" stroke-width="5"/>
+<path d="M10 81L26 90H98L112 81L114 97L101 109H21L8 97Z" fill="#6f161c"/>
+<path d="M23 60H99L91 90H31Z" fill="url(#mammoth_clawD)" stroke="#081322" stroke-width="3.5"/>
+<path d="M29 65H94L88 76H35Z" fill="#1c2f44"/>
+<path d="M35 67l3 17" fill="none" stroke="#081322" stroke-width="3"/>
+<path d="M48 67l3 17" fill="none" stroke="#081322" stroke-width="3"/>
+<path d="M61 67l3 17" fill="none" stroke="#081322" stroke-width="3"/>
+<path d="M74 67l3 17" fill="none" stroke="#081322" stroke-width="3"/>
+<path d="M87 67l3 17" fill="none" stroke="#081322" stroke-width="3"/>
+<rect x="9" y="91" width="104" height="18" rx="4" fill="url(#mammoth_clawivory)" stroke="#081322" stroke-width="3"/>
+<path d="M22 94h5.5200000000000005l-6 12h-5.5200000000000005Z" fill="#081322"/>
+<path d="M32.8 94h5.5200000000000005l-6 12h-5.5200000000000005Z" fill="#081322"/>
+<path d="M43.6 94h5.5200000000000005l-6 12h-5.5200000000000005Z" fill="#081322"/>
+<path d="M54.4 94h5.5200000000000005l-6 12h-5.5200000000000005Z" fill="#081322"/>
+<path d="M65.2 94h5.5200000000000005l-6 12h-5.5200000000000005Z" fill="#081322"/>
+<path d="M76 94h5.5200000000000005l-6 12h-5.5200000000000005Z" fill="#081322"/>
+<path d="M86.8 94h5.5200000000000005l-6 12h-5.5200000000000005Z" fill="#081322"/>
+<path d="M97.60000000000001 94h5.5200000000000005l-6 12h-5.5200000000000005Z" fill="#081322"/>
+<path d="M11 106h22l-2 17 -8 7h-9Z" fill="url(#mammoth_clawS)" stroke="#081322" stroke-width="3.5"/>
+<path d="M14 110h14l-8 16h-3Z" fill="#90afc5"/>
+<circle cx="21" cy="114.6" r="3.3" fill="#081322"/>
+<circle cx="21" cy="114" r="2.4" fill="url(#mammoth_clawS)"/>
+<path d="M19.464 114.6l3.072 -1.4" fill="none" stroke="#101e2c" stroke-width="1.488"/>
+<circle cx="20.35" cy="112.632" r="0.576" fill="#dbeff5"/>
+<path d="M37 106h22l-2 17 -8 7h-9Z" fill="url(#mammoth_clawS)" stroke="#081322" stroke-width="3.5"/>
+<path d="M40 110h14l-8 16h-3Z" fill="#90afc5"/>
+<circle cx="47" cy="114.6" r="3.3" fill="#081322"/>
+<circle cx="47" cy="114" r="2.4" fill="url(#mammoth_clawS)"/>
+<path d="M45.464 114.6l3.072 -1.4" fill="none" stroke="#101e2c" stroke-width="1.488"/>
+<circle cx="46.35" cy="112.632" r="0.576" fill="#dbeff5"/>
+<path d="M63 106h22l-2 17 -8 7h-9Z" fill="url(#mammoth_clawS)" stroke="#081322" stroke-width="3.5"/>
+<path d="M66 110h14l-8 16h-3Z" fill="#90afc5"/>
+<circle cx="73" cy="114.6" r="3.3" fill="#081322"/>
+<circle cx="73" cy="114" r="2.4" fill="url(#mammoth_clawS)"/>
+<path d="M71.464 114.6l3.072 -1.4" fill="none" stroke="#101e2c" stroke-width="1.488"/>
+<circle cx="72.35" cy="112.632" r="0.576" fill="#dbeff5"/>
+<path d="M89 106h22l-2 17 -8 7h-9Z" fill="url(#mammoth_clawS)" stroke="#081322" stroke-width="3.5"/>
+<path d="M92 110h14l-8 16h-3Z" fill="#90afc5"/>
+<circle cx="99" cy="114.6" r="3.3" fill="#081322"/>
+<circle cx="99" cy="114" r="2.4" fill="url(#mammoth_clawS)"/>
+<path d="M97.464 114.6l3.072 -1.4" fill="none" stroke="#101e2c" stroke-width="1.488"/>
+<circle cx="98.35" cy="112.632" r="0.576" fill="#dbeff5"/>
+<g transform="translate(12 74) scale(0.4)">
+<path d="M0 1L8 -2 7 1 14 -1 7 4 5 3 1 5Z" fill="#ffe775"/>
+<path d="M0 1L8 -2 7 1 14 -1 7 3.3 5 2 1 4Z" fill="#87351c"/>
+<path d="M1 1L8 -2 6 0 4 1Z" fill="#1c2f44"/>
+<rect x="14" y="2" width="2" height="2" rx="0" fill="#87351c"/>
+<rect x="-2" y="4.5" width="1.5" height="1.5" rx="0" fill="#87351c"/>
+</g>
+<g transform="translate(91 85) scale(0.73)">
+<path d="M0 1L8 -2 7 1 14 -1 7 4 5 3 1 5Z" fill="#ffe775"/>
+<path d="M0 1L8 -2 7 1 14 -1 7 3.3 5 2 1 4Z" fill="#87351c"/>
+<path d="M1 1L8 -2 6 0 4 1Z" fill="#1c2f44"/>
+<rect x="14" y="2" width="2" height="2" rx="0" fill="#87351c"/>
+<rect x="-2" y="4.5" width="1.5" height="1.5" rx="0" fill="#87351c"/>
+</g>
+</g>
+</svg>

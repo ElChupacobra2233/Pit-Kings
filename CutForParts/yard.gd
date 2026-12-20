@@ -1,0 +1,278 @@
+## Persistent Iron Valley campaign rules. Resolve one receipt before starting a new job.
+extends RefCounted
+
+var cash: int = 0
+var unlocked: int = 0
+var pending: int = -1
+var levels: Array = [0,0,0]
+var installed: Array = []
+var seen: Array = []
+var cleared: Array = []
+var best: Array = []
+var contracts: Array
+var designs: Array
+var wins: Array = []
+var built: Array = []
+var mod: int = -1
+var deal: int = 0
+var paid: int = 0
+var premium: int = 0
+var wanted: int = -1
+var plans: Array
+var rank: int = 1
+var high: int = 0
+var expansion: int = 0
+var spins: int = 0
+var pots: int = 0
+var seed: int
+var gear: Array
+var relics: Array
+var rack: Array = []
+var fit: Array = []
+var fresh: Array = []
+var cups: Array = []
+var tier: int = -1
+var bout: int = 0
+var _last_rig = null
+var _last_events = null
+
+func _init() -> void:
+    var econ: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://economy.json"))
+    designs = econ.designs
+    contracts = econ.contracts
+    for d in designs: d.price = int(d.price)
+    for c in contracts: c.bounty = int(c.bounty)
+    plans = econ.plans
+    for plan in plans: plan.cost = int(plan.cost)
+    gear = econ.gear
+    relics = econ.relics
+    for item in gear:
+        for i in range(2): item.costs[i] = int(item.costs[i])
+    for r in relics: r.price = int(r.price)
+    restore({})
+
+func _whole(value, fallback: int = 0) -> int:
+    if value is int: return value
+    if value is float and is_finite(value) and value == floor(value) and absf(value) <= 9007199254740991.0:
+        return int(value)
+    return fallback
+
+func _array_item(source, index: int):
+    if source is Array and index >= 0 and index < source.size(): return source[index]
+    return null
+
+func restore(data: Dictionary) -> void:
+    for key in ["wins", "built", "installed", "seen", "cleared", "best", "levels"]:
+        var result: Array = []
+        var source = data.get(key, [])
+        if not source is Array: source = []
+        var n: int = 3 if key == "levels" else (6 if key in ["wins","built","installed","seen"] else 18)
+        for i in range(n):
+            var val = source[i] if i < source.size() else 0
+            if key == "levels": result.append(clampi(_whole(val),0,2))
+            elif key in ["wins","best"]: result.append(maxi(_whole(val),0))
+            else: result.append(val if val is bool else _whole(val)!=0)
+        set(key,result)
+    unlocked = clampi(_whole(data.get("unlocked")),0,17)
+    cash = maxi(_whole(data.get("cash")),0)
+    pending = _whole(data.get("pending"),-1)
+    if pending < -1 or pending > 5: pending = -1
+    rank = maxi(1,_whole(data.get("rank"),1))
+    high = maxi(rank-1,_whole(data.get("high")))
+    expansion = clampi(_whole(data.get("expansion")),0,3)
+    spins = maxi(0,_whole(data.get("spins")))
+    pots = clampi(_whole(data.get("pots")),0,spins)
+    seed = clampi(_whole(data.get("seed"),randi_range(1,20000000)),1,20000000)
+    mod = _whole(data.get("mod"),-1)
+    deal = clampi(_whole(data.get("deal")),0,5)
+    wanted = _whole(data.get("wanted"),-1)
+    if wanted < 0 or wanted > 2 or not available(wanted): wanted = -1
+    for i in 6:
+        if wins[i] <= 0: built[i] = false
+    if mod < 0 or mod > 5 or not built[mod]: mod = -1
+    rack = []
+    fresh = []
+    fit = []
+    for slot in 4:
+        var row := []
+        var stored = _array_item(data.get("rack"), slot)
+        for family in 7:
+            var starter := family==0 or (slot==2 and family==1) or (slot==0 and family==3)
+            var has_part = _array_item(stored, family)
+            row.append(starter or (has_part is bool and has_part))
+        rack.append(row)
+    # Previous profiles record the required part only, never the optional extra drops.
+    if not data.get("rack") is Array:
+        var jobs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://orders.json"))
+        for i in 18:
+            if cleared[i]:
+                var slot: int = ["Head","Motor","Arm","Claw"].find(jobs[i].needed)
+                rack[slot][int(jobs[i].machine)] = true
+        for i in 3:
+            if wins[i]>0: rack[0 if i==1 else 1][4+i] = true
+    for slot in 4:
+        var family := _whole(_array_item(data.get("fit"),slot))
+        fit.append(family if family>=0 and family<7 and rack[slot][family] else 0)
+    cups = []
+    for i in 3:
+        var count_won := maxi(0,_whole(_array_item(data.get("cups"),i)))
+        cups.append(count_won if i==0 or cups[i-1]>0 else 0)
+    retire()
+    var saved_tier := _whole(data.get("tier"),-1)
+    var saved_bout := _whole(data.get("bout"),-1)
+    if cup_open(saved_tier) and saved_bout in [0,1,2]:
+        tier = saved_tier
+        bout = saved_bout
+    paid = 0
+    premium = 0
+    _last_rig = null
+    _last_events = null
+
+func dump() -> Dictionary:
+    return {"rack":rack.duplicate(true),"fit":fit.duplicate(),"cups":cups.duplicate(),"tier":tier,"bout":bout,
+        "wins":wins.duplicate(),"built":built.duplicate(),"deal":deal,"mod":mod,"wanted":wanted,
+        "seed":seed,"rank":rank,"high":high,"expansion":expansion,"spins":spins,"pots":pots,
+        "unlocked":unlocked,"cash":cash,"pending":pending,"levels":levels.duplicate(),
+        "installed":installed.duplicate(),"seen":seen.duplicate(),"cleared":cleared.duplicate(),"best":best.duplicate()}
+
+func mount(slot: int, family: int) -> bool:
+    if tier != -1 or pending != -1 or slot < 0 or slot >= 4 or family < 0 or family >= 7: return false
+    if not rack[slot][family]: return false
+    fit[slot] = family
+    return true
+
+func cup_open(i: int) -> bool:
+    return i >= 0 and i < 3 and (i == 0 or cups[i-1] > 0)
+
+func enter(i: int) -> bool:
+    if tier != -1 or pending != -1 or not cup_open(i): return false
+    tier = i
+    bout = 0
+    return true
+
+func retire() -> void:
+    tier = -1
+    bout = 0
+
+func resolve_bout(pit) -> bool:
+    if pending != -1 or tier < 0 or pit == null or not pit.done or pit.settled: return false
+    if pit.cup != tier or pit.bout != bout or pit.parts != fit: return false
+    pit.settled = true
+    if not pit.won:
+        retire()
+    elif bout < 2:
+        bout += 1
+    else:
+        cash += int(pit.cups[tier].prize)
+        cups[tier] += 1
+        retire()
+    return true
+
+func _collect(rig) -> void:
+    var job: Dictionary = rig.jobs[rig.job]
+    for id in rig.caught_ids:
+        var slot: int = [3,2,0,1,2,3][id]
+        var family: int = job.machine
+        if rig.battle >= 0 and rig.battle < 3: family = 4 + rig.battle
+        elif job.has("models"): family = job.models[id]
+        if rack[slot][family]: continue
+        rack[slot][family] = true
+        fresh.append([slot,family])
+
+func count() -> int:
+    return installed.count(true)
+
+func complete() -> bool:
+    return pending == -1 and count() == 6 and cleared.count(true) == 18
+
+func cost(i: int) -> int:
+    if i < 0 or i > 2 or levels[i] >= 2: return 0
+    return gear[i].costs[levels[i]]
+
+func buy(i: int) -> bool:
+    var price := cost(i)
+    if pending >= 0 or price <= 0 or cash < price: return false
+    cash -= price
+    levels[i] += 1
+    return true
+
+func expand() -> bool:
+    if pending >= 0 or expansion >= 3 or plans[expansion].cost > cash: return false
+    cash -= plans[expansion].cost
+    expansion += 1
+    return true
+
+func available(i: int) -> bool:
+    return i>=0 and i<6 and (i%3==0 or wins[i-1]>0)
+
+func price(i: int) -> int:
+    if i < 0 or i > 5: return 0
+    return int(designs[i].price*(0.75 if deal==i else 1.0))
+
+func bounty(i: int) -> int:
+    if i < 0 or i > 5: return 0
+    return contracts[i].bounty * (2 if wanted == i else 1)
+
+func forge(i: int) -> bool:
+    if pending != -1 or not available(i) or wins[i] <= 0: return false
+    if not built[i]:
+        var cost_now := price(i)
+        if cash < cost_now: return false
+        cash -= cost_now
+        built[i] = true
+    mod = -1 if mod==i else i
+    return true
+
+func loadout() -> Array:
+    return [levels[0]+int(mod==2),levels[1]+int(mod in [0,4]),levels[2]+int(mod in [1,4])]
+
+func finish(rig) -> bool:
+    if not rig.done or pending >= 0 or (rig.job != 18 and rig.job > unlocked): return false
+    if _last_rig == rig and is_same(_last_events,rig.parts): return false
+    _last_rig = rig
+    _last_events = rig.parts
+    paid = 0
+    premium = 0
+    fresh = []
+    if rig.job == 18:
+        var id: int = rig.battle
+        if id >= 0 and not available(id): return false
+        deal = (deal + 1) % 6
+        if rig.won:
+            _collect(rig)
+            if mod == 3: premium = 100
+            if mod == 5 and (rig.jackpot or (id>=0 and id<3)): premium = 250
+            paid = rig.score + premium + bounty(id)
+            cash += paid
+        if id >= 0:
+            if rig.won:
+                wins[id] += 1
+                if wanted == id: wanted = -1
+            return rig.won
+        spins += 1
+        if rig.jackpot: pots += 1
+        seed = (seed * 482801 + 36) % 20000000 + 1
+        var unlocked_count := 3 if available(2) else (2 if available(1) else 1)
+        wanted = (int(spins/4.0)-1)%unlocked_count if spins%4 == 0 else -1
+        if rig.won:
+            high = maxi(high,rank)
+            rank += 1
+        else: rank = 1
+        return rig.won
+    var index: int = rig.job
+    best[index] = maxi(best[index],rig.score)
+    if not rig.won: return false
+    _collect(rig)
+    cash += rig.score
+    pending = int(rig.jobs[index].relic)
+    unlocked = maxi(unlocked,mini(17,index+1))
+    cleared[index] = true
+    seen[pending] = true
+    return true
+
+func resolve(install: bool) -> bool:
+    if pending < 0 or (install and installed[pending]): return false
+    if install: installed[pending] = true
+    else: cash += int(relics[pending].price)
+    pending = -1
+    return true

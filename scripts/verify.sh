@@ -1,0 +1,143 @@
+#!/bin/sh
+# Usage: sh scripts/verify.sh [--web|--full]
+# No installation or network access. All generated files go into a temporary copy.
+set -eu
+case "${1:---web}" in
+  --web|web) mode=web ;;
+  --full|full) mode=full ;;
+  -h|--help) echo 'Usage: sh scripts/verify.sh [--web|--full]'; exit 0 ;;
+  *) echo 'Usage: sh scripts/verify.sh [--web|--full]' >&2; exit 2 ;;
+esac
+root=$(CDPATH= cd -P "$(dirname "$0")/.." && pwd)
+cd "$root"
+for tool in python3 node; do
+  command -v "$tool" >/dev/null || { echo "Missing $tool on PATH." >&2; exit 1; }
+done
+if [ "$mode" = full ]; then
+  command -v godot >/dev/null || { echo 'Full mode requires Godot 4.8 on PATH as godot.' >&2; exit 1; }
+  case "$(godot --version)" in
+    4.8.*) ;;
+    *) echo 'Full mode requires Godot 4.8.' >&2; exit 1 ;;
+  esac
+  canvas_path=$(node -p "require('node:path').resolve(require.resolve('@napi-rs/canvas/package.json'), '../../..')") || {
+    echo 'Full mode requires @napi-rs/canvas. The tested version is 0.1.100.' >&2; exit 1;
+  }
+  export NODE_PATH="$canvas_path${NODE_PATH:+:$NODE_PATH}"
+fi
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/pit-kings.XXXXXXXX")
+work=$(CDPATH= cd -P "$work" && pwd)
+trap 'cd "$root"; rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
+export XDG_DATA_HOME="$work/profile" XDG_CACHE_HOME="$work/cache" XDG_CONFIG_HOME="$work/config"
+export PYTHONDONTWRITEBYTECODE=1
+python3 - "$work" <<'PY'
+from pathlib import Path
+from shutil import copy2, copytree, ignore_patterns
+import sys
+
+dst = Path(sys.argv[1])
+for folder in ('CutForParts', 'web'):
+    copytree(folder, dst / folder, ignore=ignore_patterns('.godot', '__pycache__', 'node_modules'))
+(dst / 'tests').mkdir()
+for pattern in ('*.gd', '*.cjs', '*.json'):
+    for f in Path('tests').glob(pattern):
+        copy2(f, dst / f)
+(dst / 'build').mkdir()
+PY
+cd "$work"
+python3 web/build.py
+node <<'JS'
+'use strict'
+const fs = require('node:fs')
+const assert = require('node:assert/strict')
+const vm = require('node:vm')
+const html = fs.readFileSync('Cut_for_Parts_Pit_Kings.html', 'utf8')
+const source = html.split('<script>')[1]?.split('</script>')[0]
+assert(source && html.includes('<canvas id="game"'), 'Expected the standalone game')
+assert(!/@[a-z]+@/.test(html), 'Unexpanded build placeholder')
+new vm.Script(source, {filename:'PitKings.bundle.js'})
+for (const f of fs.readdirSync('web').filter(s => s.endsWith('.js'))) {
+  const js = fs.readFileSync('web/' + f, 'utf8').replace(/\r\n/g, '\n')
+  assert(source.includes(js), 'Missing module ' + f)
+}
+// Use the bundled data and physics modules, without the DOM or a canvas package.
+const start = source.indexOf('const ORDERS=')
+const assetEnd = source.indexOf(';\n', source.indexOf('const asset='))
+assert(start >= 0 && assetEnd > start, 'Missing embedded data')
+const logic = ['rig', 'yard', 'pit'].map(f => fs.readFileSync('web/'+f+'.js', 'utf8')).join('\n')
+const {Rig,Yard,Pit,asset} = vm.runInNewContext(source.slice(start,assetEnd+1)+'\n'+logic+'\n;({Rig,Yard,Pit,asset})')
+let count=0
+for (const dir of ['art','audio']) {
+  for (const f of fs.readdirSync('CutForParts/'+dir)) {
+    if (!/\.(png|svg|ttf|wav)$/.test(f)) continue
+    const data=fs.readFileSync('CutForParts/'+dir+'/'+f).toString('base64')
+    const key=f.slice(0,f.lastIndexOf('.')).replace('robot_','')
+    assert(data && (f.endsWith('.ttf') ? html.includes(data) : asset[key]?.endsWith(','+data)), 'Bad asset '+f)
+    count++
+  }
+}
+const r=new Rig(), y=new Yard({seed:74}), p=new Pit()
+function run(route) {
+  for (const side of route.flips) assert(r.toggle(side))
+  for (const [i,id] of route.order.entries()) {
+    assert(r.cut(id))
+    for (let t=0;t<740&&!r.done;t++) {
+      if(i===route.pulse[0] && t===route.pulse[1]) assert(r.pulse(route.pulse[2]))
+      r.step(1/120)
+    }
+  }
+  assert(r.done && r.won && y.finish(r))
+  assert(!y.finish(r), 'Duplicate payout')
+}
+const routes=require('./tests/routes.json'), duels=require('./tests/duels.json')
+assert.equal(routes.length,18)
+assert.equal(duels.length,6)
+for (const [i,route] of routes.entries()) {
+  r.reset(i)
+  run(route)
+  assert(y.resolve(!y.installed[y.pending]))
+}
+assert(y.complete())
+for (const [i,route] of duels.entries()) {
+  assert(r.battle_reset(i))
+  run(route)
+}
+assert(y.forge(0))
+r.rush_reset(74,1,0)
+run({order:[2,3,1],flips:[],pulse:[]})
+assert(r.jackpot && y.pots===1)
+assert(y.mount(0,3) && y.mount(2,1) && y.enter(0))
+const wallet=y.cash
+for(let i=0;i<3;i++){
+  assert(p.start(0,i,y.fit))
+  for(let n=0;n<64&&!p.done;n++) assert(p.act(p.energy===3?3:(p.intent+2)%3))
+  assert(p.won && y.resolve_bout(p) && !y.resolve_bout(p))
+}
+assert.equal(y.cash-wallet,p.cups[0].prize)
+const saved=new Yard(JSON.parse(JSON.stringify(y.dump())))
+assert(saved.complete() && saved.cup_open(1) && saved.built[0] && saved.cash===y.cash)
+console.log('Web checks passed. Bundle syntax, '+count+' assets, 18 jobs, 6 contracts, forging, jackpot, first cup and saves.')
+JS
+if [ "$mode" = web ]; then exit 0; fi
+
+# The existing cross-engine tests expect a godot executable on PATH.
+godot_check() {
+  log="$work/$1.log"
+  shift
+  if ! godot --headless "$@" >"$log" 2>&1 || grep -Eq 'SCRIPT ERROR|ERROR:' "$log"; then
+    cat "$log" >&2
+    exit 1
+  fi
+}
+godot_check import --path CutForParts --import
+for suite in parity overdrive battle market pit garage; do
+  node "tests/$suite.cjs"
+done
+godot_check native --path CutForParts --script ../tests/native_game_test.gd
+cat native.log
+godot_check pack --path CutForParts --export-pack 'Windows Desktop' "$work/build/CutForParts.pck"
+test -s build/CutForParts.pck
+godot_check launch --main-pack "$work/build/CutForParts.pck" --quit-after 5
+node tests/preview.cjs
+echo 'Full checks passed. The temporary web build, screenshots, profile and Godot pack will be removed.'

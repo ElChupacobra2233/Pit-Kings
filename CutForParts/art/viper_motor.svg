@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="118" viewBox="0 0 128 118">
+<defs>
+<linearGradient id="viper_motorY" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="15%" stop-color="#ffcb24"/><stop offset="60%" stop-color="#ffbb0f"/><stop offset="100%" stop-color="#f3900a"/></linearGradient>
+<linearGradient id="viper_motorO" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f3900a"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ffcb24"/><stop offset="82%" stop-color="#f3900a"/><stop offset="100%" stop-color="#de580b"/></linearGradient>
+<linearGradient id="viper_motorT" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1c2f44"/><stop offset="20%" stop-color="#345271"/><stop offset="30%" stop-color="#90afc5"/><stop offset="40%" stop-color="#dbeff5"/><stop offset="47%" stop-color="#577796"/><stop offset="73%" stop-color="#345271"/><stop offset="92%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#577796"/></linearGradient>
+<linearGradient id="viper_motorS" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#90afc5"/><stop offset="18%" stop-color="#577796"/><stop offset="40%" stop-color="#345271"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#101f35"/></linearGradient>
+<linearGradient id="viper_motorD" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="viper_motorB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#577796"/><stop offset="25%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="viper_motorC" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff9c3d"/><stop offset="24%" stop-color="#ffdd79"/><stop offset="37%" stop-color="#ff8a30"/><stop offset="62%" stop-color="#d74812"/><stop offset="83%" stop-color="#8c2b18"/><stop offset="100%" stop-color="#f28524"/></linearGradient>
+<radialGradient id="viper_motorA"><stop offset="0%" stop-color="#cffffc"/><stop offset="33%" stop-color="#28ffff"/><stop offset="67%" stop-color="#00c4ea"/><stop offset="100%" stop-color="#057abe"/></radialGradient>
+<linearGradient id="viper_motorG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#064277"/><stop offset="20%" stop-color="#0bf3ff"/><stop offset="40%" stop-color="#cfffff"/><stop offset="60%" stop-color="#11f9f5"/><stop offset="80%" stop-color="#01b8dc"/><stop offset="100%" stop-color="#12557b"/></linearGradient>
+<linearGradient id="viper_motorshell" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#e8ff6c"/><stop offset="20%" stop-color="#baff25"/><stop offset="55%" stop-color="#79e316"/><stop offset="79%" stop-color="#40b425"/><stop offset="100%" stop-color="#067255"/></linearGradient>
+<linearGradient id="viper_motorceramic" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f7ffff"/><stop offset="22%" stop-color="#c7ffed"/><stop offset="60%" stop-color="#65f4d1"/><stop offset="75%" stop-color="#06bcbc"/><stop offset="100%" stop-color="#067255"/></linearGradient>
+<linearGradient id="viper_motoronyx" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#639ba1"/><stop offset="18%" stop-color="#33515b"/><stop offset="67%" stop-color="#192d36"/><stop offset="100%" stop-color="#102027"/></linearGradient>
+<linearGradient id="viper_motoreye" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff99c"/><stop offset="25%" stop-color="#ffb269"/><stop offset="60%" stop-color="#ff5270"/><stop offset="75%" stop-color="#f0174d"/><stop offset="100%" stop-color="#a91540"/></linearGradient>
+<linearGradient id="viper_motortank" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#12615d"/><stop offset="17%" stop-color="#14aca5"/><stop offset="33%" stop-color="#1ff5ce"/><stop offset="50%" stop-color="#f8ffbd"/><stop offset="67%" stop-color="#8bfc5a"/><stop offset="83%" stop-color="#18a767"/><stop offset="100%" stop-color="#135759"/></linearGradient>
+<linearGradient id="viper_motorcoil" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#067255"/><stop offset="17%" stop-color="#5cd410"/><stop offset="33%" stop-color="#9dff14"/><stop offset="50%" stop-color="#e9ff26"/><stop offset="67%" stop-color="#a6ff04"/><stop offset="83%" stop-color="#269531"/><stop offset="100%" stop-color="#067255"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M84.66 10.11L113.89 39.34L113.89 80.66L84.66 109.89L43.34 109.89L14.11 80.66L14.11 39.34L43.34 10.11Z" fill="url(#viper_motoronyx)" stroke="#081322" stroke-width="4.5"/>
+<rect x="16" y="19" width="18" height="79" rx="4" fill="url(#viper_motorT)" stroke="#081322" stroke-width="3"/>
+<rect x="13" y="21" width="24" height="8" rx="2" fill="url(#viper_motorS)" stroke="#081322" stroke-width="2"/>
+<rect x="13" y="87" width="24" height="8" rx="2" fill="url(#viper_motorS)" stroke="#081322" stroke-width="2"/>
+<path d="M8 22L24 14L36 27L30 48L36 80L21 101L6 92L11 65Z" fill="url(#viper_motorshell)" stroke="#081322" stroke-width="4"/>
+<path d="M11 24L22 20L23 54L14 70Z" fill="#e9ff26"/>
+<rect x="13" y="32" width="14" height="47" rx="5" fill="url(#viper_motoronyx)" stroke="#081322" stroke-width="2.5"/>
+<rect x="16" y="38" width="8" height="6" rx="2" fill="#20ffec"/>
+<rect x="16" y="48" width="8" height="6" rx="2" fill="#20ffec"/>
+<rect x="16" y="58" width="8" height="6" rx="2" fill="#20ffec"/>
+<rect x="16" y="68" width="8" height="6" rx="2" fill="#20ffec"/>
+<path d="M20.00 93.00L23.46 91.00L23.46 87.00L20.00 85.00L16.54 87.00L16.54 91.00Z" fill="url(#viper_motorS)" stroke="#081322" stroke-width="1.8"/>
+<circle cx="20" cy="89" r="1.48" fill="#081322"/>
+<path d="M16.88 87.16l2.8 -1.72" fill="none" stroke="#90afc5" stroke-width="1.3"/>
+<g transform="translate(128 0) scale(-1 1)">
+<rect x="16" y="19" width="18" height="79" rx="4" fill="url(#viper_motorT)" stroke="#081322" stroke-width="3"/>
+<rect x="13" y="21" width="24" height="8" rx="2" fill="url(#viper_motorS)" stroke="#081322" stroke-width="2"/>
+<rect x="13" y="87" width="24" height="8" rx="2" fill="url(#viper_motorS)" stroke="#081322" stroke-width="2"/>
+<path d="M8 22L24 14L36 27L30 48L36 80L21 101L6 92L11 65Z" fill="url(#viper_motorshell)" stroke="#081322" stroke-width="4"/>
+<path d="M11 24L22 20L23 54L14 70Z" fill="#e9ff26"/>
+<rect x="13" y="32" width="14" height="47" rx="5" fill="url(#viper_motoronyx)" stroke="#081322" stroke-width="2.5"/>
+<rect x="16" y="38" width="8" height="6" rx="2" fill="#20ffec"/>
+<rect x="16" y="48" width="8" height="6" rx="2" fill="#20ffec"/>
+<rect x="16" y="58" width="8" height="6" rx="2" fill="#20ffec"/>
+<rect x="16" y="68" width="8" height="6" rx="2" fill="#20ffec"/>
+<path d="M20.00 93.00L23.46 91.00L23.46 87.00L20.00 85.00L16.54 87.00L16.54 91.00Z" fill="url(#viper_motorS)" stroke="#081322" stroke-width="1.8"/>
+<circle cx="20" cy="89" r="1.48" fill="#081322"/>
+<path d="M16.88 87.16l2.8 -1.72" fill="none" stroke="#90afc5" stroke-width="1.3"/>
+</g>
+<rect x="30" y="7" width="68" height="103" rx="11" fill="url(#viper_motoronyx)" stroke="#081322" stroke-width="4.5"/>
+<rect x="34" y="15" width="60" height="90" rx="6" fill="url(#viper_motortank)" stroke="#081322" stroke-width="3.7"/>
+<path d="M36 40Q51 33 64 39Q77 45 92 35V90H36Z" fill="url(#viper_motorcoil)"/>
+<path d="M36 40Q51 33 64 39Q77 45 92 35" fill="none" stroke="#e9ff26" stroke-width="2.2"/>
+<circle cx="42" cy="52" r="3.5" fill="none" stroke="#f7ffff" stroke-width="1.45"/>
+<circle cx="44" cy="66" r="1.4" fill="none" stroke="#f7ffff" stroke-width="1.45"/>
+<circle cx="79" cy="77" r="3" fill="none" stroke="#f7ffff" stroke-width="1.45"/>
+<circle cx="87" cy="62" r="2" fill="none" stroke="#f7ffff" stroke-width="1.45"/>
+<circle cx="81" cy="47" r="1.7" fill="none" stroke="#f7ffff" stroke-width="1.45"/>
+<circle cx="56" cy="30" r="4" fill="none" stroke="#f7ffff" stroke-width="1.45"/>
+<circle cx="82" cy="29" r="2.4" fill="none" stroke="#f7ffff" stroke-width="1.45"/>
+<circle cx="43" cy="78" r="3.3" fill="none" stroke="#f7ffff" stroke-width="1.45"/>
+<path d="M38 27V42M38 48V56" fill="none" stroke="#f7ffff" stroke-width="2.2"/>
+<rect x="24" y="10" width="80" height="19" rx="5" fill="url(#viper_motoronyx)" stroke="#081322" stroke-width="4"/>
+<rect x="37" y="13" width="54" height="11" rx="3" fill="url(#viper_motorcoil)" stroke="#081322" stroke-width="2"/>
+<circle cx="31" cy="19.6" r="3.5" fill="#081322"/>
+<circle cx="31" cy="19" r="2.6" fill="url(#viper_motorS)"/>
+<path d="M29.336 19.6l3.3280000000000003 -1.4" fill="none" stroke="#101e2c" stroke-width="1.612"/>
+<circle cx="30.35" cy="17.518" r="0.624" fill="#dbeff5"/>
+<circle cx="97" cy="19.6" r="3.5" fill="#081322"/>
+<circle cx="97" cy="19" r="2.6" fill="url(#viper_motorS)"/>
+<path d="M95.336 19.6l3.3280000000000003 -1.4" fill="none" stroke="#101e2c" stroke-width="1.612"/>
+<circle cx="96.35" cy="17.518" r="0.624" fill="#dbeff5"/>
+<rect x="51" y="16" width="26" height="6" rx="2" fill="#081322"/>
+<rect x="52" y="17" width="24" height="3" rx="1" fill="#20ffec"/>
+<path d="M54 18h19" fill="none" stroke="#efffff" stroke-width="1"/>
+<rect x="24" y="87" width="80" height="19" rx="5" fill="url(#viper_motoronyx)" stroke="#081322" stroke-width="4"/>
+<rect x="37" y="90" width="54" height="11" rx="3" fill="url(#viper_motorcoil)" stroke="#081322" stroke-width="2"/>
+<circle cx="31" cy="96.6" r="3.5" fill="#081322"/>
+<circle cx="31" cy="96" r="2.6" fill="url(#viper_motorS)"/>
+<path d="M29.336 96.6l3.3280000000000003 -1.4" fill="none" stroke="#101e2c" stroke-width="1.612"/>
+<circle cx="30.35" cy="94.518" r="0.624" fill="#dbeff5"/>
+<circle cx="97" cy="96.6" r="3.5" fill="#081322"/>
+<circle cx="97" cy="96" r="2.6" fill="url(#viper_motorS)"/>
+<path d="M95.336 96.6l3.3280000000000003 -1.4" fill="none" stroke="#101e2c" stroke-width="1.612"/>
+<circle cx="96.35" cy="94.518" r="0.624" fill="#dbeff5"/>
+<rect x="51" y="93" width="26" height="6" rx="2" fill="#081322"/>
+<rect x="52" y="94" width="24" height="3" rx="1" fill="#20ffec"/>
+<path d="M54 95h19" fill="none" stroke="#efffff" stroke-width="1"/>
+<path d="M65 33L46 63H61L55 83L82 50H67L76 33Z" fill="#101e2c" stroke="#f7ffff" stroke-width="2.4"/>
+<path d="M65 40L54 58H64L63 64L76 53H64L70 40Z" fill="#ff4277"/>
+</g>
+</svg>

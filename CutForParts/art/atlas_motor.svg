@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="118" viewBox="0 0 128 118">
+<defs>
+<linearGradient id="atlas_motorY" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="15%" stop-color="#ffcb24"/><stop offset="60%" stop-color="#ffbb0f"/><stop offset="100%" stop-color="#f3900a"/></linearGradient>
+<linearGradient id="atlas_motorO" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f3900a"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ffcb24"/><stop offset="82%" stop-color="#f3900a"/><stop offset="100%" stop-color="#de580b"/></linearGradient>
+<linearGradient id="atlas_motorT" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1c2f44"/><stop offset="20%" stop-color="#345271"/><stop offset="30%" stop-color="#90afc5"/><stop offset="40%" stop-color="#dbeff5"/><stop offset="47%" stop-color="#577796"/><stop offset="73%" stop-color="#345271"/><stop offset="92%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#577796"/></linearGradient>
+<linearGradient id="atlas_motorS" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#90afc5"/><stop offset="18%" stop-color="#577796"/><stop offset="40%" stop-color="#345271"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#101f35"/></linearGradient>
+<linearGradient id="atlas_motorD" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="atlas_motorB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#577796"/><stop offset="25%" stop-color="#345271"/><stop offset="50%" stop-color="#1c2f44"/><stop offset="75%" stop-color="#1c2f44"/><stop offset="100%" stop-color="#081322"/></linearGradient>
+<linearGradient id="atlas_motorC" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff9c3d"/><stop offset="24%" stop-color="#ffdd79"/><stop offset="37%" stop-color="#ff8a30"/><stop offset="62%" stop-color="#d74812"/><stop offset="83%" stop-color="#8c2b18"/><stop offset="100%" stop-color="#f28524"/></linearGradient>
+<radialGradient id="atlas_motorA"><stop offset="0%" stop-color="#cffffc"/><stop offset="33%" stop-color="#28ffff"/><stop offset="67%" stop-color="#00c4ea"/><stop offset="100%" stop-color="#057abe"/></radialGradient>
+<linearGradient id="atlas_motorG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#064277"/><stop offset="20%" stop-color="#0bf3ff"/><stop offset="40%" stop-color="#cfffff"/><stop offset="60%" stop-color="#11f9f5"/><stop offset="80%" stop-color="#01b8dc"/><stop offset="100%" stop-color="#12557b"/></linearGradient>
+<linearGradient id="atlas_motorice" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#efffff"/><stop offset="28%" stop-color="#b7edff"/><stop offset="72%" stop-color="#76c9f8"/><stop offset="100%" stop-color="#36649a"/></linearGradient>
+<linearGradient id="atlas_motorviolet" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#bc9bff"/><stop offset="17%" stop-color="#7566b3"/><stop offset="45%" stop-color="#413875"/><stop offset="75%" stop-color="#252456"/><stop offset="100%" stop-color="#101e2c"/></linearGradient>
+<linearGradient id="atlas_motordeep" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#405b9c"/><stop offset="35%" stop-color="#252456"/><stop offset="100%" stop-color="#101e2c"/></linearGradient>
+<linearGradient id="atlas_motorlight" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4f0cba"/><stop offset="17%" stop-color="#9d34f2"/><stop offset="33%" stop-color="#f08dff"/><stop offset="50%" stop-color="#fcf7ff"/><stop offset="67%" stop-color="#ce56ff"/><stop offset="83%" stop-color="#811df2"/><stop offset="100%" stop-color="#481193"/></linearGradient>
+<radialGradient id="atlas_motorcore"><stop offset="0%" stop-color="#f5ffea"/><stop offset="25%" stop-color="#ccffab"/><stop offset="50%" stop-color="#4bff88"/><stop offset="75%" stop-color="#08ad6d"/><stop offset="100%" stop-color="#13724c"/></radialGradient>
+<linearGradient id="atlas_motorred" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff993d"/><stop offset="23%" stop-color="#ff5124"/><stop offset="63%" stop-color="#f13d12"/><stop offset="75%" stop-color="#c6221b"/><stop offset="100%" stop-color="#931421"/></linearGradient>
+<linearGradient id="atlas_motorsignal" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6f161c"/><stop offset="20%" stop-color="#c6221b"/><stop offset="40%" stop-color="#ff5124"/><stop offset="53%" stop-color="#ff6131"/><stop offset="80%" stop-color="#c6221b"/><stop offset="100%" stop-color="#6f161c"/></linearGradient>
+<linearGradient id="atlas_motorgold" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe775"/><stop offset="25%" stop-color="#ffbb0f"/><stop offset="50%" stop-color="#ed961b"/><stop offset="75%" stop-color="#b05c14"/><stop offset="100%" stop-color="#ffe169"/></linearGradient>
+<linearGradient id="atlas_motorivory" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fffdf6"/><stop offset="33%" stop-color="#fff6da"/><stop offset="67%" stop-color="#e9d8b6"/><stop offset="100%" stop-color="#967c72"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<rect x="6" y="32" width="116" height="52" rx="7" fill="url(#atlas_motorviolet)" stroke="#081322" stroke-width="4"/>
+<path d="M84.28 10.03L112.97 38.72L112.97 79.28L84.28 107.97L43.72 107.97L15.03 79.28L15.03 38.72L43.72 10.03Z" fill="url(#atlas_motorice)" stroke="#081322" stroke-width="4.5"/>
+<path d="M81.99 15.58L107.42 41.01L107.42 76.99L81.99 102.42L46.01 102.42L20.58 76.99L20.58 41.01L46.01 15.58Z" fill="url(#atlas_motordeep)" stroke="#081322" stroke-width="2.8"/>
+<circle cx="64" cy="59" r="41" fill="url(#atlas_motorlight)" stroke="#081322" stroke-width="2.7"/>
+<circle cx="64" cy="59" r="32" fill="url(#atlas_motordeep)" stroke="#081322" stroke-width="2.5"/>
+<g transform="rotate(0 64 59)">
+<path d="M55 13H73L70 35H58Z" fill="url(#atlas_motorgold)" stroke="#081322" stroke-width="2.5"/>
+<circle cx="64" cy="19.6" r="3.6" fill="#081322"/>
+<circle cx="64" cy="19" r="2.7" fill="url(#atlas_motorS)"/>
+<path d="M62.272 19.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="63.35" cy="17.461" r="0.648" fill="#dbeff5"/>
+<path d="M77 24L80 26" fill="none" stroke="#efffff" stroke-width="2.7"/>
+</g>
+<g transform="rotate(45 64 59)">
+<path d="M55 13H73L70 35H58Z" fill="url(#atlas_motorgold)" stroke="#081322" stroke-width="2.5"/>
+<circle cx="64" cy="19.6" r="3.6" fill="#081322"/>
+<circle cx="64" cy="19" r="2.7" fill="url(#atlas_motorS)"/>
+<path d="M62.272 19.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="63.35" cy="17.461" r="0.648" fill="#dbeff5"/>
+<path d="M77 24L80 26" fill="none" stroke="#efffff" stroke-width="2.7"/>
+</g>
+<g transform="rotate(90 64 59)">
+<path d="M55 13H73L70 35H58Z" fill="url(#atlas_motorgold)" stroke="#081322" stroke-width="2.5"/>
+<circle cx="64" cy="19.6" r="3.6" fill="#081322"/>
+<circle cx="64" cy="19" r="2.7" fill="url(#atlas_motorS)"/>
+<path d="M62.272 19.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="63.35" cy="17.461" r="0.648" fill="#dbeff5"/>
+<path d="M77 24L80 26" fill="none" stroke="#efffff" stroke-width="2.7"/>
+</g>
+<g transform="rotate(135 64 59)">
+<path d="M55 13H73L70 35H58Z" fill="url(#atlas_motorgold)" stroke="#081322" stroke-width="2.5"/>
+<circle cx="64" cy="19.6" r="3.6" fill="#081322"/>
+<circle cx="64" cy="19" r="2.7" fill="url(#atlas_motorS)"/>
+<path d="M62.272 19.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="63.35" cy="17.461" r="0.648" fill="#dbeff5"/>
+<path d="M77 24L80 26" fill="none" stroke="#efffff" stroke-width="2.7"/>
+</g>
+<g transform="rotate(180 64 59)">
+<path d="M55 13H73L70 35H58Z" fill="url(#atlas_motorgold)" stroke="#081322" stroke-width="2.5"/>
+<circle cx="64" cy="19.6" r="3.6" fill="#081322"/>
+<circle cx="64" cy="19" r="2.7" fill="url(#atlas_motorS)"/>
+<path d="M62.272 19.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="63.35" cy="17.461" r="0.648" fill="#dbeff5"/>
+<path d="M77 24L80 26" fill="none" stroke="#efffff" stroke-width="2.7"/>
+</g>
+<g transform="rotate(225 64 59)">
+<path d="M55 13H73L70 35H58Z" fill="url(#atlas_motorgold)" stroke="#081322" stroke-width="2.5"/>
+<circle cx="64" cy="19.6" r="3.6" fill="#081322"/>
+<circle cx="64" cy="19" r="2.7" fill="url(#atlas_motorS)"/>
+<path d="M62.272 19.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="63.35" cy="17.461" r="0.648" fill="#dbeff5"/>
+<path d="M77 24L80 26" fill="none" stroke="#efffff" stroke-width="2.7"/>
+</g>
+<g transform="rotate(270 64 59)">
+<path d="M55 13H73L70 35H58Z" fill="url(#atlas_motorgold)" stroke="#081322" stroke-width="2.5"/>
+<circle cx="64" cy="19.6" r="3.6" fill="#081322"/>
+<circle cx="64" cy="19" r="2.7" fill="url(#atlas_motorS)"/>
+<path d="M62.272 19.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="63.35" cy="17.461" r="0.648" fill="#dbeff5"/>
+<path d="M77 24L80 26" fill="none" stroke="#efffff" stroke-width="2.7"/>
+</g>
+<g transform="rotate(315 64 59)">
+<path d="M55 13H73L70 35H58Z" fill="url(#atlas_motorgold)" stroke="#081322" stroke-width="2.5"/>
+<circle cx="64" cy="19.6" r="3.6" fill="#081322"/>
+<circle cx="64" cy="19" r="2.7" fill="url(#atlas_motorS)"/>
+<path d="M62.272 19.6l3.4560000000000004 -1.4" fill="none" stroke="#101e2c" stroke-width="1.6740000000000002"/>
+<circle cx="63.35" cy="17.461" r="0.648" fill="#dbeff5"/>
+<path d="M77 24L80 26" fill="none" stroke="#efffff" stroke-width="2.7"/>
+</g>
+<path d="M64.00 32.00L87.38 45.50L87.38 72.50L64.00 86.00L40.62 72.50L40.62 45.50Z" fill="url(#atlas_motorviolet)" stroke="#bc9bff" stroke-width="2.4"/>
+<path d="M64 35L81 59L64 83L47 59Z" fill="url(#atlas_motorlight)" stroke="#ec8bff" stroke-width="2.8"/>
+<path d="M65 41L52 62L63 61L59 75L77 54H65L71 41Z" fill="#efffff" stroke="#252456" stroke-width="2.3"/>
+</g>
+</svg>

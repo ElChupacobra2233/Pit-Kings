@@ -1,0 +1,37 @@
+{
+  "families": ["Miner", "Mammoth", "Atlas", "Viper", "Crownjaw", "Stormbell", "Kilnheart"],
+  "moves": ["Jab", "Smash", "Guard", "Overdrive"],
+  "messages": [
+    ["Jabs traded", "You stopped their smash", "They parried your jab"],
+    ["Their jab stopped you", "Heavy hits traded", "You broke their guard"],
+    ["You parried their jab", "Your guard broke", "Both robots braced"],
+    ["Overdrive unleashed", "Overdrive unleashed", "Overdrive unleashed"]
+  ],
+  "base": [40,6,1],
+  "bonuses": [
+    [[16,1,1],[24,2,0],[10,3,1],[10,4,1]],
+    [[25,1,1],[35,2,1],[20,3,2],[15,5,1]],
+    [[22,1,3],[27,3,2],[16,4,2],[11,5,1]],
+    [[14,3,1],[18,4,0],[16,4,1],[10,6,1]],
+    [[28,3,2],[34,4,1],[20,5,2],[18,6,1]],
+    [[26,2,3],[28,4,3],[20,4,3],[18,6,1]],
+    [[21,4,1],[27,6,1],[18,6,1],[14,7,2]]
+  ],
+  "cups": [
+    {"name":"Scrapyard","prize":1200,"bouts":[
+      {"name":"Tin Lizzy","parts":[0,0,0,0],"pattern":[1,0,2,0,1,2],"boost":[0,0,0]},
+      {"name":"Ratchet","parts":[0,1,0,3],"pattern":[0,1,2,1,0,2,1],"boost":[0,1,0]},
+      {"name":"Iron Ox","parts":[1,0,1,0],"pattern":[2,1,0,1,2,0,0],"boost":[4,6,1]}
+    ]},
+    {"name":"High Voltage","prize":2500,"bouts":[
+      {"name":"Switchback","parts":[3,2,3,2],"pattern":[1,1,0,2,0,1,2],"boost":[24,5,1]},
+      {"name":"Flashpoint","parts":[2,3,2,1],"pattern":[0,2,1,2,0,1,1],"boost":[36,10,1]},
+      {"name":"Tesla Fang","parts":[5,2,3,3],"pattern":[2,0,0,1,1,2,0],"boost":[36,15,1]}
+    ]},
+    {"name":"Main Event","prize":5000,"bouts":[
+      {"name":"Red Monarch","parts":[4,4,1,6],"pattern":[0,1,0,2,2,1,0,1],"boost":[36,19,2]},
+      {"name":"Black Tide","parts":[5,5,6,3],"pattern":[1,0,2,0,1,1,2,2],"boost":[58,22,2]},
+      {"name":"Furnace King","parts":[6,4,5,6],"pattern":[0,2,1,1,0,2,0,1,2],"boost":[61,28,4]}
+    ]}
+  ]
+}
