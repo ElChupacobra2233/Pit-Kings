@@ -200,6 +200,7 @@ func resume_profile(initial:bool) -> void:
 		campaign_replay = profile.get_value("receipt","campaign_replay",false)
 		if campaign_replay: roll.recapture(yard,n)
 		rig.captured = true
+		rig.decided = true
 		rig.done = true
 		rig.won = true
 		rig.settled = true
@@ -638,19 +639,21 @@ func consume() -> void:
 			var pt := Vector2(clampf(e.p.x,135,825),clampf(e.p.y-32,100,650))
 			labels.append({"p":pt,"text":e.text,"life":1.12,"c":color})
 	rig.events.clear()
-	if rig.done and result_delay < 0.0:
+	# Persist before a reset, close or focus change can undo a visible outcome.
+	if rig.decided and not rig.settled:
 		hi = active_rank>yard.high and rig.won if rig.rush else rig.score > yard.best[rig.job]
 		night_first = rig.battle>=0 and rig.won and not has_print(rig.battle)
 		# A pending receipt makes complete() false, even on a post-game replay.
 		if not rig.rush: campaign_replay = yard.complete()
 		yard.finish(rig)
 		roll.receipt=yard.trip_result.duplicate()
-		if rig.won and not rig.rush:
-			sound("homesix" if roll.receipt.get("returned",false) and yard.crews_home()==6 else "win")
 		night_bank=yard.paid
 		night_premium=yard.premium
-		result_delay = maxf(.50,jackpot_timer) if rig.rush else .50
 		save_profile()
+	if rig.done and result_delay < 0.0:
+		if rig.won and not rig.rush:
+			sound("homesix" if roll.receipt.get("returned",false) and yard.crews_home()==6 else "win")
+		result_delay = maxf(.50,jackpot_timer) if rig.rush else .50
 
 func _process(dt: float) -> void:
 	dt = minf(dt,0.125)
@@ -874,6 +877,9 @@ func activate(id: int) -> void:
 
 func _input(e: InputEvent) -> void:
 	if not rig: return
+	if screen=="play" and rig.settled and not rig.done:
+		if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_M: activate(22)
+		return
 	if static_menu and (e is InputEventMouse or e is InputEventKey or e is InputEventJoypadButton):
 		queue_redraw()
 	if screen=="office" and office.input(self,e): return
@@ -956,7 +962,7 @@ func _notification(what: int) -> void:
 		hover=get_local_mouse_position()
 		queue_redraw()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and screen=="replay": pit_view.film.playing=false
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and rig and screen=="play" and not rig.done and rig.cuts<3+active_levels[0]:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and rig and screen=="play" and not rig.settled and not rig.done and rig.cuts<3+active_levels[0]:
 		open_section("manual")
 
 func box(x: float,y: float,w: float,h: float,color: Color) -> void:

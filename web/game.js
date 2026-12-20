@@ -95,7 +95,7 @@ function applyProfile(o){
  pinnedBout=readFilm(o.pinnedBout)
  if(yard.pending>=0){
   street=false;paused=false;over=true;shape='loot'
-  g.done=g.won=g.captured=g.settled=true;g.score=banked;g.cuts=0
+  g.decided=g.done=g.won=g.captured=g.settled=true;g.score=banked;g.cuts=0
   if(campaignReplay&&yard.dispatch.legs.some(Boolean))tripReceipt=restoreStop(career)
   ann(relicPrompt())
   if(Array.isArray(o.caught)&&o.caught.length<=6&&o.caught.every(n=>['Head','Motor','Arm','Claw'].includes(n)))g.caught=o.caught.slice()
@@ -904,26 +904,31 @@ function wrap(txt,x,y,m,z,step,c){
  label(line,x,y,z,c,'center')
 }
 function consume(){
+ // Persist on the last landing, before any retry, close or focus change.
+ if(g.decided&&!g.settled){
+  if(!g.rush){
+   best=g.score>yard.best[g.job]
+   discovery=!yard.seen[task().relic];banked=g.score
+   campaignReplay=yard.complete()
+  }
+  yard.finish(g)
+  if(!g.rush)tripReceipt=yard.trip_result.leg?yard.trip_result:null
+  save()
+ }
  for(let e of g.events){
   if(e.kind!=='win'||g.rush)fx(e.kind)
   if(e.kind==='win'||e.kind==='miss'){
    if(g.rush){
-    yard.finish(g);over=true;clockAt=clock;focus=''
+    over=true;clockAt=clock;focus=''
     closeAt=Math.max(clock+.27,burstAt+2.08)
     if(inFight()&&g.won&&firstPlan)fx('plan')
-    save()
     const result=g.won?'Salvage paid $'+yard.paid:'Missed quota'
     ann(result+(inFight()?'. '+(g.won?rematchOffer(g.battle):'Free retry.'):''))
     continue
    }
-   best=g.score>yard.best[g.job]
-   discovery=!yard.seen[task().relic];banked=g.score
-   // Capture this before the pending receipt makes complete() false.
-   campaignReplay=yard.complete()
-   yard.finish(g);over=true;shape=g.won?'loot':'miss';clockAt=clock;syncMusic()
-   tripReceipt=yard.trip_result.leg?yard.trip_result:null
+   over=true;shape=g.won?'loot':'miss';clockAt=clock;syncMusic()
    if(g.won)fx(tripReceipt?.returned&&yard.crews_home()===6?'homesix':'win')
-   save();focus='';yardFocus='';ann(g.won?relicPrompt():'Job missed. $'+g.score+' of $'+task().target+'. Enter to retry.');continue
+   focus='';yardFocus='';ann(g.won?relicPrompt():'Job missed. $'+g.score+' of $'+task().target+'. Enter to retry.');continue
   }
   if(e.kind==='unlock'){unsealed=t;shove=5;tipFor(task().trick,1.3)}
   if(e.kind==='jackpot'){burstAt=clock;shove=5;ann(e.text);continue}
@@ -1023,6 +1028,7 @@ function act(id){
   ann('Motion '+(reduced?'reduced':'full')+(motionPreference===null?' from system preferences':''))
   fx('toggle')
  }
+ else if(!street&&!over&&g.settled)return
  else if(shape==='office')officeAction(id)
  else if(shape==='freight')freightAction(id)
  else if(shape==='line')lineAction(id)

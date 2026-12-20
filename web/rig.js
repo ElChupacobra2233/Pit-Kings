@@ -109,7 +109,7 @@ class Rig {
   this.queue=[];this.timer=0
   this.job=j;this.score=0;this.cuts=3+cap(laser,0,3)
   this.pulses=1+cap(magnet,0,3);this.rescues=cap(sorter,0,3)
-  this.ready=true;this.done=false;this.won=false;this.settled=false
+  this.ready=true;this.decided=false;this.done=false;this.won=false;this.settled=false
   this.needed=job.needed;this.captured=this.rush&&this.core<0;this.caught=[]
   this.caught_ids=[]
   this.events=[];this.balls=[];this.field=0;this.direction=0;this.cool=0
@@ -245,9 +245,14 @@ class Rig {
    }
   }
   if(!this.queue.length&&!this.balls.length&&(!this.cuts||!this.parts.some(p=>p.alive))){
+   // At the last landing the result is final. Only the announcement waits.
+   if(!this.decided){
+    this.decided=true
+    this.won=this.captured&&this.score>=this.jobs[this.job].target
+   }
    this.cool+=dt
    if(this.cool>=.84){
-    this.done=true;this.won=this.captured&&this.score>=this.jobs[this.job].target
+    this.done=true
     this.event(this.won?'win':'miss',pt(480,400))
    }
   }

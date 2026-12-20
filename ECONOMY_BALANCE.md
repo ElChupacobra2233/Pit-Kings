@@ -73,6 +73,7 @@ The [solved-route comparison](experiments/contracts/README.md) models roughly $5
 The shared tuning data lives in [economy.json](CutForParts/economy.json) and [pit.json](CutForParts/pit.json). Both game engines use the same rule order.
 
 - Only an unsettled result matching the active cup, bout and fitted build can pay. A shift also carries its own settlement flag, reset on a new attempt. This rejects a stale shift even after another rig pays or the profile is restored.
+- Players can abandon an unfinished shift while another cut, automatic chain or moving part can still affect the board. Once the last part lands and no cuts remain possible, the game records both wins and losses immediately. The 0.84-second pause before the call is for presentation. A pending campaign relic stays available after a restart. The Overdrive seed and streak already reflect the result. This requires working local storage.
 - Spare IDs persist after an empty bin. A transaction refers to a specific item, so repeated clicks cannot consume the next item in the list. Receipts are transient. Profiles store the spare copies and serial counter. Older saves start with an empty bin and keep tournament progress.
 - Restore bounds the inventory, rejects duplicate IDs and invalid items, checks permanent ownership and recomputes rarity. This protects normal play and malformed data. Offline saves remain editable by their owner.
 

@@ -581,7 +581,7 @@ func loadout() -> Array:
     return [levels[0]+int(mod==2),levels[1]+int(mod in [0,4]),levels[2]+int(mod in [1,4])]
 
 func finish(rig) -> bool:
-    if rig == null or not rig.done or rig.settled or pending >= 0 or (rig.job != 18 and rig.job > unlocked): return false
+    if rig == null or not (rig.done or rig.decided) or rig.settled or pending >= 0 or (rig.job != 18 and rig.job > unlocked): return false
     if rig.job == 18 and rig.battle >= 0 and not available(rig.battle): return false
     rig.settled = true
     paid = 0

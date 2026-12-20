@@ -388,7 +388,7 @@ class Yard{
   return [l+(this.mod===2),m+([0,4].includes(this.mod)),s+([1,4].includes(this.mod))]
  }
  finish(r){
-  if(!r?.done||r.settled||this.pending>=0||(r.job!==18&&r.job>this.unlocked))return false
+  if(!(r?.decided||r?.done)||r.settled||this.pending>=0||(r.job!==18&&r.job>this.unlocked))return false
   if(r.job===18&&r.battle>=0&&!this.available(r.battle))return false
   r.settled=true;this.paid=0;this.premium=0;this.fresh=[];this.recovery={}
   this.trip_result={}

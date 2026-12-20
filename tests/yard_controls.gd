@@ -114,12 +114,79 @@ func test_chain() -> void:
 	tick(580)
 	check(not game.reduced and game.rig.jackpot and not game.win_coins.is_empty(), "Full motion keeps coins")
 
+# Try to erase the visible outcome before the announcement fires.
+func final_landing() -> void:
+	for i in 900:
+		if game.rig.cool > 0: break
+		tick(1)
+	check(game.rig.cool > 0 and game.rig.cool < .02 and game.rig.settled and not game.rig.done and game.storage_ok,"Bank at the last landing")
+	tick(35)
+	for k in [KEY_R,KEY_L,KEY_Y,KEY_J,KEY_G,KEY_N,KEY_P,KEY_ESCAPE]: press(k)
+	for b in [JOY_BUTTON_B,JOY_BUTTON_Y,JOY_BUTTON_START]: pad(b)
+	game._notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(game.screen=="play" and game.rig.settled and not game.rig.done,"Keep the original announcement")
+	check(not game.yard.finish(game.rig),"Already settled")
+
+func test_last_drop() -> void:
+	for mode in ["loss","win","wait"]:
+		press(KEY_L)
+		game.next_job=0
+		game.yard.restore({"seed":14958770,"rank":9,"levels":[2,2,2],"expansion":3,"mod":5,
+			"wins":[1,1,1,1,1,1],"built":[true,true,true,true,true,true]})
+		press(KEY_O)
+		press(KEY_5)
+		tick(18)
+		check(not game.rig.balls.is_empty() and not game.rig.settled and not game.yard.finish(game.rig),"Unsettled in flight")
+		press(KEY_R)
+		check(game.yard.rank==9 and game.yard.seed==14958770 and not game.yard.spins and game.rig.balls.is_empty(),"Voluntary reset in flight")
+		var won: bool = mode!="loss"
+		if won: press(KEY_Q)
+		for id in [4,3,2,1,4,0,5]:
+			if not game.rig.parts[id].alive or not game.rig.cuts: continue
+			press(KEY_1+id)
+			tick(36)
+		final_landing()
+		check(game.rig.score==(2982 if won else 837),"Known score")
+		if mode=="wait":
+			tick(64)
+			check(not game.rig.done and game.result_delay<0,"Preserve the 0.84 second delay")
+			tick(2)
+			check(game.rig.done and game.result_delay>0,"Announce on time")
+			tick(350)
+			check(game.screen=="result" and game.yard.spins==1,"Single result")
+		reload_game()
+		check(game.screen=="lot" and game.yard.spins==1 and game.yard.seed==9114807,"One new machine")
+		check(game.yard.cash==(3232 if won else 0) and game.yard.rank==(10 if won else 1),"Exactly one payout or loss")
+	game.yard.restore({"seed":74,"unlocked":1})
+	game.reset_job(1)
+	for k in [KEY_1,KEY_2,KEY_3]:
+		press(k)
+		if k!=KEY_3: tick(800)
+	final_landing()
+	var bank: int=game.yard.cash
+	var sale: int=game.yard.relics[game.yard.pending].price
+	reload_game()
+	check(game.screen=="choice" and game.rig.done and game.rig.settled and not game.yard.finish(game.rig),"Pending receipt after close")
+	press(KEY_S)
+	press(KEY_S)
+	check(game.yard.cash==bank+sale,"A single relic sale")
+	game.yard.restore({"seed":74})
+	game.next_job=0
+	game.begin_fight(0)
+	for k in [KEY_2,KEY_5,KEY_4]:
+		press(k)
+		if k!=KEY_4: tick(800)
+	final_landing()
+	reload_game()
+	check(game.yard.wins[0]==1 and game.yard.cash==690 and game.yard.bounty(0)==0,"Keep first bounty once")
+
 func run() -> void:
 	reload_game()
 	test_ending()
 	test_chain()
+	test_last_drop()
 	game.free()
 	for file in [path,path+".bak"]:
 		if FileAccess.file_exists(file): DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
-	print("Native campaign endings, receipt reload, controller chain focus and jackpot motion. %d failures." % failures)
+	print("Native campaign endings, receipt reload, controller chain focus, jackpot motion and last-drop settlement. %d failures." % failures)
 	quit(1 if failures else 0)

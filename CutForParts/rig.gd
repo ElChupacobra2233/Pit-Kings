@@ -65,6 +65,7 @@ var ready: bool = true
 var field: float = 0.0
 var direction: int = 0
 var score: int = 0
+var decided: bool = false
 var done: bool = false
 var won: bool = false
 var settled: bool = false
@@ -213,6 +214,7 @@ func reset(job_index: int, laser: int = 0, magnet: int = 0, sorter: int = 0) -> 
     field = 0.0
     direction = 0
     score = 0
+    decided = false
     done = false
     won = false
     settled = false
@@ -416,8 +418,11 @@ func step(dt: float) -> void:
             else:
                 _event("crunch", b.p, label + " LOST")
     if _queue.is_empty() and balls.is_empty() and (cuts == 0 or not parts.any(func(p): return p.alive)):
+        # At the last landing the result is final. Only the announcement waits.
+        if not decided:
+            decided = true
+            won = captured and score >= jobs[job].target
         cool += dt
         if cool >= 0.84:
             done = true
-            won = captured and score >= jobs[job].target
             _event("win" if won else "miss", Vector2(480, 400))
