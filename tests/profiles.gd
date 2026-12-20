@@ -49,7 +49,9 @@ func _initialize():
 	check(y.bout==1 and y.tier==0 and y.fit[0]==3,"Preserve current bout")
 	cfg.set_value("iron","yard",y.dump())
 	cfg.set_value("iron","version",6)
-	for bad in [{"builds":[{}]},{"callsign":17},{"paint":8},{"cup_bounties":[true,false,false]}]:
+	for bad in [{"line":{"stock":[1,0],"gates":[0,1],"stage":0}},
+			{"line":{"stock":[0,0],"gates":[0,1],"stage":0,"claim":true}},
+			{"builds":[{}]},{"callsign":17},{"paint":8},{"cup_bounties":[true,false,false]}]:
 		cfg.set_value("iron","yard",y.dump().merged(bad,true))
 		check(not store.write(primary,cfg),"Reject corrupt optional fields")
 	cfg.set_value("iron","yard",y.dump())

@@ -148,6 +148,9 @@ function purchases(y){
  return {gross,spent:gross-y.cash,left:y.cash}
 }
 
+// Shared deterministic physics and payout solver for local experiments.
+module.exports={r,play,solve,cup,menu,round}
+if(require.main===module){
 const y=new Yard({seed:74})
 story(y)
 const firstStory=y.cash,storyRows=story(new Yard(y.dump()))
@@ -227,4 +230,5 @@ else{
  console.table(cups)
  console.table(pairs)
  console.table(rush)
+}
 }

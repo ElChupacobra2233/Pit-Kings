@@ -48,9 +48,10 @@ function decodeProfile(raw,version=6){
   'rack','fit','cups','tier','bout','spares','spare_serial']){
   if(!sameProfileValue(o.yard[key],clean[key]))return null
  }
- for(const key of ['callsign','paint','builds','cup_bounties','viper_win','route','linked']){
+ for(const key of ['callsign','paint','builds','cup_bounties','viper_win','route','linked','line']){
   if(key in o.yard&&!sameProfileValue(o.yard[key],clean[key]))return null
  }
+ if(o.yard.line&&Object.keys(o.yard.line).length!==Object.keys(clean.line).length)return null
  return o
 }
 function readProfile(){

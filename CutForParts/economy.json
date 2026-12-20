@@ -7,6 +7,17 @@
   {"name":"Otis Pike","tag":"Low Tide Metals","quote":"A good haul starts with knowing where it lands.","bounty":450},
   {"name":"Vera Knox","tag":"Prism Works","quote":"I bid on the whole machine. Every last bolt.","bounty":750}
  ],
+ "fabrication":{
+  "capacity":[0,12,18,24],
+  "materials":[[3,6],[2,7],[7,2],[6,3]],
+  "cost":150,
+  "boss_scale":2,
+  "stages":[
+   {"name":"Frame","plate":10,"winding":4,"cost":400},
+   {"name":"Switchgear","plate":6,"winding":14,"cost":1200},
+   {"name":"Airlift","plate":20,"winding":20,"cost":3200}
+  ]
+ },
  "trade":{
   "capacity":24,
   "rarity":[0,0,1,1,2,2,2],

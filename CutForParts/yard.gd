@@ -42,6 +42,10 @@ var route := 0
 var linked := false
 var tier: int = -1
 var bout: int = 0
+const Fabrication = preload("res://fabrication.gd")
+var _fabrication: Dictionary
+var line: Dictionary
+var delivery: Dictionary
 var _trade: Dictionary
 var capacity: int
 var spares: Array = []
@@ -51,6 +55,7 @@ const MAX_SERIAL := 9007199254740991
 
 func _init() -> void:
     var econ: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://economy.json"))
+    _fabrication = econ.fabrication
     _trade = econ.trade
     capacity = int(_trade.capacity)
     designs = econ.designs
@@ -95,6 +100,7 @@ func restore(data: Dictionary) -> void:
     rank = maxi(1,_whole(data.get("rank"),1))
     high = maxi(rank-1,_whole(data.get("high")))
     expansion = clampi(_whole(data.get("expansion")),0,3)
+    _load_line(data.get("line"))
     spins = maxi(0,_whole(data.get("spins")))
     pots = clampi(_whole(data.get("pots")),0,spins)
     seed = clampi(_whole(data.get("seed"),randi_range(1,20000000)),1,20000000)
@@ -157,7 +163,7 @@ func restore(data: Dictionary) -> void:
     linked = relay_unlocked() and data.get("linked") is bool and data.linked
 
 func dump() -> Dictionary:
-    return {"viper_win":viper_win,"route":route,"linked":linked,
+    return {"line":line.duplicate(true),"viper_win":viper_win,"route":route,"linked":linked,
         "spares":spares.duplicate(true),"spare_serial":spare_serial,
         "callsign":callsign,"paint":paint,"builds":builds.duplicate(true),
         "rack":rack.duplicate(true),"fit":fit.duplicate(),"cups":cups.duplicate(),"cup_bounties":cup_bounties.duplicate(),"tier":tier,"bout":bout,
@@ -165,6 +171,59 @@ func dump() -> Dictionary:
         "seed":seed,"rank":rank,"high":high,"expansion":expansion,"spins":spins,"pots":pots,
         "unlocked":unlocked,"cash":cash,"pending":pending,"levels":levels.duplicate(),
         "installed":installed.duplicate(),"seen":seen.duplicate(),"cleared":cleared.duplicate(),"best":best.duplicate()}
+
+func _line_pair(raw, limit: int, fallback: Array) -> Array:
+    if not raw is Array or raw.size()!=2: return fallback
+    var a := _whole(raw[0],-1)
+    var b := _whole(raw[1],-1)
+    return [a,b] if a>=0 and b>=0 and a<=limit and b<=limit else fallback
+
+func _load_line(raw) -> void:
+    var data: Dictionary = raw if raw is Dictionary else {}
+    var stage := _whole(data.get("stage"))
+    line = {"stock":_line_pair(data.get("stock"),line_cap(),[0,0]),
+        "gates":_line_pair(data.get("gates"),1,[0,1]) if expansion else [0,1],
+        "stage":stage if stage>=0 and stage<=expansion else 0}
+    delivery = {}
+
+func line_cap() -> int:
+    return int(_fabrication.capacity[expansion])
+
+func set_gate(index, target) -> bool:
+    if not expansion or pending!=-1 or tier!=-1: return false
+    var which := _whole(index,-1)
+    var bin := _whole(target,-1)
+    if which not in [0,1] or bin not in [0,1] or line.gates[which]==bin: return false
+    line.gates[which] = bin
+    return true
+
+func recipe(slot, family) -> Dictionary:
+    return Fabrication.recipe(self,_whole(slot,-1),_whole(family,-1))
+
+func project_quote() -> Dictionary:
+    return Fabrication.project(self)
+
+func _spend(q: Dictionary) -> void:
+    line.stock[0] -= q.plate
+    line.stock[1] -= q.winding
+    cash -= q.cost
+
+# Re-quote on the action. A stale socket or stage cannot spend again.
+func fabricate(slot, family) -> bool:
+    var s := _whole(slot,-1)
+    var f := _whole(family,-1)
+    var q := recipe(s,f)
+    if not q.get("ready",false): return false
+    _spend(q)
+    rack[s][f] = true
+    return true
+
+func restore_stage(expected) -> bool:
+    var q := project_quote()
+    if not q.get("ready",false) or _whole(expected,-1)!=q.stage: return false
+    _spend(q)
+    line.stage += 1
+    return true
 
 func mount(slot: int, family: int) -> bool:
     if tier != -1 or pending != -1 or slot < 0 or slot >= 4 or family < 0 or family >= 7: return false
@@ -442,6 +501,12 @@ func finish(rig) -> bool:
     premium = 0
     fresh = []
     recovery = {}
+    # caught_ids can include an attached claw. Count each physical landing once.
+    delivery = {}
+    if rig.won and expansion:
+        delivery = Fabrication.route(rig.caught,line,line_cap())
+        if delivery.has("gain"):
+            for i in 2: line.stock[i] += delivery.gain[i]
     if rig.job == 18:
         var id: int = rig.battle
         deal = (deal + 1) % 6

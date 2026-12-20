@@ -1,6 +1,10 @@
+// The reduced physics harness loads just Rig, Yard and Pit.
+const YardFabrication=typeof Fabrication!=='undefined'?Fabrication:
+ typeof module!=='undefined'?require('./fabrication.js'):null
 class Yard{
  constructor(data={}){
   const db=typeof ECONOMY==='undefined'?require('../CutForParts/economy.json'):ECONOMY
+  this._fabrication=db.fabrication
   this._trade=db.trade;this.capacity=db.trade.capacity
   this.contracts=db.contracts;this.designs=db.designs;this.plans=db.plans;this.gear=db.gear;this.relics=db.relics;this.restore(data)
  }
@@ -16,6 +20,7 @@ class Yard{
   this.rank=Math.max(1,data.rank|0)
   this.high=Math.max(this.rank-1,data.high|0)
   this.expansion=Math.max(0,Math.min(3,data.expansion|0))
+  this._loadLine(data.line)
   this.spins=Math.max(0,data.spins|0)
   this.pots=Math.max(0,Math.min(this.spins,data.pots|0))
   this.seed=Math.min(20000000,Math.max(1,(data.seed|0)||1+Math.floor(Math.random()*20000000)))
@@ -60,11 +65,48 @@ class Yard{
   const {cash,unlocked,pending,levels,cleared,best,installed,seen}=this
   const {rank,high,seed,expansion,spins,pots}=this
   const {wanted,mod,deal}=this
-  return {viper_win:this.viper_win,route:this.route,linked:this.linked,
+  const {stock,gates,stage}=this.line
+  return {line:{stock:[...stock],gates:[...gates],stage},
+   viper_win:this.viper_win,route:this.route,linked:this.linked,
    spares:this.spares.map(p=>({...p})),spare_serial:this.spare_serial,
    callsign:this.callsign,paint:this.paint,builds:this.builds.map(b=>b.fit?{...b,fit:[...b.fit]}:{}),
    rack:this.rack.map(row=>row.slice()),fit:[...this.fit],cups:[...this.cups],cup_bounties:[...this.cup_bounties],tier:this.tier,bout:this.bout,
    wins:[...this.wins],built:[...this.built],wanted,mod,deal,rank,high,seed,expansion,spins,pots,cash,unlocked,pending,levels:[...levels],cleared:[...cleared],best:[...best],installed:[...installed],seen:[...seen]}
+ }
+ _loadLine(data){
+  const valid=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max
+  const pair=(raw,max,def)=>Array.isArray(raw)&&raw.length===2&&valid(raw[0],max)&&valid(raw[1],max)?raw.slice():def
+  this.line={stock:pair(data?.stock,this.line_cap(),[0,0]),
+   gates:pair(this.expansion&&data?.gates,1,[0,1]),stage:valid(data?.stage,this.expansion)?data.stage:0}
+  this.delivery={}
+ }
+ line_cap(){return this._fabrication.capacity[this.expansion]}
+ set_gate(which,bin){
+  if(!this.expansion||this.pending!==-1||this.tier!==-1)return false
+  if(![0,1].includes(which)||![0,1].includes(bin)||this.line.gates[which]===bin)return false
+  this.line.gates[which]=bin
+  return true
+ }
+ recipe(slot,family){return YardFabrication?.recipe(this,slot,family)??{}}
+ project_quote(){return YardFabrication?.project(this)??{}}
+ _spend(q){
+  this.line.stock[0]-=q.plate;this.line.stock[1]-=q.winding
+  this.cash-=q.cost
+ }
+ // Re-quote on the action. A stale socket or stage cannot spend again.
+ fabricate(slot,family){
+  const q=this.recipe(slot,family)
+  if(!q.ready)return false
+  this._spend(q)
+  this.rack[slot][family]=true
+  return true
+ }
+ restore_stage(expected){
+  const q=this.project_quote()
+  if(!q.ready||expected!==q.stage)return false
+  this._spend(q)
+  this.line.stage++
+  return true
  }
  mount(slot,family){
   if(this.tier!==-1||this.pending!==-1||!Number.isInteger(slot)||!Number.isInteger(family)||this.rack[slot]?.[family]!==true)return false
@@ -278,6 +320,12 @@ class Yard{
   if(!r?.done||r.settled||this.pending>=0||(r.job!==18&&r.job>this.unlocked))return false
   if(r.job===18&&r.battle>=0&&!this.available(r.battle))return false
   r.settled=true;this.paid=0;this.premium=0;this.fresh=[];this.recovery={}
+  // caught_ids can include an attached claw. Count each physical landing once.
+  this.delivery={}
+  if(r.won&&this.expansion&&YardFabrication){
+   this.delivery=YardFabrication.route(r.caught,this.line,this.line_cap())
+   if(this.delivery.gain)for(let i=0;i<2;i++)this.line.stock[i]+=this.delivery.gain[i]
+  }
   if(r.job===18){
    const id=r.battle??-1
    this.deal=(this.deal+1)%6

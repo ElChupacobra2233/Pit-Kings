@@ -31,7 +31,7 @@ const old=new Yard({seed:74,unlocked:12,cash:862,levels:[1,2,1],wins:[1],built:[
 old.mount(0,3);old.mount(2,1);old.enter(0);old.bout=1
 const v5={version:5,job:12,muted:true,yard:old.dump()}
 delete v5.yard.callsign;delete v5.yard.builds;delete v5.yard.paint
-delete v5.yard.cup_bounties;delete v5.yard.spares;delete v5.yard.spare_serial
+delete v5.yard.cup_bounties;delete v5.yard.spares;delete v5.yard.spare_serial;delete v5.yard.line
 const original=JSON.stringify(v5)
 records.cut_iron_05=original
 let run=launch(true)
@@ -55,7 +55,8 @@ assert.equal(records[backup],historic,'No-op saves must preserve the distinct ba
 // may rotate into the verified backup. The older v5 profile stays untouched.
 for(const malformed of [latest.slice(0,-3),'{}','null',JSON.stringify({...JSON.parse(latest),job:-2}),
  JSON.stringify({...JSON.parse(latest),campaignReplay:1}),
- ...[{rack:[]},{builds:[{}]},{paint:9},{callsign:42},{cup_bounties:[true,false,false]}].map(bad=>
+ ...[{line:{stock:[1,0],gates:[0,1],stage:0}},{line:{stock:[0,0],gates:[0,1],stage:0,claim:true}},
+  {rack:[]},{builds:[{}]},{paint:9},{callsign:42},{cup_bounties:[true,false,false]}].map(bad=>
   JSON.stringify({...JSON.parse(latest),yard:{...JSON.parse(latest).yard,...bad}}))]){
  records[main]=malformed
  run=launch()

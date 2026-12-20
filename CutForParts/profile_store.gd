@@ -43,7 +43,7 @@ func _valid(cfg: ConfigFile, current: bool) -> bool:
 			"wins","built","mod","deal","wanted","rank","high","expansion","spins","pots",
 			"rack","fit","cups","tier","bout","spares","spare_serial"]:
 		if not data.has(key) or typeof(data[key]) != typeof(clean[key]) or data[key] != clean[key]: return false
-	for key in ["callsign","paint","builds","cup_bounties","viper_win","route","linked"]:
+	for key in ["callsign","paint","builds","cup_bounties","viper_win","route","linked","line"]:
 		if data.has(key) and (typeof(data[key]) != typeof(clean[key]) or data[key] != clean[key]): return false
 	return job <= clean.unlocked
 
