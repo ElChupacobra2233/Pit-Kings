@@ -107,6 +107,7 @@ var t := 0.0
 var particles := []
 var labels := []
 var hover := Vector2(-10,-10)
+var drawn_hover := -1
 var focus := -1
 var result_delay := -1.0
 var shake := 0.0
@@ -115,6 +116,8 @@ var rng := RandomNumberGenerator.new()
 var screen := "play"
 var resume_mode := "play"
 var menu_key := -1
+var static_menu := false
+var was_low_power := false
 var next_job := 0
 var active_levels := [0,0,0]
 var notice := ""
@@ -127,6 +130,7 @@ var music: AudioStreamPlayer
 var music_fade: Tween
 
 func _ready() -> void:
+	was_low_power = OS.low_processor_usage_mode
 	if DisplayServer.get_name() != "headless":
 		get_tree().auto_accept_quit = false
 		get_window().close_requested.connect(_close_game,CONNECT_ONE_SHOT)
@@ -203,8 +207,14 @@ func save_profile() -> bool:
 	storage_ok = profile_store.write(profile_path, profile)
 	return storage_ok
 
+func _exit_tree() -> void:
+	# The low-power flag is global. Leave the next scene its original setting.
+	if static_menu: OS.low_processor_usage_mode = was_low_power
+
 func set_screen(mode:String) -> void:
 	screen = mode
+	static_menu = mode in ["yard","orders","pit_pause","spares"]
+	OS.low_processor_usage_mode = static_menu or was_low_power
 	keys_down.clear()
 	update_music()
 	menu_key = -1
@@ -518,7 +528,15 @@ func consume() -> void:
 
 func _process(dt: float) -> void:
 	dt = minf(dt,0.125)
+	var previous := t
 	t += dt
+	if static_menu:
+		# Remove the recovery banner and finish the last welding sparks.
+		var banner_done := save_recovered and previous<9 and t>=9
+		var welding:bool = screen=="spares" and not reduced and previous-pit_view.desk.welded_at<.54
+		if banner_done or welding:
+			queue_redraw()
+		return
 	if screen!="play":
 		if screen=="lot": walk_tick(dt)
 		if screen in ["arena","replay"]: pit_view.tick(dt)
@@ -714,6 +732,8 @@ func activate(id: int) -> void:
 
 func _input(e: InputEvent) -> void:
 	if not rig: return
+	if static_menu and (e is InputEventMouse or e is InputEventKey or e is InputEventJoypadButton):
+		queue_redraw()
 	if lot_input(e): return
 	if pit_view.visible() and pit_view.input(e): return
 	if e is InputEventMouse:
@@ -991,7 +1011,7 @@ func draw_bot() -> void:
 	if boss_match(): armor_wires()
 	elif rig.rush: rush_wires()
 	if rig.cuts<1: return
-	var selected := button_id(hover) if focus<0 else focus
+	var selected := drawn_hover if focus<0 else focus
 	for i in 6:
 		var part = rig.parts[i]
 		if not rig.selectable(i): continue
@@ -1041,7 +1061,7 @@ func obstacles() -> void:
 		draw_circle(p+Vector2(-4,-7),3,SNOW,true,-1,true)
 	for i in rig.bars.size():
 		var b = rig.bars[i]
-		var selected: bool = button_id(hover)==6+i
+		var selected: bool = drawn_hover==6+i
 		var a: Vector2 = Vector2.RIGHT.rotated(b.angle)*b.half
 		var color := SNOW if selected else GOLD
 		for layer in [[b.r+5,INK],[b.r,Color("#a04c22")],[b.r-4,color]]:
@@ -1149,7 +1169,7 @@ func playfield() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 func active(id:int) -> bool:
-	return menu_key==id if menu_key>=0 else button_id(hover)==id
+	return menu_key==id if menu_key>=0 else drawn_hover==id
 
 func icon(key:String,p:Vector2,width:float) -> void:
 	if sprites.has(key):
@@ -1568,6 +1588,9 @@ func rush_result() -> void:
 
 func _draw() -> void:
 	if not rig: return
+	# Every highlighted control shares the same hit test for this draw.
+	# Clicks and focus movement still evaluate the current layout immediately.
+	drawn_hover = button_id(hover) if menu_key<0 or screen=="play" else -1
 	draw_scene()
 	if not storage_ok or (save_recovered and t<9):
 		var message:="Recovered a previous save." if storage_ok else "Saving unavailable. Keep this session open."

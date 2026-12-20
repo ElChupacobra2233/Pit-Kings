@@ -94,6 +94,8 @@ func take(beat: float, ticks := 4):
 		var still := not stills.is_empty() and STILLS.has(frame)
 		if record: sounds()
 		if record or still:
+			# A quiet menu otherwise has no new frame to capture.
+			game.queue_redraw()
 			await RenderingServer.frame_post_draw
 			var image := root.get_texture().get_image()
 			if image.get_size() != SIZE:

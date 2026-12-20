@@ -148,6 +148,8 @@ for suite in parity overdrive battle market pit garage sever trade profiles buil
 done
 godot_check music --path CutForParts --script ../tests/music.gd
 cat music.log
+godot_check idle --path CutForParts --script ../tests/idle_ui.gd
+cat idle.log
 godot_check native --path CutForParts --script ../tests/native_game_test.gd
 cat native.log
 godot_check breakers --path CutForParts --script ../tests/breakers.gd
