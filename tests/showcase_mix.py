@@ -1,0 +1,103 @@
+"""Score native captures with Scrap Circuit and the exact queued game cues."""
+import argparse
+import json
+from math import gcd
+from pathlib import Path
+import wave
+
+import numpy as np
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
+from scipy.signal import resample_poly
+
+RATE = 48000
+
+
+def read(path):
+    with wave.open(str(path), "rb") as file:
+        assert (file.getsampwidth(), file.getnchannels()) == (2, 1), path
+        pcm = np.frombuffer(file.readframes(file.getnframes()), "<i2") / 32768
+        rate = file.getframerate()
+    common = gcd(RATE, rate)
+    return resample_poly(pcm, RATE // common, rate // common)
+
+
+def score(audio):
+    # Repeat the four-bar answer once. The half-time section then falls on
+    # the podium and workshop, and the final lift leads into the rematch.
+    theme = read(audio / "arena.wav")
+    bar = int(1.6 * RATE)
+    assert len(theme) == 20 * bar
+    join = 12 * bar
+    blend = RATE // 50
+    music = np.concatenate((theme[:join], theme[8 * bar:]))
+    ramp = np.linspace(0, 1, blend)
+    music[join-blend:join] *= 1 - ramp
+    music[join-blend:join] += theme[8 * bar-blend:8 * bar] * ramp
+    return music
+
+
+def mix(audio, edit):
+    music = score(audio)
+    events = edit["events"]
+    assert len(music) * edit["fps"] == edit["frames"] * RATE
+    names = [row[1] for row in events]
+    for cue in ("jackpot", "sever", "champ", "weld", "sell", "crash"):
+        assert cue in names, f"No {cue} event in native capture"
+
+    # Center the music and place a few impacts near their on-screen sources.
+    pans = {"guard": -.18, "sever": .28, "crash": .22, "weld": -.22,
+            "smash": .10, "step": -.28, "sell": .18}
+    # Several bank tones can coincide with the chain bonus on the same tick.
+    # Leave the strongest transients for the heavy hit and the flying joint.
+    trim = {"bell": -3.5, "bank": -3, "jackpot": -1.5, "sever": 1}
+    cues = {name: read(audio / f"{name}.wav") for name in set(names)}
+    effects = np.zeros((len(music), 2))
+    duck = np.ones(len(music))
+    for frame, name, pitch, db in events:
+        start = round(frame * RATE / edit["fps"])
+        clip = cues[name]
+        if pitch != 1:
+            clip = np.interp(np.arange(0, len(clip)-1, pitch), np.arange(len(clip)), clip)
+        if name == "sever" and frame < 50 * 12:
+            # The first break shows 0.4 s in half speed. Delay the recorded
+            # floor bounce to match, retaining the original sharp impact.
+            split = round(.44 * RATE)
+            clip = np.concatenate((clip[:split], np.zeros(round(.4 * RATE)), clip[split:]))
+        end = min(len(music), start + len(clip))
+        cue = clip[:end-start] * 10 ** ((db + 4 + trim.get(name, 0)) / 20)
+        pan = pans.get(name, 0)
+        effects[start:end] += cue[:, None] * np.sqrt([1-pan, 1+pan])
+        if name in ("jackpot", "champ", "sever", "crash", "smash", "weld"):
+            length = min(end-start, RATE)
+            envelope = 1 - .34 * np.exp(-np.arange(length) / (.29 * RATE))
+            duck[start:start+length] = np.minimum(duck[start:start+length], envelope)
+
+    mix = effects + (music * .76 * duck)[:, None]
+    mix[:480] *= np.linspace(0, 1, 480)[:, None]
+    mix[-19200:] *= np.linspace(1, 0, 19200)[:, None]
+    # A shared, short lookahead preserves stereo placement. Leave AAC headroom.
+    peak = maximum_filter1d(np.max(np.abs(mix), axis=1), RATE // 16)
+    gain = uniform_filter1d(np.minimum(1.1, .78 / np.maximum(peak, .01)), RATE // 32)
+    mix *= gain[:, None]
+    true_peak = np.max(np.abs(resample_poly(mix, 4, 1, axis=0)))
+    mix *= min(1, .84 / true_peak)
+    assert np.isfinite(mix).all() and np.max(np.abs(mix)) < 1
+    return np.rint(mix * 32767).astype("<i2")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("audio", type=Path)
+    parser.add_argument("edit", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    edit = json.loads(args.edit.read_text())
+    pcm = mix(args.audio, edit)
+    with wave.open(str(args.output), "wb") as file:
+        file.setparams((2, 2, RATE, len(pcm), "NONE", "not compressed"))
+        file.writeframes(pcm.tobytes())
+    print(f"Mixed {len(edit['events'])} native cues across {len(pcm)/RATE:.1f} seconds")
+
+
+if __name__ == "__main__":
+    main()
