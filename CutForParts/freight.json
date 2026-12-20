@@ -11,7 +11,7 @@
     "a": "There’s a freight lift under my shop.",
     "b": "Ratchet’s fighting with the key for a hand.",
     "hint": "Beat Tin Lizzy. Break Ratchet’s claw in bout 2 and win.",
-    "action": "ENTER SCRAPYARD"
+    "action": "START SCRAPYARD CUP"
   },
   "ratchet": {
     "title": "STOLEN KEY",
@@ -46,7 +46,7 @@
     "a": "The key turns. Nothing’s moving.",
     "b": "We’ll need a belt to drive this thing.",
     "hint": "A cup win pays $1,200. A conveyor costs $750.",
-    "action": "ENTER SCRAPYARD"
+    "action": "START SCRAPYARD CUP"
   },
   "conveyor": {
     "title": "BELT DRIVE",

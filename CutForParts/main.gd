@@ -26,6 +26,7 @@ const HUB_PIT := Rect2(735,721,248,60)
 var pit_view
 var office:=preload("res://office.gd").new()
 var freight:=preload("res://freight.gd").new()
+var workshop:=preload("res://line_shop.gd").new()
 const NIGHT_BACK := Rect2(1128,29,170,58)
 const NIGHT_ACTION := Rect2(705,605,299,64)
 const NIGHT_RETRY := Rect2(356,605,299,64)
@@ -153,6 +154,7 @@ func _ready() -> void:
 	load_art("dealer")
 	load_art("porter")
 	load_art("porter_lid")
+	for key in ["line_gate","line_plate","line_winding","foreman","foreman0","foreman1","foreman2"]: load_art(key)
 	for i in 6: load_art("plan%d"%i)
 	for i in 3:
 		load_art("rival%d"%i)
@@ -456,6 +458,7 @@ func lot_input(e:InputEvent) -> bool:
 			KEY_G: pit_view.garage()
 			KEY_I: office.open(self)
 			KEY_K: freight.open(self)
+			KEY_F: workshop.open(self)
 			KEY_F2: activate(94)
 			KEY_O: run_rush()
 			KEY_C: run_campaign()
@@ -615,6 +618,7 @@ func _process(dt: float) -> void:
 	if screen!="play":
 		if screen=="lot": walk_tick(dt)
 		if screen=="freight": freight.tick(self,dt)
+		if screen=="line": workshop.tick(self,dt)
 		if screen in ["arena","replay"]: pit_view.tick(dt)
 		if screen=="ending": departure += dt
 		queue_redraw()
@@ -663,9 +667,11 @@ func open_buttons() -> Dictionary:
 	match screen:
 		"office": return office.buttons()
 		"freight": return freight.buttons()
+		"line": return workshop.buttons()
 		"night": return night_buttons()
 		"lot":
 			var sites := {91:HUB_RUSH,92:HUB_STORY,200:HUB_MARKET,300:HUB_PIT,22:HUB_SOUND,94:HUB_MOTION,500:office.OPEN,600:freight.DOCK}
+			if yard.expansion: sites[700]=workshop.DOCK
 			for i in 4: sites[80+i] = Rect2(340*i,111,340,379)
 			sites[84] = Rect2(0,490,1360,214)
 			return sites
@@ -775,6 +781,7 @@ func activate(id: int) -> void:
 		reduced=not reduced
 		save_profile()
 		sound("toggle")
+	elif id>=700: workshop.activate(self,id)
 	elif id>=600: freight.activate(self,id)
 	elif id>=500: office.activate(self,id)
 	elif id>=300: pit_view.hit(id)
@@ -816,6 +823,11 @@ func _input(e: InputEvent) -> void:
 		queue_redraw()
 	if screen=="office" and office.input(self,e): return
 	if screen=="freight" and freight.input(self,e): return
+	if screen=="line" and workshop.input(self,e): return
+	if screen=="expand" and yard.expansion and ((e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F) or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_Y)):
+		workshop.open(self)
+		workshop.pad=e is InputEventJoypadButton
+		return
 	if lot_input(e): return
 	if pit_view.visible() and pit_view.input(e): return
 	if e is InputEventMouse:
@@ -1532,7 +1544,9 @@ func draw_lot() -> void:
 	button(HUB_PIT,"G    GARAGE  /  PIT KINGS" if yard.tier<0 else "G    RESUME CUP    %d / 3"%(yard.bout+1),300,AQUA,INK,24)
 	text(1004,745,action.to_upper(),23,SNOW,TITLE,0,331)
 	text(1004,775,"WASD   Walk    ·    E   Enter    ·    LB   Pit    ·    RB   Market",15,FOG,UI,0,331)
-	if screen=="lot": freight.Layout.dock(self,freight)
+	if screen=="lot":
+		freight.Layout.dock(self,freight)
+		if yard.expansion: workshop.Layout.dock(self,workshop)
 	if expansion_time>0 and yard.expansion>0:
 		# Keep the newly built conveyor, furnace and airship in view.
 		var alpha := minf(1.0,expansion_time*2.5)
@@ -1548,7 +1562,7 @@ func expansion_shop() -> void:
 	plate(Rect2(339,83,682,628),GOLD,22)
 	plate(Rect2(342,86,676,622),Color("#102438"),20)
 	text(680,150,"EXPAND THE YARD",47,SNOW,TITLE,1)
-	text(680,186,"Each expansion adds 25% of base salvage value in Overdrive.",18,FOG,UI,1,601)
+	text(680,186,"Each expansion adds 25% to Overdrive and grows your bins.",18,FOG,UI,1,601)
 	for i in 3:
 		var y:=222+i*105
 		var plan = yard.plans[i]
@@ -1558,13 +1572,15 @@ func expansion_shop() -> void:
 		plate(Rect2(390,y,580,88),Color("#20455a") if open else Color("#182e42"))
 		text(410,y+55,"0%d"%(i+1),26,c,TITLE)
 		text(461,y+36,plan.name.to_upper(),24,c,TITLE)
-		text(461,y+65,plan.detail,16,FOG,UI,0,390)
+		var note:String=["Sort scrap and make missing parts. 12 per bin.","Forge boss parts and repair Tin. 18 per bin.","Finish Tin’s airlift. 24 per bin."][i]
+		text(461,y+65,note,16,FOG,UI,0,390)
 		text(950,y+51,"ONLINE" if bought else "$%d"%plan.cost,21,c,TITLE,2)
 	var maxed:bool = yard.expansion==3
 	button(EXPAND_BACK,"BACK TO LOT",42)
 	if not maxed: button(EXPAND_BUY,"BUILD   $%d"%yard.plans[yard.expansion].cost,93,GOLD,INK,23)
 	else: text(834,619,"ALL SYSTEMS ONLINE",24,NEON,TITLE,1)
 	var bottom := "Wallet   $%d      /      Active bonus   +%d%%"%[yard.cash,25*yard.expansion]
+	if yard.expansion: bottom+="      /      F  or  Y   Sorting line"
 	text(680,682,notice if notice!="" else bottom,19,AQUA if notice=="" else GOLD,UI,1)
 
 func chain_possible() -> bool:
@@ -1690,6 +1706,7 @@ func draw_scene() -> void:
 	match screen:
 		"office": office.Layout.draw(self,office)
 		"freight": freight.Layout.draw(self,freight)
+		"line": workshop.Layout.draw(self,workshop)
 		"night": draw_night()
 		"lot": draw_lot()
 		"expand": expansion_shop()

@@ -51,7 +51,7 @@ static func draw(ui,o) -> void:
 		if not ui.storage_ok:
 			color=ui.RED
 			note="Saving unavailable. Export a copy before quitting."
-		else: note="Progress saves on this computer." if o.options else "K or gamepad Y to answer the lower rail radio."
+		else: note="Progress saves on this computer." if o.options else "K or Y   Radio     /     F or X   Sorting line"
 	ui.text(680,697,note,21,color,ui.UI,1,830)
 	ui.text(680,743,"Tab or D-pad to choose    /    Enter or A to select",17,ui.FOG,ui.UI,1,877)
 

@@ -215,6 +215,7 @@ func input(ui,e:InputEvent) -> bool:
 			JOY_BUTTON_B,JOY_BUTTON_BACK: k=KEY_ESCAPE
 			JOY_BUTTON_LEFT_SHOULDER: k=KEY_I
 			JOY_BUTTON_Y: k=KEY_K
+			JOY_BUTTON_X: k=KEY_F
 			JOY_BUTTON_RIGHT_SHOULDER: k=KEY_O
 			JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP: k=KEY_LEFT
 			JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN: k=KEY_RIGHT
@@ -227,7 +228,11 @@ func input(ui,e:InputEvent) -> bool:
 		var fallback:=509 if staged else (505 if options else 504)
 		activate(ui,ui.menu_key if ui.menu_key>=0 else fallback)
 	elif not staged:
-		if k==KEY_K and not options:
+		if k==KEY_F and not options:
+			leave(ui)
+			ui.workshop.open(ui)
+			ui.workshop.pad=e is InputEventJoypadButton
+		elif k==KEY_K and not options:
 			leave(ui)
 			ui.freight.open(ui)
 		elif k==KEY_I: open(ui)
