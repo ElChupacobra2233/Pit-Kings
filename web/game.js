@@ -219,10 +219,15 @@ let musicBus,effectsBus,songStarted=0
 const loadingClips=new Set(),waitingFX=new Set(),activeFX=new Set(),songOffsets={}
 const effectDB={step:-14,toggle:-5.5,hit:-10,weld:-6.5,forge:-8.5,bell:-8,sell:-7,install:-7,smash:-5}
 // Tuning away cancels both a pending decode and an already playing call.
-let crewCue='',crewVoice=null
+let crewCue='',crewVoice=null,crewGain=null
 function crewCall(key){
  if(crewCue)waitingFX.delete(crewCue)
- if(crewVoice){crewVoice.stop();crewVoice=null}
+ if(crewVoice){
+  // A picked crew can change halfway through a ringing sample.
+  crewGain.setTargetAtTime(0,audio.currentTime,.002)
+  crewVoice.stop(audio.currentTime+.016)
+  crewVoice=crewGain=null
+ }
  crewCue=key
  if(key)fx(key)
 }
@@ -287,9 +292,9 @@ function fx(key){
  a.buffer=sounds[key];v.gain.value=10**((effectDB[key]??-4)/20)
  a.connect(v);v.connect(effectsBus)
  if(key==='hit'||key==='cut'||key==='bank')a.playbackRate.value=.96+Math.random()*.12
- if(key===crewCue)crewVoice=a
+ if(key===crewCue){crewVoice=a;crewGain=v.gain}
  activeFX.add(a)
- a.onended=()=>{activeFX.delete(a);if(crewVoice===a)crewVoice=null}
+ a.onended=()=>{activeFX.delete(a);if(crewVoice===a)crewVoice=crewGain=null}
  a.start()
 }
 let fullHeight=false
