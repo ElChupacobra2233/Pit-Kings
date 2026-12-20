@@ -8,6 +8,9 @@ const lime='#b6ff47',purple='#d8aeff',colors=[lime,'#ffbe34','#54f7e1',purple]
 const stationX=i=>170+340*i
 const atStation=()=>cap(Math.floor(walk.x/340),0,3)
 const firstLight=()=>career===0&&!yard.unlocked&&!yard.cleared[0]
+// Before the first step, Enter follows the highlighted job. Movement and
+// E still give the player direct access to the station under their boots.
+const offerFirstLight=()=>firstLight()&&walk.step===0&&!walk.to&&!walk.keys.size&&atStation()===0
 const firstTip=()=>`Cut #4. Pull left. Use all ${3+yard.levels[0]} cuts.`
 const camera=()=>mobile?cap(walk.x-480,0,400):0
 const streetY=()=>mobile?224:0
@@ -70,7 +73,11 @@ function streetAction(id){
  if(id==='interact')enterStation(atStation())
  if(id==='campaign')go(career)
  if(id==='playrush')go(18)
- if(id==='help'||id==='pause'){halt();shape='guide'}
+ if(id==='help'||id==='pause'){
+  halt();shape='guide'
+  ann('Iron Valley. '+streetHelp()+' '+(usingPad()?'Y starts a job. B goes back.':
+   'C starts a job. I opens the Journal. G opens the Garage. Escape goes back.'))
+ }
 }
 function bolt(x,y,r,col=G){
  ctx.save();ctx.translate(x,y);ctx.scale(r,r)
@@ -84,7 +91,7 @@ function embossedAmount(x,y,amt,col=G,align='left',z=45){
 function streetDraw(){
  const dx=camera(),dy=streetY(),p=walk,near=atStation(),c=colors[near]
  const opening=firstLight(),lead=opening&&near===0
- const play=opening?(usingPad()?'Y · ':mobile?'':'C · ')+'FIRST LIGHT   ›':
+ const play=opening?(usingPad()?'Y · ':mobile?'':offerFirstLight()?'ENTER · ':'C · ')+'FIRST LIGHT   ›':
   'CAMPAIGN  '+num(career+1)+(mobile?'':'/18')
  ctx.save();ctx.translate(-dx,dy)
  im('lot',680,400)
@@ -215,18 +222,61 @@ function buildScreen(mid,line){
  line(clock<noticeEnd?notice:yard.expansion&&!mobile?'F or gamepad Y   Sorting line    •    +25% base pay per build':'Each build adds 25 percentage points to Overdrive pay.',649,C,25)
  button('back',30,694,840,68,'BACK TO YARD',B,35)
 }
+function streetHelp(){
+ const pad=usingPad()
+ return pad?'Move with the stick. Press A at a station.':mobile?'Tap a station to visit it.':'Walk with WASD. Press E to enter a station.'
+}
 function guideScreen(mid,line){
- mid('IRON VALLEY',67,60,G)
- line('Tap a station, or walk with WASD and press E.',135,W,28)
+ const pad=usingPad(),m=mobile
+ mid('IRON VALLEY',m?79:67,m?76:60,G)
+ line(streetHelp(),m?157:135,W,m?36:28)
  for(let i=0;i<4;i++){
-  const y=193+i*100
-  rect(31,y,838,85,'#173550',null,0,7)
-  big(stops[i],48,y+42,35,colors[i]);label(hints[i],263,y+43,23,W,'left','Ui',583)
+  const y=m?217+i*173:193+i*100
+  rect(31,y,838,m?156:85,'#173550',null,0,7)
+  if(m){
+   rect(32,y+15,8,126,colors[i],null,0,4)
+   big(stops[i],68,y+45,46,colors[i])
+   label(hints[i],68,y+108,35,W,'left','Ui',773)
+  }else{
+   big(stops[i],48,y+42,35,colors[i])
+   label(hints[i],263,y+43,23,W,'left','Ui',583)
+  }
  }
- line('N   Boss hunts and rivals     •     G   Build a robot and fight',625,C,25)
+ if(m){
+  line(pad?'Y starts your next job.':firstLight()?'Tap FIRST LIGHT for your first job.':'Tap CAMPAIGN for your next job.',960,C,36)
+  line('Build a fighter in the Pit Garage.',1023,W,35)
+ }else line(pad?'Y   Campaign     •     LB   Garage     •     RB   Market':'C   Campaign     •     G   Garage     •     N   Market',625,C,25)
  const motion=motionPreference===null?'AUTO':reduced?'LOW':'FULL'
- button('motion',29,671,411,83,'F2   MOTION   /   '+motion,B,30)
- button('back',459,671,411,83,'BACK TO YARD',G,35)
+ button('motion',29,m?1095:671,411,m?116:83,(m||pad?'':'F2   ')+'MOTION   /   '+motion,B,m?40:30)
+ button('back',459,m?1095:671,411,m?116:83,'BACK TO YARD',G,m?42:35)
+}
+function manualSteps(){
+ const pad=usingPad()
+ return [
+  ['CUT',pad?'Pick a joint. Press A. Use every cut.':mobile?'Tap numbered joints. Use every cut.':'Click a joint or press 1–6. Use every cut.'],
+  ['STEER',pad?'Up and down flip the two bumpers.':mobile?'Tap a striped bumper to flip it.':'Flip striped bumpers with a click or Q and E.'],
+  ['PULL',pad?'Press LB or RB as a part falls.':mobile?'Tap LEFT or RIGHT as a part falls.':'Press A or D as a part falls.'],
+  ['BANK',task().goal+'. Bank $'+task().target+' in side bins.'],
+  ['REBUILD','Restore a site or sell the relic for cash.']
+ ]
+}
+function salvageManual(mid,line){
+ const m=mobile,j=task()
+ mid('SALVAGE MANUAL',m?69:65,m?66:56,G)
+ line(j.name+'   /   '+titleOf(j),m?139:131,C,m?33:27)
+ wrap(j.story,450,m?202:183,m?812:773,m?32:27,m?41:35,W)
+ manualSteps().forEach(([title,s],i)=>{
+  const y=m?332+i*153:287+i*65
+  rect(32,m?y:y-29,836,m?139:58,'#17374d',null,0,7)
+  big(num(i+1),m?57:45,m?y+41:y,m?35:29,G)
+  big(title,m?120:101,m?y+41:y,m?41:29,C)
+  label(s,m?57:235,m?y+99:y,m?34:24,W,'left','Ui',m?786:603)
+ })
+ const keys=usingPad()?'X   Jobs     •     Y   Yard     •     A   Resume':
+  m?(g.job===0&&firstLight()?modeLine():'The round arrow retries this job.'):'L   Yard    •    Y   Gear    •    J   Jobs    •    R   Retry    •    M   Sound'
+ line(keys,m?1143:620,m?C:S,m?33:24)
+ button('jobs',32,m?1209:669,264,m?116:85,'JOBS',B,m?42:36)
+ button('resume',309,m?1209:669,558,m?116:85,'RESUME',G,m?48:40)
 }
 // Animated fuse harness, linked parts, bonus animation and round summary.
 function showLinks(){

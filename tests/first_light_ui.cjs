@@ -68,12 +68,17 @@ async function play(browser,url,device){
   }
  },controller)
  await page.goto(url);await wait('started')
- await check('firstLight()')
+ await check("firstLight()&&$('access').textContent.includes('First Light')")
  if(controller){
   const press=(...buttons)=>page.evaluate(buttons=>pressPad(buttons),buttons)
   // South wakes the control strip. North launches First Light.
-  await press(0);await shot('yard');await press(3)
+  await press(0);await shot('yard');await press(2)
+  await check("shape==='guide'&&$('access').textContent.includes('Y starts a job')")
+  await press(1,3)
   await check('!street&&!g.rush&&g.job===0')
+  await press(9)
+  await check("shape==='help'&&$('access').textContent.includes('LB or RB')")
+  await shot('manual');await press(0)
   await press(0);await step(18);await press(4);await step(780)
   await check("modeLine().includes('Cut 2 more')")
   await press(0);await step(780);await press(15,0);await step(780)
@@ -84,7 +89,19 @@ async function play(browser,url,device){
   await press(15,0,4);await check("shape==='yard'&&tab==='work'&&yard.installed[0]")
   await press(1,1);await check("street&&!firstLight()")
  }else if(touch){
+  for(const [width,height] of [[360,640],[390,844]]){
+   await page.setViewportSize({width,height})
+   await read('size();draw()')
+   await tap('help')
+   await check("shape==='guide'&&$('access').textContent.includes('Tap a station')")
+   await check("buttons.every(b=>b.h*canvas.getBoundingClientRect().height/h>=40)")
+   await shot('guide-'+width);await tap('back')
+  }
   await shot('yard');await tap('campaign');await shot('job')
+  await tap('help')
+  await check("shape==='help'&&$('access').textContent.includes('Tap LEFT or RIGHT')")
+  await check("buttons.every(b=>b.h*canvas.getBoundingClientRect().height/h>=40)")
+  await shot('manual');await tap('resume')
   for(let i=0;i<4;i++){
    await solve(i)
    await tap(i===1?'sell':'install',true)
@@ -95,6 +112,16 @@ async function play(browser,url,device){
   await check("buttons.find(b=>b.id==='garage').h*canvas.getBoundingClientRect().height/h>=24")
   await shot('garage');await tap('garage');await check("shape==='garage'")
  }else{
+  await keys('Enter');await check('!street&&!g.rush&&g.job===0')
+  await keys('h')
+  await check("shape==='help'&&$('access').textContent.includes('Press A or D')")
+  await shot('manual')
+  await keys('Escape','l','e');await check('g.rush&&!street')
+  await keys('l')
+  await page.keyboard.down('ArrowRight');await read('move(.05)');await page.keyboard.up('ArrowRight')
+  await keys('Enter');await check('g.rush&&!street')
+  await keys('l','h');await check("shape==='guide'")
+  await shot('guide');await keys('Escape')
   await keys('Tab');await check("yardFocus==='campaign'")
   await shot('yard');await keys('Enter')
   await check("!street&&!g.rush&&g.job===0&&modeLine().includes('#4')")

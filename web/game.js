@@ -841,9 +841,10 @@ function yardScreen(){
 }
 function dialog(){
  rect(0,0,w,h,'#020d1dc4')
- let sw=mobile?1:.955,dx=(w-900*sw)/2,dy=(h-790*sw)/2
+ const height=mobile&&shape==='guide'?1250:mobile&&shape==='help'&&!g.rush?1362:790
+ const sw=mobile?1:.955,dx=(w-900*sw)/2,dy=(h-height*sw)/2
  ctx.save();ctx.translate(dx,dy);ctx.scale(sw,sw)
- rect(0,0,900,790,grad(0,790,'#13324d','#091b2d','#0a1d30'),'#486b83',3,14)
+ rect(0,0,900,height,grad(0,height,'#13324d','#091b2d','#0a1d30'),'#486b83',3,14)
  stripe(14,4,872,9,G,13)
  const middle=(s,y,z=44,c=W)=>big(s,450,y,z,c,'center',820)
  const line=(s,y,col=S,z=27)=>label(s,450,y,z,col,'center','Ui',823)
@@ -853,17 +854,7 @@ function dialog(){
  if(shape==='guide')guideScreen(middle,line)
  if(shape==='rushResult'){if(inFight())battleResult(middle,line);else rushResult(middle,line)}
  if(shape==='help'&&g.rush){if(inFight())battleManual(middle,line);else rushManual(middle,line)}
- if(shape==='help'&&!g.rush){
-  middle('SALVAGE MANUAL',69,56,G)
-  line(j.name+'   /   '+titleOf(j),133,C)
-  wrap(j.story,450,183,773,27,35,W)
-  ;[['01','CUT','Tap a numbered joint or press 1–6. Use every cut.'],['02','STEER','Flip striped bumpers with a tap or Q and E.'],['03','PULL','Pulse with A or D while a part is falling.'],['04','BANK','Catch the target and meet the price in side bins.'],['05','REBUILD','Win a relic. Install it in town or sell it for gear.']].forEach(([n,title,s],i)=>{
-    let cy=287+65*i;rect(32,cy-29,836,58,'#17374d',null,0,5)
-    big(n,45,cy,29,G);big(title,101,cy,29,C);label(s,235,cy,24,W,'left','Ui',603)
-  })
-  line('Y  Yard     •     J  Jobs     •     R  Retry     •     M  Sound',620,S,24)
-  button('jobs',32,669,264,85,'JOBS',B,36);button('resume',309,669,558,85,'RESUME',G,40)
- }
+ if(shape==='help'&&!g.rush)salvageManual(middle,line)
  if(shape==='miss'){
   middle('JOB '+num(g.job+1)+'   /   '+j.name.toUpperCase(),79,34,S)
   middle('SHORT HAUL',168,89,R)
@@ -1116,6 +1107,8 @@ function act(id){
   }
  }else if(['pause','help','back'].includes(id)){
   shape='help';paused=true;fx('toggle')
+  if(!g.rush)ann('Salvage paused. '+manualSteps().map(row=>row[1]).join(' ')+
+   (usingPad()?' A resumes.':' Enter resumes. L for the yard. Y for gear.'))
  }else if(id==='reset')rematch()
  else if(id.startsWith('cut')){g.cut(Number(id[3]));tip=''}
  else if(id.startsWith('flip')){g.toggle(Number(id[4]));tipFor('Bumper flipped.',1)}
@@ -1195,7 +1188,7 @@ window.addEventListener('keydown',e=>{
   if(k==='o'||k==='c'){e.preventDefault();act(k==='o'?'playrush':'campaign');return}
   if(k==='escape'){e.preventDefault();yardFocus='';halt();return}
   if(streetKeys.includes(k)){e.preventDefault();yardFocus='';unlockAudio();walk.to=null;walk.keys.add(k);return}
-  if(yardFocus==='campaign'&&(k==='enter'||k===' ')){e.preventDefault();act('campaign');return}
+  if(k==='enter'&&offerFirstLight()||yardFocus==='campaign'&&(k==='enter'||k===' ')){e.preventDefault();act('campaign');return}
   if(['e','enter',' '].includes(k)){e.preventDefault();act('interact');return}
   if(/^[1-4]$/.test(k)){e.preventDefault();act('stop'+(Number(k)-1));return}
  }
@@ -1216,6 +1209,8 @@ window.addEventListener('resize',()=>{size();if(started)draw()})
 async function boot(){
  size();loadState();save();warmCues()
  await Promise.all([...Object.entries(asset).filter(([k,u])=>u.startsWith('data:image')).map(([k,u])=>new Promise((resolve,reject)=>{let im=new Image();art[k]=im;im.onload=resolve;im.onerror=()=>reject(new Error(k));im.src=u})),document.fonts.load('19px Rig'),document.fonts.load('19px Ui')])
- $('load').style.display='none';started=true;draw();requestAnimationFrame(frame)
+ $('load').style.display='none';started=true;draw()
+ if(street&&!shape&&offerFirstLight())ann('First Light. Press Enter to start. '+firstTip()+' H opens help.')
+ requestAnimationFrame(frame)
 }
 boot().catch(err=>{$('load').textContent='Could not load '+err.message+'. Open the downloaded HTML in a browser.'})
