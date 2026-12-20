@@ -74,6 +74,9 @@ function readProfile(){
 function loadState(){
  const o=readProfile()
  if(!o){if(!started){paused=true;halt()}return false}
+ return applyProfile(o)
+}
+function applyProfile(o){
  muted=!!o.muted
  motionPreference=typeof o.reduced==='boolean'?o.reduced:null
  reduced=motionPreference??motionQuery.matches
@@ -89,18 +92,33 @@ function loadState(){
  if(yard.pending>=0){
   street=false;paused=false;over=true;shape='loot'
   g.done=g.won=g.captured=g.settled=true;g.score=banked;g.cuts=0
+  if(Array.isArray(o.caught)&&o.caught.length<=6&&o.caught.every(n=>['Head','Motor','Arm','Claw'].includes(n)))g.caught=o.caught.slice()
  }
  return true
 }
+function profileSnapshot(job=saveIndex()){
+ const o={version:6,muted,reduced:motionPreference,job,banked,discovery,best,yard:yard.dump()}
+ if(sponsors)o.stamps=sponsors.dump()
+ if(lastBout.v)o.lastBout=lastBout
+ if(pinnedBout.v)o.pinnedBout=pinnedBout
+ if(yard.pending>=0){o.campaignReplay=campaignReplay;o.caught=g.caught.slice()}
+ return o
+}
 function save(job=saveIndex()){
+ return writeProfile(profileSnapshot(job))
+}
+const priorKey=profileKey+'_before_import'
+function beforeImport(){
+ try{return localStorage.getItem(priorKey)}catch{return null}
+}
+function writeProfile(snapshot,prior=''){
  storageOK=false
+ let undo=null,protect=false,primary=null
  if(saveBlocked)return false
  try{
-  const next=JSON.stringify({version:6,muted,reduced:motionPreference,job,banked,discovery,best,
-   stamps:sponsors?.dump(),
-   lastBout:lastBout.v?lastBout:undefined,pinnedBout:pinnedBout.v?pinnedBout:undefined,
-   campaignReplay:yard.pending>=0?campaignReplay:undefined,yard:yard.dump()})
-  const primary=localStorage.getItem(profileKey)??null,backup=localStorage.getItem(backupKey)
+  const next=JSON.stringify(snapshot)
+  primary=localStorage.getItem(profileKey)??null
+  const backup=localStorage.getItem(backupKey)
   // Avoid overwriting progress from another tab. Rotate only distinct,
   // verified primary snapshots so a reload never replaces a good backup.
   if(primary!==observedSave||!decodeProfile(next))return false
@@ -109,12 +127,29 @@ function save(job=saveIndex()){
    localStorage.setItem(backupKey,keep)
    if(localStorage.getItem(backupKey)!==keep)return false
   }
+  if(prior&&primary!==next){
+   undo=beforeImport();protect=true
+   localStorage.setItem(priorKey,prior)
+   if(beforeImport()!==prior)return false
+  }
   if(primary!==next){
    localStorage.setItem(profileKey,next)
    if(localStorage.getItem(profileKey)!==next)return false
   }
   observedSave=next;storageOK=true
  }catch{storageOK=false}
+ finally{
+  // A quota failure on the final write must not silently consume Undo.
+  // Never undo a successful import or overwrite a newer tab's snapshot.
+  if(protect&&!storageOK){
+   try{
+    if((localStorage.getItem(profileKey)??null)===primary&&beforeImport()===prior){
+     if(undo==null)localStorage.removeItem(priorKey)
+     else localStorage.setItem(priorKey,undo)
+    }
+   }catch{} // The original save is still authoritative.
+  }
+ }
  return storageOK
 }
 function setReduced(value){

@@ -93,7 +93,7 @@ func _replace(path: String, text: String) -> bool:
 	DirAccess.remove_absolute(temp)
 	return false
 
-func write(path: String, cfg: ConfigFile) -> bool:
+func write(path: String, cfg: ConfigFile, before_import: String = "") -> bool:
 	if blocked or path != _path or not _valid(cfg, true): return false
 	var primary = _read(path)
 	var backup = _read(path+".bak")
@@ -105,6 +105,18 @@ func write(path: String, cfg: ConfigFile) -> bool:
 		if backup != primary and not _replace(path+".bak", primary): return false
 	elif _decode(backup, true) == null:
 		if not _replace(path+".bak", next): return false
-	if primary != next and not _replace(path, next): return false
+	if primary != next:
+		# Preserve an explicit undo across autosaves after a confirmed transfer.
+		# Keep the old undo if the file system refuses the new primary.
+		var undo_path := path + ".before-import"
+		var previous = null
+		if before_import:
+			previous = _read(undo_path)
+			if blocked or not _replace(undo_path,before_import): return false
+		if not _replace(path, next):
+			if before_import and _read(undo_path) == before_import:
+				if previous == null: DirAccess.remove_absolute(ProjectSettings.globalize_path(undo_path))
+				else: _replace(undo_path,previous)
+			return false
 	_observed = next
 	return true

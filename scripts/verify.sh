@@ -130,6 +130,7 @@ if [ "$mode" = web ]; then
   node tests/builds.cjs --web
   node tests/tape.cjs --web
   node tests/sponsors.cjs --web
+  node tests/transfer.cjs --web
   exit 0
 fi
 
@@ -143,7 +144,7 @@ godot_check() {
   fi
 }
 godot_check import --path CutForParts --import
-for suite in parity overdrive battle market pit garage sever trade profiles builds tape sponsors; do
+for suite in parity overdrive battle market pit garage sever trade profiles builds tape sponsors transfer; do
   node "tests/$suite.cjs"
 done
 godot_check music --path CutForParts --script ../tests/music.gd
@@ -171,5 +172,6 @@ godot_check packed_film --main-pack "$work/build/CutForParts.pck" --script "$wor
 cat packed_film.log
 godot_check packed_belts --main-pack "$work/build/CutForParts.pck" --script "$work/tests/belts_ui.gd"
 cat packed_belts.log
+node tests/transfer.cjs --pack "$work/build/CutForParts.pck"
 node tests/preview.cjs
 echo 'Full checks passed. The temporary web build, screenshots, profile and Godot pack will be removed.'
