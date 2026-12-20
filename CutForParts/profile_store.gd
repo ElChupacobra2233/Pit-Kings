@@ -30,6 +30,7 @@ func _valid(cfg: ConfigFile, current: bool) -> bool:
 		var score = cfg.get_value("receipt", "score", 0)
 		var caught = cfg.get_value("receipt", "caught", [])
 		if not score is int or score < 0 or not caught is Array: return false
+		if not cfg.get_value("receipt","campaign_replay",false) is bool: return false
 		for piece in caught:
 			if not piece is String: return false
 	if not current: return true
@@ -41,7 +42,9 @@ func _valid(cfg: ConfigFile, current: bool) -> bool:
 	for key in ["cash","seed","pending","unlocked","levels","installed","seen","cleared","best",
 			"wins","built","mod","deal","wanted","rank","high","expansion","spins","pots",
 			"rack","fit","cups","tier","bout","spares","spare_serial"]:
-		if not data.has(key) or data[key] != clean[key]: return false
+		if not data.has(key) or typeof(data[key]) != typeof(clean[key]) or data[key] != clean[key]: return false
+	for key in ["callsign","paint","builds"]:
+		if data.has(key) and (typeof(data[key]) != typeof(clean[key]) or data[key] != clean[key]): return false
 	return job <= clean.unlocked
 
 func _decode(raw, current: bool) -> ConfigFile:

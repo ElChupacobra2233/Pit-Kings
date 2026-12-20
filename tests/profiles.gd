@@ -35,6 +35,7 @@ func _initialize():
 	y.enter(0)
 	y.bout=1
 	var data := y.dump()
+	for key in ["callsign","builds","paint"]: data.erase(key)
 	data.erase("spares")
 	data.erase("spare_serial")
 	var old := ConfigFile.new()
@@ -48,6 +49,10 @@ func _initialize():
 	check(y.bout==1 and y.tier==0 and y.fit[0]==3,"Preserve current bout")
 	cfg.set_value("iron","yard",y.dump())
 	cfg.set_value("iron","version",6)
+	for bad in [{"builds":[{}]},{"callsign":17},{"paint":8}]:
+		cfg.set_value("iron","yard",y.dump().merged(bad,true))
+		check(not store.write(primary,cfg),"Reject corrupt preset fields")
+	cfg.set_value("iron","yard",y.dump())
 	check(store.write(primary,cfg),"First save")
 	check(FileAccess.get_file_as_string(backup)==FileAccess.get_file_as_string(primary),"Seed backup")
 	change(cfg,962)

@@ -32,6 +32,7 @@ function decodeProfile(raw,version=6){
  if(o.job!=null&&(!Number.isInteger(o.job)||o.job<0||o.job>=18))return null
  if(version<6)return o.version==null||o.version===version?o:null
  if(o.version!==6||!Number.isInteger(o.job)||o.job>o.yard.unlocked)return null
+ if(o.campaignReplay!==undefined&&typeof o.campaignReplay!=='boolean')return null
  if(typeof o.muted!=='boolean'||(o.reduced!=null&&typeof o.reduced!=='boolean'))return null
  if(!Number.isSafeInteger(o.banked)||o.banked<0||typeof o.best!=='boolean'||typeof o.discovery!=='boolean')return null
  let clean
@@ -40,6 +41,9 @@ function decodeProfile(raw,version=6){
   'wins','built','mod','deal','wanted','rank','high','expansion','spins','pots',
   'rack','fit','cups','tier','bout','spares','spare_serial']){
   if(!sameProfileValue(o.yard[key],clean[key]))return null
+ }
+ for(const key of ['callsign','paint','builds']){
+  if(key in o.yard&&!sameProfileValue(o.yard[key],clean[key]))return null
  }
  return o
 }
