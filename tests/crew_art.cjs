@@ -1,6 +1,7 @@
 // Return manifests. Six Iron Valley crew portraits and seven clock-in seals.
 // Run node tests/crew_art.cjs from the project root. No fonts or art inputs.
 // Portraits are 256 square. Seal cells are 88 square, unlit row above lit.
+// The six registered after-rescue expressions use 256 pixel cells, three across.
 'use strict'
 const fs=require('node:fs')
 const ink='#08142b',navy='#152541',iron='#3f5475',coal='#222e4d'
@@ -754,3 +755,96 @@ function seals(){
   finish('crew_seals')
 }
 seals()
+
+// A returned shift changes the expression on both the card and the CRT.
+// Use the cell at (256 * column, 256 * row) over the original portrait.
+function chorus(){
+  start(768,512)
+  grad('closed','#6798b6','#223557','#10243b')
+  grad('rose','#fff5dd','#ff91ea','#ef3c9e')
+  draw()
+  // Nell's signal changes from distress to all clear.
+  at('translate(0 2.5) rotate(-5 119 115)',()=>{
+    fill('54 106L72 97 101 93 142 95 165 101 171 130 165 152 141 166 96 171 69 159 56 138','visor')
+    for(let [x,y,r] of [[79,127,19],[137,125,26]]){
+      dot(x,y,r,'steel',ink,4)
+      dot(x,y,r*.8,'closed',ink,3)
+      pose(x,y,r/25,0,()=>{
+        l('-14 3Q0-16 14 3',ink,8)
+        l('-14 3Q0-16 14 3',aqua,5)
+        l('-9 11Q0 14 9 11','#5790b0',2)
+        l('-13-11Q-9-19 2-18',white,2.1)
+      })
+    }
+    l('64 101Q72 94 86 98M124 99Q144 95 154 105',white,3.2)
+    p('92 146Q108 151 123 143Q113 174 92 146','cyan',ink,2.7)
+    l('68 149L76 152M142 152L152 149','#ff8b58',3.6)
+    spark(160,105,.69)
+    spark(116,34,.92)
+  })
+  // Rill winks through a brass porthole.
+  at('translate(256 0) rotate(4 146 124)',()=>{
+    dot(198,105,15,'closed',ink,2.3)
+    l('206 99L189 105 206 109',ink,7)
+    l('206 99L189 105 206 109',amber,4.1)
+    spark(142,97,.66)
+    spark(67,78,.72)
+    l('115 139L120 136M123 141L128 138','#ff9070',3)
+    dot(23,185,4,'cyan',ink,1.7)
+    dot(18,171,6,'cyan',ink,2)
+  })
+  // Iggy lifts the hot shutter. The ceramic crack remains visible.
+  at('translate(512 0)',()=>{
+    p('40 91L92 99 149 84 157 88 148 120 95 132 50 123','visor',ink,3.8)
+    trim('51 111Q65 92 77 110','#fff5a1',5.8)
+    trim('108 109Q123 87 138 105','#fff5a1',6.2)
+    l('58 118L64 116M67 119L72 117M119 117L124 114M127 115L132 112','#ff7329',2.6)
+    l('38 86L92 96 147 81',amber,2.6)
+    spark(142,85,.56)
+    spark(200,103,.62)
+  })
+  // Dot's star aperture flips to a heart.
+  at('translate(0 256) translate(0 4.5) rotate(7 147 110)',()=>{
+    dot(165,112,24,ink)
+    fill('165 132Q138 114 147 102Q155 92 165 103Q175 90 183 103Q191 114 165 132','rose')
+    l('151 106Q155 99 160 105',white,2.8)
+    fill('146 160L161 162 170 161 184 156 182 165 166 173 146 168','#11203b')
+    l('150 162Q166 175 181 159',aqua,4.3)
+    spark(185,97,.92)
+    spark(61,39,.66)
+  })
+  // Bourdon rings two clear notes for the first time since the flood.
+  at('translate(256 256)',()=>{
+    fill('58 120L90 107 118 102 148 104 181 117 182 141 157 164 104 165 70 156 59 144','visor')
+    trim('68 139Q84 113 101 135','#d9ff87',6)
+    trim('136 134Q155 112 170 139','#d9ff87',6)
+    l('75 149L83 152M156 153L166 149','#ffac71',3.6)
+    l('110 147Q119 158 131 148','#acf890',3.6)
+    spark(145,196,.72)
+    for(let i=0;i<2;i++)pair(()=>{
+      trim((28-i*9)+' 84q-10 15-10 30',amber,3.5)
+    })
+  })
+  // Alto hits the high note and the steam turns into music.
+  at('translate(512 256)',()=>{
+    at('rotate(-7 121 112)',()=>{
+      fill('51 118L63 102 104 89 151 97 160 115 156 127 124 127 103 127 87 130 66 133 54 130','visor')
+      lens(71,115,.65,0,-2,-2,'sun','#ffca61')
+      lens(135,111,.78,0,-2,-2,'sun','#ffca61')
+      spark(155,101,.59)
+      spark(51,145,.82)
+    })
+    pose(26,136,.8,-20,()=>{
+      l('0 12V-14L13-11',ink,9)
+      l('0 12V-14L13-11',amber,5)
+      oval(-6,12,8,6,'brass',ink,3)
+    })
+    pose(63,23,.72,-12,()=>{
+      l('0 12V-14L13-11',ink,9)
+      l('0 12V-14L13-11',amber,5)
+      oval(-6,12,8,6,'brass',ink,3)
+    })
+  })
+  finish('crew_home')
+}
+chorus()
