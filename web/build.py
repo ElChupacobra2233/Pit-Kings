@@ -14,7 +14,7 @@ mime = {'.png': 'image/png', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.ttf
 def enc(path):
     # Stock FLAC STREAMINFO stores the checksum of the original PCM samples.
     # The web copies use lossless compression to keep downloads small.
-    if path.suffix == '.wav' and path.stem in ('yard', 'workbench', 'freight', 'linefloor', 'linebeat'):
+    if path.suffix == '.wav' and path.stem in ('yard', 'workbench', 'freight', 'linefloor', 'linebeat', 'rush', 'titans'):
         flac = (here / 'music' / (path.stem + '.flac')).read_bytes()
         with wave.open(str(path)) as stream:
             pcm = stream.readframes(stream.getnframes())
