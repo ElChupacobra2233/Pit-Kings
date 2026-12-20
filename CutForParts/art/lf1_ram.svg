@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="400" viewBox="0 0 420 400">
+<defs>
+<linearGradient id="lf1_ramred" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbb71"/><stop offset="0.25" stop-color="#ff4e2e"/><stop offset="0.5" stop-color="#bc1829"/><stop offset="0.75" stop-color="#7e1631"/><stop offset="1" stop-color="#490f2a"/></linearGradient>
+<linearGradient id="lf1_ramlens" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#682031"/><stop offset="0.25" stop-color="#fb2448"/><stop offset="0.5" stop-color="#fff7b7"/><stop offset="0.75" stop-color="#ff4055"/><stop offset="1" stop-color="#9a084b"/></linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M74 140L128 131 153 143 154 174 128 184 74 176Z" fill="url(#lf1_ramred)" stroke="#071226" stroke-width="2"/>
+<path d="M82 148l11-2-5 24-12 2Z" fill="#ffec5f" stroke="#071226" stroke-width="2"/>
+<path d="M83 152L86 151" fill="none" stroke="#f7fff3" stroke-width="3"/>
+<path d="M100 148l11-2-5 24-12 2Z" fill="#ffec5f" stroke="#071226" stroke-width="2"/>
+<path d="M101 152L104 151" fill="none" stroke="#f7fff3" stroke-width="3"/>
+<path d="M118 148l11-2-5 24-12 2Z" fill="#ffec5f" stroke="#071226" stroke-width="2"/>
+<path d="M119 152L122 151" fill="none" stroke="#f7fff3" stroke-width="3"/>
+<path d="M136 148l11-2-5 24-12 2Z" fill="#ffec5f" stroke="#071226" stroke-width="2"/>
+<path d="M137 152L140 151" fill="none" stroke="#f7fff3" stroke-width="3"/>
+<path d="M114 105L158 177 150 189 74 188 68 179Z" fill="#ffec5f" stroke="#071226" stroke-width="5.2"/>
+<path d="M114 118L149 180 79 179Z" fill="#030b19" stroke="#071226" stroke-width="2.1"/>
+<path d="M109 136H120L117 162H111Z" fill="#ffec5f"/>
+<path d="M109.4 171a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0Z" fill="#ffec5f"/>
+<path d="M82 178L114 121 146 178" fill="none" stroke="#ff4a3a" stroke-width="3"/>
+<path d="M130 220l16-4 17 13-10 19-16 4 10-19Z" fill="#ffec5f" stroke="#071226" stroke-width="3"/>
+<path d="M136 222L144 220" fill="none" stroke="#f7fff3" stroke-width="2.3"/>
+<path d="M154 215l16-4 17 13-10 19-16 4 10-19Z" fill="#ffec5f" stroke="#071226" stroke-width="3"/>
+<path d="M160 217L168 215" fill="none" stroke="#f7fff3" stroke-width="2.3"/>
+<path d="M178 210l16-4 17 13-10 19-16 4 10-19Z" fill="#ffec5f" stroke="#071226" stroke-width="3"/>
+<path d="M184 212L192 210" fill="none" stroke="#f7fff3" stroke-width="2.3"/>
+<path d="M81 244a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z" fill="url(#lf1_ramlens)" stroke="#071226" stroke-width="3"/>
+<path d="M89 244a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#f7fff3"/>
+</g></svg>

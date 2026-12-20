@@ -180,6 +180,9 @@ function syncMusic(){
   return
  }
  const key=songKey()
+ if(key==='terminus'&&(!music||track!==key)){
+  for(const cue of railWarnings)if(!sounds[cue])requestClip(cue)
+ }
  if(key==='linefloor'&&(!music||track!==key)){
   // Warm only on entering the workshop, after a successful audio gesture.
   for(const cue of ['gateplate','gatecoil','dropplate','dropcoil','binfull','stamp','tinready','linebeat']){
@@ -236,6 +239,7 @@ function crewCall(key){
  if(key)fx(key)
 }
 function songKey(){
+ if(shape==='terminus'||((shape==='arena'||shape==='replay')&&typeof pit!=='undefined'&&pit.cup===3))return 'terminus'
  if(shape==='roll')return 'platform'
  if(shape==='line')return 'linefloor'
  if(['arena','fightRoom','replay','championships'].includes(shape))return 'arena'
@@ -289,11 +293,24 @@ function unlockAudio(){
   if(audio.state==='suspended')audio.resume().catch(()=>{})
  }catch{}
 }
+const railWarnings=['lfplate','lfram','lfsiphon','lfpress']
+function effectDb(key){
+ const db=effectDB[key]??-4
+ if(shape!=='arena'||!reduced)return db
+ if(railWarnings.includes(key))return db+3
+ // Shortened turns can put the next hit on top of the warning.
+ if(['toggle','guard','punch','smash','sever'].includes(key)){
+  for(const voice of activeFX){
+   if(railWarnings.some(name=>voice.buffer===sounds[name]))return db-10
+  }
+ }
+ return db
+}
 function fx(key){
  if(muted||document.hidden||!audio||!asset[key])return
  if(!sounds[key]){waitingFX.add(key);requestClip(key);return}
  const a=audio.createBufferSource(),v=audio.createGain()
- a.buffer=sounds[key];v.gain.value=10**((effectDB[key]??-4)/20)
+ a.buffer=sounds[key];v.gain.value=10**(effectDb(key)/20)
  a.connect(v);v.connect(effectsBus)
  if(key==='hit'||key==='cut'||key==='bank')a.playbackRate.value=.96+Math.random()*.12
  if(key===crewCue){crewVoice=a;crewGain=v.gain}

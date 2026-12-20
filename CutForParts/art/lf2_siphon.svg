@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="400" viewBox="0 0 420 400">
+<defs>
+<linearGradient id="lf2_siphonarc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1062ba"/><stop offset="0.25" stop-color="#00f1ff"/><stop offset="0.5" stop-color="#f0fffb"/><stop offset="0.75" stop-color="#5bffc3"/><stop offset="1" stop-color="#0b6bc7"/></linearGradient>
+<linearGradient id="lf2_siphonteal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a9d93"/><stop offset="0.33" stop-color="#156970"/><stop offset="0.67" stop-color="#143f54"/><stop offset="1" stop-color="#0a2237"/></linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M225 217a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z" fill="url(#lf2_siphonarc)" stroke="#071226" stroke-width="4"/>
+<path d="M233 217a38 38 0 1 0 76 0a38 38 0 1 0 -76 0Z" fill="#172944" stroke="#071226" stroke-width="3.5"/>
+<path d="M237 217a34 34 0 1 0 68 0a34 34 0 1 0 -68 0Z" fill="url(#lf2_siphonteal)" stroke="#23e9ff" stroke-width="2.4"/>
+<path d="M281 182L243 221H266L258 250 300 207H278Z" fill="#ffec5f" stroke="#071226" stroke-width="4"/>
+<path d="M251 218L276 191 270 211 289 210" fill="none" stroke="#f7fff3" stroke-width="3.1"/>
+<path d="M274 175L297 160 298 173 318 166 331 182 352 175" fill="none" stroke="#1166a5" stroke-width="9"/>
+<path d="M274 175L297 160 298 173 318 166 331 182 352 175" fill="none" stroke="#23e9ff" stroke-width="5.3"/>
+<path d="M274 175L297 160 298 173 318 166 331 182 352 175" fill="none" stroke="#f7fff3" stroke-width="2.3"/>
+<path d="M289 256L303 269 315 253 331 258 328 247 352 235" fill="none" stroke="#1166a5" stroke-width="9"/>
+<path d="M289 256L303 269 315 253 331 258 328 247 352 235" fill="none" stroke="#23e9ff" stroke-width="5.3"/>
+<path d="M289 256L303 269 315 253 331 258 328 247 352 235" fill="none" stroke="#f7fff3" stroke-width="2.3"/>
+<path d="M351 177L360 197 347 201 357 209 349 219 356 233" fill="none" stroke="#1166a5" stroke-width="9"/>
+<path d="M351 177L360 197 347 201 357 209 349 219 356 233" fill="none" stroke="#23e9ff" stroke-width="5.3"/>
+<path d="M351 177L360 197 347 201 357 209 349 219 356 233" fill="none" stroke="#f7fff3" stroke-width="2.3"/>
+<g transform="translate(350 181) scale(1.2)">
+<path d="M-10 0L-2-2 0-11 2-2 10 0 2 2 0 11-2 2Z" fill="#f7fff3"/>
+</g>
+<g transform="translate(351 232)">
+<path d="M-10 0L-2-2 0-11 2-2 10 0 2 2 0 11-2 2Z" fill="#f7fff3"/>
+</g>
+<g transform="translate(245 188) scale(0.9)">
+<path d="M-10 0L-2-2 0-11 2-2 10 0 2 2 0 11-2 2Z" fill="#f7fff3"/>
+</g>
+<g transform="translate(306 245) scale(0.7)">
+<path d="M-10 0L-2-2 0-11 2-2 10 0 2 2 0 11-2 2Z" fill="#f7fff3"/>
+</g>
+</g></svg>

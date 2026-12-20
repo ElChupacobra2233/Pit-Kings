@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="400" viewBox="0 0 420 400">
+<defs>
+<linearGradient id="lf1_motorcoal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#776172"/><stop offset="0.33" stop-color="#4c3b50"/><stop offset="0.67" stop-color="#251f39"/><stop offset="1" stop-color="#101530"/></linearGradient>
+<linearGradient id="lf1_motorchrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#354961"/><stop offset="0.2" stop-color="#a1b9d0"/><stop offset="0.4" stop-color="#f6fff7"/><stop offset="0.6" stop-color="#708ca8"/><stop offset="0.8" stop-color="#2f3c60"/><stop offset="1" stop-color="#68859a"/></linearGradient>
+<linearGradient id="lf1_motoriron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a4bad0"/><stop offset="0.25" stop-color="#6685a0"/><stop offset="0.5" stop-color="#354e6f"/><stop offset="0.75" stop-color="#233658"/><stop offset="1" stop-color="#112037"/></linearGradient>
+<linearGradient id="lf1_motorsteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.25" stop-color="#bdd4e1"/><stop offset="0.5" stop-color="#6b8da5"/><stop offset="0.75" stop-color="#364861"/><stop offset="1" stop-color="#a6bcc8"/></linearGradient>
+<linearGradient id="lf1_motorenamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9651"/><stop offset="0.25" stop-color="#ff4725"/><stop offset="0.5" stop-color="#d12225"/><stop offset="0.75" stop-color="#91122e"/><stop offset="1" stop-color="#510e2c"/></linearGradient>
+<linearGradient id="lf1_motornight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#50667e"/><stop offset="0.33" stop-color="#283855"/><stop offset="0.67" stop-color="#152744"/><stop offset="1" stop-color="#0b142c"/></linearGradient>
+<linearGradient id="lf1_motorivory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.25" stop-color="#f4f3dd"/><stop offset="0.5" stop-color="#ddd7ba"/><stop offset="0.75" stop-color="#a5918b"/><stop offset="1" stop-color="#635275"/></linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M64 131L69 83 120 73 144 117 159 201 73 222Z" fill="url(#lf1_motorcoal)" stroke="#071226" stroke-width="6"/>
+<g transform="translate(55 70) rotate(-20)">
+<rect x="-14" y="0" width="31" height="104" rx="4" fill="url(#lf1_motorchrome)" stroke="#071226" stroke-width="3.5"/>
+<rect x="-17" y="2" width="37" height="11" rx="3" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="2.7"/>
+<rect x="-17" y="91" width="37" height="11" rx="3" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="2.7"/>
+<rect x="-20" y="-3" width="43" height="26" rx="5" fill="url(#lf1_motorcoal)" stroke="#071226" stroke-width="4"/>
+<rect x="-22" y="-5" width="47" height="12" rx="3" fill="url(#lf1_motorsteel)" stroke="#071226" stroke-width="3"/>
+<rect x="-17" y="14" width="38" height="7" rx="2" fill="#d4ff55" stroke="#071226" stroke-width="2.6"/>
+<rect x="-20" y="27" width="44" height="60" rx="5" fill="url(#lf1_motorenamel)" stroke="#071226" stroke-width="4"/>
+<rect x="-16" y="30" width="37" height="41" rx="3" fill="url(#lf1_motornight)" stroke="#071226" stroke-width="2.6"/>
+<rect x="-12" y="34" width="29" height="5.4" rx="1" fill="#030b19"/>
+<path d="M-10 40.12L15 40.12" fill="none" stroke="#435c7c" stroke-width="1.3"/>
+<rect x="-12" y="43" width="29" height="5.4" rx="1" fill="#030b19"/>
+<path d="M-10 49.12L15 49.12" fill="none" stroke="#435c7c" stroke-width="1.3"/>
+<rect x="-12" y="52" width="29" height="5.4" rx="1" fill="#030b19"/>
+<path d="M-10 58.12L15 58.12" fill="none" stroke="#435c7c" stroke-width="1.3"/>
+<rect x="-12" y="61" width="29" height="5.4" rx="1" fill="#030b19"/>
+<path d="M-10 67.12L15 67.12" fill="none" stroke="#435c7c" stroke-width="1.3"/>
+<path d="M-18 73h40v10h-40Z" fill="url(#lf1_motorivory)" stroke="#071226" stroke-width="3"/>
+</g>
+<g transform="translate(95 34) rotate(-20)">
+<rect x="-14" y="0" width="31" height="134" rx="4" fill="url(#lf1_motorchrome)" stroke="#071226" stroke-width="3.5"/>
+<rect x="-17" y="2" width="37" height="11" rx="3" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="2.7"/>
+<rect x="-17" y="121" width="37" height="11" rx="3" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="2.7"/>
+<rect x="-20" y="-3" width="43" height="26" rx="5" fill="url(#lf1_motorcoal)" stroke="#071226" stroke-width="4"/>
+<rect x="-22" y="-5" width="47" height="12" rx="3" fill="url(#lf1_motorsteel)" stroke="#071226" stroke-width="3"/>
+<rect x="-17" y="14" width="38" height="7" rx="2" fill="#d4ff55" stroke="#071226" stroke-width="2.6"/>
+<rect x="-20" y="27" width="44" height="60" rx="5" fill="url(#lf1_motorenamel)" stroke="#071226" stroke-width="4"/>
+<rect x="-16" y="30" width="37" height="41" rx="3" fill="url(#lf1_motornight)" stroke="#071226" stroke-width="2.6"/>
+<rect x="-12" y="34" width="29" height="5.4" rx="1" fill="#030b19"/>
+<path d="M-10 40.12L15 40.12" fill="none" stroke="#435c7c" stroke-width="1.3"/>
+<rect x="-12" y="43" width="29" height="5.4" rx="1" fill="#030b19"/>
+<path d="M-10 49.12L15 49.12" fill="none" stroke="#435c7c" stroke-width="1.3"/>
+<rect x="-12" y="52" width="29" height="5.4" rx="1" fill="#030b19"/>
+<path d="M-10 58.12L15 58.12" fill="none" stroke="#435c7c" stroke-width="1.3"/>
+<rect x="-12" y="61" width="29" height="5.4" rx="1" fill="#030b19"/>
+<path d="M-10 67.12L15 67.12" fill="none" stroke="#435c7c" stroke-width="1.3"/>
+<path d="M-18 73h40v10h-40Z" fill="url(#lf1_motorivory)" stroke="#071226" stroke-width="3"/>
+</g>
+<path d="M77 159C48 169 41 133 43 119" fill="none" stroke="#071226" stroke-width="12.5"/>
+<path d="M77 159C48 169 41 133 43 119" fill="none" stroke="#172944" stroke-width="8"/>
+<path d="M77 159C48 169 41 133 43 119" fill="none" stroke="#ff4a3a" stroke-width="3.36"/>
+<rect x="154" y="89" width="75" height="62" rx="8" fill="url(#lf1_motorchrome)" stroke="#071226" stroke-width="5"/>
+<rect x="146" y="101" width="89" height="11" rx="4" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="3"/>
+<rect x="146" y="117" width="89" height="11" rx="4" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="3"/>
+<rect x="146" y="133" width="89" height="11" rx="4" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="3"/>
+<path d="M117 202H238L246 224 226 283 181 297 131 281 114 244Z" fill="url(#lf1_motornight)" stroke="#071226" stroke-width="5"/>
+<path d="M123 214h111l-5 11h-95Z" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="2.8"/>
+<path d="M148 219L222 219" fill="none" stroke="#d4ff55" stroke-width="2.7"/>
+<path d="M123 228h111l-5 11h-95Z" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="2.8"/>
+<path d="M148 233L222 233" fill="none" stroke="#d4ff55" stroke-width="2.7"/>
+<path d="M123 242h111l-5 11h-95Z" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="2.8"/>
+<path d="M148 247L222 247" fill="none" stroke="#d4ff55" stroke-width="2.7"/>
+<path d="M115 238L158 252 212 244 239 249 232 276 195 290 166 292 122 277Z" fill="url(#lf1_motorenamel)" stroke="#071226" stroke-width="5"/>
+<path d="M138 249L176 260 225 250 215 273 177 281 145 271Z" fill="url(#lf1_motoriron)" stroke="#071226" stroke-width="3.5"/>
+<path d="M161 259H202L196 273 174 275Z" fill="#172944" stroke="#071226" stroke-width="2"/>
+<path d="M169 265H194" fill="none" stroke="#d4ff55" stroke-width="3"/>
+<path d="M125 259a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="url(#lf1_motorsteel)" stroke="#071226" stroke-width="1.8"/>
+<path d="M127.16 260.52L130.84 257.48" fill="none" stroke="#071226" stroke-width="1.6"/>
+<path d="M221 263a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="url(#lf1_motorsteel)" stroke="#071226" stroke-width="1.8"/>
+<path d="M223.16 264.52L226.84 261.48" fill="none" stroke="#071226" stroke-width="1.6"/>
+<path d="M83 122L133 99 194 120 250 110 274 146 266 206 235 236 184 248 119 226 89 195Z" fill="url(#lf1_motorcoal)" stroke="#071226" stroke-width="5.8"/>
+<path d="M105 131L149 115 198 133 254 112 272 138 262 193 245 219 204 234 145 220 104 192Z" fill="url(#lf1_motorenamel)" stroke="#071226" stroke-width="5.2"/>
+<path d="M129 112L155 109 212 139 261 113 269 136 213 165 152 145Z" fill="url(#lf1_motorivory)" stroke="#071226" stroke-width="4.2"/>
+<path d="M159 118L209 142 239 132" fill="none" stroke="#f7fff3" stroke-width="3.4"/>
+<path d="M150 155L206 162 250 140 270 150 254 187 197 205 131 182Z" fill="url(#lf1_motorcoal)" stroke="#071226" stroke-width="4.5"/>
+<path d="M175 165L183 179" fill="none" stroke="#c34526" stroke-width="3"/>
+<path d="M190 168L198 182" fill="none" stroke="#c34526" stroke-width="3"/>
+<path d="M205 171L213 185" fill="none" stroke="#c34526" stroke-width="3"/>
+<path d="M179 185a38 38 0 1 0 76 0a38 38 0 1 0 -76 0Z" fill="url(#lf1_motorsteel)" stroke="#071226" stroke-width="4.5"/>
+<path d="M187 185a30 30 0 1 0 60 0a30 30 0 1 0 -60 0Z" fill="url(#lf1_motornight)" stroke="#071226" stroke-width="3.7"/>
+<g transform="rotate(0 217 185)">
+<path d="M213 164L225 160 222 178 214 182Z" fill="#d4ff55" stroke="#071226" stroke-width="2"/>
+</g>
+<g transform="rotate(60 217 185)">
+<path d="M213 164L225 160 222 178 214 182Z" fill="#d4ff55" stroke="#071226" stroke-width="2"/>
+</g>
+<g transform="rotate(120 217 185)">
+<path d="M213 164L225 160 222 178 214 182Z" fill="#d4ff55" stroke="#071226" stroke-width="2"/>
+</g>
+<g transform="rotate(180 217 185)">
+<path d="M213 164L225 160 222 178 214 182Z" fill="#d4ff55" stroke="#071226" stroke-width="2"/>
+</g>
+<g transform="rotate(240 217 185)">
+<path d="M213 164L225 160 222 178 214 182Z" fill="#d4ff55" stroke="#071226" stroke-width="2"/>
+</g>
+<g transform="rotate(300 217 185)">
+<path d="M213 164L225 160 222 178 214 182Z" fill="#d4ff55" stroke="#071226" stroke-width="2"/>
+</g>
+<path d="M204 185a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z" fill="url(#lf1_motorenamel)" stroke="#071226" stroke-width="3.6"/>
+<path d="M211 185a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#fff7c9" stroke="#071226" stroke-width="2"/>
+<path d="M257 152a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="url(#lf1_motorsteel)" stroke="#071226" stroke-width="1.8"/>
+<path d="M259.16 153.52L262.84 150.48" fill="none" stroke="#071226" stroke-width="1.6"/>
+<path d="M121 134a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="url(#lf1_motorsteel)" stroke="#071226" stroke-width="1.8"/>
+<path d="M123.16 135.52L126.84 132.48" fill="none" stroke="#071226" stroke-width="1.6"/>
+</g></svg>

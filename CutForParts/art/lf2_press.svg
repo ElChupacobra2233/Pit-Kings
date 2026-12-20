@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="400" viewBox="0 0 420 400">
+<defs>
+<linearGradient id="lf2_pressvelvet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#765495"/><stop offset="0.33" stop-color="#533074"/><stop offset="0.67" stop-color="#39214f"/><stop offset="1" stop-color="#1e163b"/></linearGradient>
+<linearGradient id="lf2_pressorchid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#73104b"/><stop offset="0.25" stop-color="#ff48ac"/><stop offset="0.5" stop-color="#ffcae6"/><stop offset="0.75" stop-color="#ff50b1"/><stop offset="1" stop-color="#781157"/></linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M54 138L88 111 129 111 158 136 151 184 137 201 72 201 53 182Z" fill="url(#lf2_pressvelvet)" stroke="#071226" stroke-width="4.2"/>
+<path d="M68 136L91 116 124 116 144 139 137 184H75Z" fill="url(#lf2_pressorchid)" stroke="#071226" stroke-width="3"/>
+<path d="M83 122H127V144H142L105 181 69 144H83Z" fill="#ffec5f" stroke="#071226" stroke-width="4"/>
+<path d="M88 127H99V151H85L80 147H88Z" fill="#f7fff3"/>
+<path d="M80 158L105 181 130 158 126 173 105 190 83 173Z" fill="#ff619f" stroke="#071226" stroke-width="3"/>
+<rect x="64" y="188" width="84" height="14" rx="3" fill="url(#lf2_pressorchid)" stroke="#071226" stroke-width="3"/>
+<path d="M72 194L137 194" fill="none" stroke="#f7fff3" stroke-width="3.7"/>
+<path d="M61 145L61 179" fill="none" stroke="#ff619f" stroke-width="4"/>
+<g transform="translate(61 184) scale(0.8)">
+<path d="M-10 0L-2-2 0-11 2-2 10 0 2 2 0 11-2 2Z" fill="#f7fff3"/>
+</g>
+<path d="M152 145L152 179" fill="none" stroke="#ff619f" stroke-width="4"/>
+<g transform="translate(152 184) scale(0.8)">
+<path d="M-10 0L-2-2 0-11 2-2 10 0 2 2 0 11-2 2Z" fill="#f7fff3"/>
+</g>
+<path d="M90 232L139 235 205 218" fill="none" stroke="#071226" stroke-width="10"/>
+<path d="M90 232L139 235 205 218" fill="none" stroke="#ff619f" stroke-width="6"/>
+<path d="M90 231L139 234 205 217" fill="none" stroke="#f7fff3" stroke-width="2"/>
+</g></svg>

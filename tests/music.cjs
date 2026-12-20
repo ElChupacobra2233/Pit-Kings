@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const source=fs.readFileSync('web/game.js','utf8')
 const asset={},jobs=[],decoded=[],started=[]
-for(const name of ['toggle','workbench','yard','arena','bell','step','train','weld','linefloor','linebeat','gateplate','roll0','roll1','roll2','platform']){
+for(const name of ['toggle','workbench','yard','arena','bell','step','train','weld','linefloor','linebeat','gateplate','roll0','roll1','roll2','platform','terminus','lfplate','lfram','lfsiphon','lfpress']){
  asset[name]='data:audio/wav;base64,'+Buffer.from(name).toString('base64')
 }
 class Audio {
@@ -22,7 +22,7 @@ class Audio {
 const env=vm.createContext({asset,atob,window:{AudioContext:Audio},document:{hidden:false},setTimeout:f=>jobs.push(f)})
 const run=js=>vm.runInContext(js,env)
 run(`let music=null,musicGain=null,track='',shape='garage',street=true,ringPanel='',
- audio=null,sounds={},muted=false`)
+ audio=null,sounds={},muted=false,reduced=false,pit={cup:0}`)
 run(source.slice(source.indexOf('function syncMusic('),source.indexOf('function size(')))
 const flush=async()=>{while(jobs.length)await jobs.shift()()}
 async function test(){
@@ -41,6 +41,18 @@ async function test(){
  assert.equal(run('track'),'arena')
  assert(bench.stopAt>4,'faded previous score')
  const arena=run('music')
+ // Substitute short buffers here so the mixer test needs no gameplay fixture.
+ run("sounds.lfram={};window.ram={buffer:sounds.lfram};activeFX.add(window.ram)")
+ assert.equal(run("effectDb('smash')"),-5)
+ assert.equal(run("effectDb('lfram')"),-4)
+ run('reduced=true')
+ assert.equal(run("effectDb('lfram')"),-1)
+ assert.equal(run("effectDb('smash')"),-15)
+ assert.equal(run("effectDb('crash')"),-4)
+ assert.equal(run("shape='replay';effectDb('toggle')"),-5.5)
+ run("shape='arena';activeFX.delete(window.ram);delete sounds.lfram")
+ assert.equal(run("effectDb('smash')"),-5)
+ run('reduced=false')
  for(const shape of ['fightRoom','replay']){
   run(`shape='${shape}';syncMusic()`)
   assert.equal(run('music'),arena,'review keeps the fight track')
@@ -91,6 +103,16 @@ async function test(){
  await flush()
  assert(!started.some(s=>s.buffer.key==='roll2'),'leaving the board cancels a pending call')
  assert(run('!crewVoice&&!crewCue'))
+ assert(!decoded.includes('terminus'),'no early loading of the final chapter')
+ run("pit.cup=3;shape='terminus';syncMusic()")
+ await flush()
+ assert.deepEqual(decoded.slice(-5),['lfplate','lfram','lfsiphon','lfpress','terminus'])
+ const end=run('music')
+ assert.equal(end.buffer.key,'terminus')
+ run("shape='arena';syncMusic();shape='replay';syncMusic()")
+ assert.equal(run('music'),end,'stay on Black Ledger throughout the finale')
+ run("pit.cup=0;syncMusic()")
+ assert.equal(run('track'),'arena','ordinary film music')
  run("document.hidden=true;syncMusic();fx('bell')")
  await flush()
  assert(!decoded.includes('bell'))

@@ -170,7 +170,7 @@ func _ready() -> void:
 	pit_view=preload("res://pit_view.gd").new(self)
 	for key in ["sever","weld","crash","bell","punch","smash","guard","champ","roar","unlock","plan","forge","cut","pulse","hit","bank","crunch","toggle","win","miss","buy","sell","install","train","chain","jackpot","step","expand","radio","hatch","freight",
 		"gateplate","gatecoil","dropplate","dropcoil","binfull","stamp","tinready",
-		"roll0","roll1","roll2","roll3","roll4","roll5","homesix"]:
+		"roll0","roll1","roll2","roll3","roll4","roll5","homesix"] + RAIL_WARNINGS:
 		var path = "res://audio/" + key + ".wav"
 		if ResourceLoader.exists(path): clips[key] = load(path)
 	for i in 10:
@@ -539,14 +539,14 @@ func lot_input(e:InputEvent) -> bool:
 	return false
 
 func load_music() -> void:
-	for song in ["yard","rush","titans","arena","workbench","linefloor","platform"]:
+	for song in ["yard","rush","titans","arena","workbench","linefloor","platform","terminus"]:
 		var path:String = "res://audio/"+song+".wav"
 		if not ResourceLoader.exists(path): continue
 		var track: AudioStreamWAV = load(path).duplicate()
 		track.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		track.loop_begin = 0
 		track.loop_end = roundi(track.get_length()*track.mix_rate)
-		if song=="platform": track.loop_end-=1 # Guard QOA interpolation across the seam.
+		if song in ["platform","terminus"]: track.loop_end-=1 # Guard QOA interpolation across the seam.
 		var player := AudioStreamPlayer.new()
 		player.stream = _line_score(track) if song=="linefloor" else track
 		player.volume_linear = 0.0
@@ -589,6 +589,7 @@ func update_music() -> void:
 	if screen in ["garage","spares","builds","link"] and loops.has("workbench"): key="workbench"
 	if screen=="line" and loops.has("linefloor"): key="linefloor"
 	if screen=="roll" and loops.has("platform"): key="platform"
+	if (screen=="terminus" or (pit_view.in_ring() and pit_view.pit.cup==3)) and loops.has("terminus"): key="terminus"
 	playing_song = key
 	music = loops[key]
 	if music_fade: music_fade.kill()
@@ -614,13 +615,27 @@ func update_music() -> void:
 const EFFECT_DB := {"step":-14,"toggle":-5.5,"hit":-10,"weld":-6.5,"forge":-8.5,
 	"bell":-8,"sell":-7,"install":-7,"smash":-5}
 
+const RAIL_WARNINGS := ["lfplate","lfram","lfsiphon","lfpress"]
+
+func effect_db(key:String) -> float:
+	var db:float = EFFECT_DB.get(key,-4)
+	if screen!="arena" or not reduced: return db
+	if key in RAIL_WARNINGS: return db+3
+	# Shortened turns can put the next hit on top of the warning.
+	if key in ["toggle","guard","punch","smash","sever"]:
+		for voice in voices:
+			if not voice.playing: continue
+			for warning in RAIL_WARNINGS:
+				if voice.stream==clips.get(warning): return db-10
+	return db
+
 func sound(key: String) -> void:
 	if muted or not clips.has(key) or DisplayServer.get_name() == "headless": return
 	var v := voices[sound_id]
 	sound_id = (sound_id+1)%voices.size()
 	v.stream = clips[key]
 	v.pitch_scale = rng.randf_range(0.96,1.08) if key in ["hit","cut","bank"] else 1.0
-	v.volume_db = EFFECT_DB.get(key,-4)
+	v.volume_db = effect_db(key)
 	v.play()
 
 func consume() -> void:

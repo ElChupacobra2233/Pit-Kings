@@ -41,6 +41,25 @@ func run() -> void:
 	game.pit_view.begin(0)
 	game.music_fade.custom_step(.3)
 	check(game.playing_song=="arena" and is_equal_approx(game.music.volume_db,-16),"arena")
+	# Exercise mixing independently of the postgame unlock or live animation.
+	var prior=game.clips.get("lfram")
+	game.clips.lfram=game.clips.bell
+	var alert:AudioStreamPlayer=game.voices[0]
+	alert.stream=game.clips.lfram
+	alert.play()
+	game.reduced=false
+	check(game.effect_db("smash")==-5 and game.effect_db("lfram")==-4,"normal combat levels")
+	game.reduced=true
+	check(game.effect_db("lfram")==-1 and game.effect_db("smash")==-15,"overlapping warning")
+	check(game.effect_db("crash")==-4,"KO level")
+	game.set_screen("pit_pause")
+	check(game.effect_db("toggle")==-5.5,"pause ignores warnings")
+	alert.stop()
+	if prior: game.clips.lfram=prior
+	else: game.clips.erase("lfram")
+	game.set_screen("arena")
+	check(game.effect_db("smash")==-5,"warning finished")
+	game.reduced=false
 	game.set_screen("pit_pause")
 	game.music_fade.custom_step(.3)
 	check(is_equal_approx(game.music.volume_db,-21),"pause level")
@@ -83,6 +102,23 @@ func run() -> void:
 	check(game.music.stream.loop_end==661499,"station loop including the final interpolation guard")
 	for i in 6: check(game.clips.has("roll%d"%i),"crew call %d"%i)
 	check(game.clips.has("homesix"),"return whistle")
+	game.set_screen("terminus")
+	game.music_fade.custom_step(.3)
+	check(game.playing_song=="terminus" and is_equal_approx(game.music.volume_db,-21),"last freight score")
+	check(game.music.stream.loop_end==1058399,"terminal loop interpolation guard")
+	for name in game.RAIL_WARNINGS:
+		check(game.clips.has(name),"missing warning "+name)
+	var original=game.pit_view.pit
+	var rival=preload("res://last_freight_pit.gd").new()
+	check(rival.begin(0,[0,0,0,0],1,0),"temporary non-paying roster")
+	game.pit_view.pit=rival
+	for mode in ["arena","pit_pause","replay","pit_result"]:
+		game.set_screen(mode)
+		game.music_fade.custom_step(.3)
+		check(game.playing_song=="terminus","same song through "+mode)
+	game.pit_view.pit=original
+	game.set_screen("arena")
+	check(game.playing_song=="arena","back to regular spotlights")
 	await create_timer(.15).timeout
 	for player in game.loops.values(): player.stop()
 	game.free()

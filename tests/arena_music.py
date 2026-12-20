@@ -2,6 +2,9 @@
 
 Run with Python, NumPy and SciPy. Every voice is synthesized directly here.
 The 20 bars at 150 BPM loop on a 32 second grid, 8820 samples per quarter.
+Refresh the lossless browser copy after any score change:
+    ffmpeg -nostdin -y -i CutForParts/audio/arena.wav -c:a flac -compression_level 8 \
+        -map_metadata -1 -fflags +bitexact -flags:a +bitexact web/music/arena.flac
 """
 from pathlib import Path
 import wave
