@@ -2,16 +2,20 @@
 
 The first release candidate is a self-contained premium game. No account, currency sales, paid rolls or timed pressure to return. The test for each feature is whether it changes the next decision in the yard, garage or pit.
 
+## Current priority
+
+Breakers and the named garage are playable. Verify whether a new player can deliberately take and fit a claw. Next build a no-stakes practice ring and a replay viewer. Then give the player a reason to use the whole yard instead of repeating one solved rival. Track defects and platform risks in KNOWN_ISSUES.md.
+
 ## 1 · Win the part you picked
 
-1. Give the player a visible choice between a quick body KO and taking a real limb. Telegraph the trade in lost damage and the benefit in power or guard. Show wear, separation and the disabled opponent.
-2. Settle a bout once. Restore a first copy for the permanent collection, keep a duplicate at its actual condition and offer a named buyer's quote. Let players see the net return from repair before spending.
-3. Prove this with a first-cup route in both engines, on a migrated profile and with no rewards after a loss. Cover paused and repeated inputs, motion sensitivity, controller navigation, reloads and corrupt saves.
+1. **Implemented.** Give the player a visible choice between a quick body KO and taking a real limb. Telegraph the trade in lost damage and the benefit in power or guard. Show wear, separation and the disabled opponent.
+2. **Implemented.** Settle a bout once. Restore a first copy for the permanent collection, keep a duplicate at its actual condition and offer a named buyer's quote. Let players see the net return from repair before spending.
+3. **Automated checks pass.** Prove this with a first-cup route in both engines, on a migrated profile and with no rewards after a loss. Cover paused and repeated inputs, motion sensitivity, controller navigation, reloads and corrupt saves.
 4. Check that an unfamiliar player can discover targeting and deliberately equip Ratchet's claw without reading the manual. Preserve a fast path for veterans. Record footage of one choice paying off across modes.
 
 ## 2 · Give each build a job
 
-- Save distinct named fighters with reversible paint and instant previews. Show changes before mounting and enforce the tournament lock. Compare combinations against real rivals.
+- **Implemented.** Save distinct named fighters with reversible paint and instant previews. Show changes before mounting and enforce the tournament lock. Compare combinations against real rivals.
 - Add differentiated equipment traits and support builds that can win through control or attrition. Measure dominant choices across the entire fleet. Split motor, chassis, legs and tools when their silhouette, power draw and speed create visible tradeoffs.
 - Offer a practice ring without payouts. Compare the current turn system with a timing prototype and an optional hybrid under identical encounters. Test with slow-input players. Keep untimed play intact.
 

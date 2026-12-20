@@ -19,3 +19,13 @@ The street offers two routes. A salvage job teaches how to cut and catch. A gara
 ## Technical direction
 
 Godot owns the desktop presentation. The offline canvas edition is a second client for quick testing. Keep the 120 Hz rig, atomic pit turns and the yard ledger independent of animation. Balance lives in shared JSON. New rules need deterministic traces in both clients. Separate presentation modules at natural boundaries instead of replacing the existing renderer.
+
+## Fight to fit
+
+Aim can change before every exchange. Body ends a dangerous bout faster. Arm reduction changes the cost of the opponent's attack, while claw reduction changes the value of every later hit. The player decides whether to spend Overdrive on the joint and accept a worse item, or counter for longer and preserve condition. A silhouette, a durability number, a warning label and a sound all communicate the break. The first copy always belongs to the collection. Only duplicates go on the counter at Patch's shop.
+
+The garage stores three independent identities alongside the current machine. Paint follows the fighter through the cage and stays off the opposing machine and the unpainted loot. A preset can never bypass a locked tournament or supply a part the current profile does not own. Names, artwork and previews should let viewers recognize a player's individual fighter in a short clip.
+
+## Evaluation
+
+The simplest repeatable route to victory remains too effective. Keep an accessible, untimed entry. Give experienced players a reason to inspect a rival's tells, bring a specific loadout and return for a better finish. The current trial uses three response windows. See COMBAT_LAB.md for the experiment and its limits. Preserve a no-stakes place to experiment before adding pressure.

@@ -10,6 +10,10 @@ Extract the whole zip. Start CutForParts.exe on Windows or CutForParts.x86_64 on
 4. Defeat Iron Ox to collect $1,200. Return to the garage, choose Claw and fit Viper. Try it on the next rival. S opens Spares. Select a spare with the arrows. R repairs, S sells and Escape goes back. Your permanent collection is safe.
 5. Take the purse to the yard. Try the $750 conveyor at Expand, hunt Crownjaw in the Night Market or start the Iron Valley campaign. On your first job, cut joint 4 and immediately pull left.
 
+## Save your favorite fighter
+
+Press **B** between tournaments in the garage. Pick a finish with left or right, rename with **N**, then choose a bay with **1–3**. **S** stores the current setup. **Enter** loads the selected setup. Replacing a fighter asks first. Keep the name blank for an automatic ring name. On a native controller press **Y** from the garage for Builds and **Y** again for the on-screen keyboard.
+
 ## Controls
 
 | Action | Key |

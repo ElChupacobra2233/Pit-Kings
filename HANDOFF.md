@@ -1,23 +1,23 @@
 # Pit Kings development handoff
 
-## Current baseline
+Work on `dev/breakers`. The archived baseline is `e002d5b` (0.5.0). Keep generated packages, profiles, editor settings and capture output out of Git. The project owner has requested that the existing public visibility stay unchanged. No merge, release or expenditure is authorized.
 
-Version 0.5.0 is a single-player prototype with an 18-job campaign, randomized Overdrive salvage, three bosses, three rival owners, six prototype designs and a four-slot garage. Seven component families make 28 collectible parts. Three tournament cups have three opponents each. The same game rules run in Godot and the browser.
+Read [AGENTS.md](AGENTS.md) and [README.md](README.md). Check [NEXT_SESSION.md](NEXT_SESSION.md) for the active milestone, [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) for recovery points and [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for risks. Run `sh scripts/verify.sh --web` and inspect the current branch before editing. Full verification requires Godot 4.8 and @napi-rs/canvas 0.1.100. Run `sh scripts/verify.sh --full` after integration. Use an isolated profile when launching the actual game.
 
-Build with `python3 web/build.py`. Open the generated HTML offline. Press G from the yard, fit the Viper head and Mammoth arms, then enter Scrapyard. The first opponent opens with Smash. Jab interrupts it. Guard counters Jab and Smash breaks Guard. Overdrive consumes three charges.
+## Playable loop
 
-On the baseline the suites exercise 2,084 salvage simulation schedules and compare 21,609 fight outcomes. The inventory test earns all 28 components in one playthrough. The tests use automated inputs. Real browser testing and physical device testing are useful next steps.
+Press G from the yard to enter the pit garage. The original 18-job campaign, generated Overdrive boards, three hunts, three rivals, six designs, 28 components and three tournament cups remain playable. [PLAY.md](PLAY.md) has a tested starter route from Tin Lizzy’s arm to Ratchet’s claw, the cup purse and a refit.
 
-## Proposed next milestone • Damage and salvage
+- 0.6 links arena damage to actual equipment. A victory recovers the broken component. The first copy becomes a permanent unlock. A serialised spare has its own condition, price and repair fee. See [ECONOMY_BALANCE.md](ECONOMY_BALANCE.md).
+- 0.7 adds the nameplate, paint booth and three independent garage builds. The tournament lock applies to the entire active configuration. It also replaces the foundry with a reproducible illustration and fixes ending, keyboard and focus bugs.
+- Desktop profiles live in `user://scrapyard6.cfg` with a rolling backup. Browser saves use `cut_iron_06` and `cut_iron_06_bak`. Versions 2–5 are migration sources. The profile schema and game version can differ. New optional fields must load with safe defaults. Keep the previous files intact.
 
-The previous build stops at the knockout. A proposed next playtest lets a player knock a component off a rival, take it back to the garage, fit it and sell damaged spares to a scrapyard owner. This proposal is a starting point for the next task. Version 0.5.0 has no damage or resale mechanics yet.
+## Architecture
 
-When the task requests this milestone, build and verify the following in small playable steps.
+Godot is the primary game. `main.gd` owns navigation, save I/O, the salvage board and street. `pit_view.gd` owns tournament flow and delegates to the roster, resale desk and wreckage drawing modules. The browser client renders the same rules through a separate canvas implementation. `web/build.py` packages all local assets, scripts and shared data into one HTML file. Each new JS file needs exactly one matching placeholder in `web/page.html`.
 
-1. **Combat.** Add readable damage to a detachable arm or claw. Make a deliberate move affect breakage. Show damage and detachment in the arena, with a clear tactical consequence. Keep fights winnable and give reduced-motion players an equivalent cue.
-2. **Recovery.** On a win, offer the actual dislodged part, retaining its slot, family and condition. Distinguish a new permanent unlock from a spare. Prevent duplicate rewards after a retry, reload or rapid clicks.
-3. **Garage and trade.** Support fitting recovered parts and selling spare damaged equipment for in-game cash to named rival owners. Display the quote before sale. Never strand the player without a usable robot or silently remove a permanent unlock. Respect the locked build during a tournament.
-4. **Persistence.** Add backward-compatible migration, including a v0.5 profile with a tournament in progress. Keep the campaign, wallet, blueprints, installed upgrades, trophies and older saves intact.
-5. **Verification.** Exercise a full fight, recovery, fitting, sale and reload in both implementations. Cover a loss, no drop, duplicate settlement and unavailable inventory. Inspect portrait and landscape screens. Run the baseline suites and new tests and leave a reviewable branch with a concise playtest guide.
+Keep economic mutations in Yard. Keep Rig simulation fixed at 120 ticks per second. Pit actions resolve atomically and only approved results can advance a tournament. Visual effects consume those results. Test saves at transaction boundaries, including rapid input, withdrawal, losses, stale saves and interrupted writes. The Livery export plugin supplies the original fighter SVG paths for repainting in release builds.
 
-For a long task, record completed steps, the next action and exact verification results in a short progress file on the working branch. After a restart, inspect the branch and rerun the last check before continuing. Continue through test failures and routine implementation choices. If a dependency is unavailable, do the remaining independent work and document the unverified portion.
+## Evidence and limits
+
+[PLAYTEST_RESULTS.md](PLAYTEST_RESULTS.md) separates scripted runs, headless parity checks and actual graphical tests. [MARKET_RESEARCH.md](MARKET_RESEARCH.md) and [COMBAT_LAB.md](COMBAT_LAB.md) explain the evidence behind the game direction. A scripted test can catch regressions. It cannot confirm that a new player understands aiming or would pay for the game.

@@ -1,12 +1,12 @@
 # Cut for Parts • Pit Kings
 
-**Playtest 0.5.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
+**Playtest 0.7.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
 
 There’s a freight elevator under Patch’s workshop. Every night it carries a dozen loads of scrap down to the cage. Tonight your best salvage is going down on two feet.
 
 ## Play now
 
-This checkout includes editable source for the Godot and browser versions. See [HANDOFF.md](HANDOFF.md) for the project state and the proposed next milestone.
+This checkout includes editable source for the Godot and browser versions. Start with the [quick play guide](PLAY.md). See [HANDOFF.md](HANDOFF.md) for the current state and [ROADMAP.md](ROADMAP.md) for priorities.
 
 Run these commands from the project root with Python 3 and Node.js installed. The first checks the game in a temporary copy. The second creates the playable file.
 
@@ -21,7 +21,7 @@ From the yard select **Pit Garage** or press **G**. Try a Viper head and a Mammo
 
 ## Build a fighter
 
-Each new profile starts with a complete Miner, a spare Viper head and a Mammoth arm. Four interchangeable slots and seven families give 28 collectible components and 2,401 possible builds. The motor determines the torso and legs. Each arm or claw supplies a matching pair. The head and claws set the fighter’s ring name.
+Each new profile starts with a complete Miner, a spare Viper head and a Mammoth arm. Four interchangeable slots and seven families give 28 collectible components and 2,401 possible builds. The motor determines the torso and legs. Each arm or claw supplies a matching pair. The head and claws set the default ring name.
 
 1. Win a salvage job, an Overdrive shift, a boss hunt or a rival duel. Your garage keeps each new component that reached a bin. This includes auto-rescued drops and both pieces of a joined arm and claw in the campaign. Losing a shift adds nothing.
 2. You still get the full salvage payout. Installing a part is free and keeps the previous part in your collection. For another chance at a specific piece, replay its machine. A part lost to the shredder cannot be fitted.
@@ -29,6 +29,12 @@ Each new profile starts with a complete Miner, a spare Viper head and a Mammoth 
 4. Choose a locked part to check where to find it. Miner parts come with your starter frame. Mammoth and Atlas parts appear in campaign jobs 4–9 and 10–18 respectively. Regular Overdrive rigs and rival machines mix the first four families, including Viper. The remaining three families come from the matching boss hunts.
 
 For a first boss build, hunt Crownjaw. Cut 2, 5 and 4 in order, letting each piece land before the next cut. Open the garage after the win and fit the Crownjaw motor and arm. For more parts per hunt, upgrade the cutting laser and the automatic sorter. Prototype gear affects salvage only. It cannot fight for you.
+
+### Name it and keep it
+
+Press **B** in the garage between tournaments. Press **N** to name the fighter. Use up to 14 letters A–Z, digits, spaces or hyphens. A blank name restores automatic naming. Left and right change paint. Choose bay 1, 2 or 3, then **S** to save the whole fighter or **Enter** to load one. Check the stat differences before loading. Paint and naming are free. Paint changes only the enamel on your machine.
+
+In Godot, Y opens Builds from the garage. On the Builds screen use Y for the virtual keyboard, X to store and the shoulder buttons for paint. On the virtual keyboard the D-pad moves, A types, X deletes, Start accepts and B cancels.
 
 ## Enter the underground circuit
 
@@ -48,6 +54,10 @@ Read the incoming move, then choose a counter. Each successful counter earns two
 | 2 | Smash | Break through Guard. |
 | 3 | Guard | Parry a Jab and strike back. |
 | 4 | Overdrive | Spend three charges to strike through any defense and take no damage. |
+
+**Call your shot.** T cycles Body → Arm → Claw. Click a target or the rival’s limb, or use the controller shoulders. Body shots go straight to HP. Target a limb and up to half the hit goes into its joint. Break the arm to cut power by 6 or the claw to cut guard by 4 from the next exchange. One limb per bout. Clean counters preserve its value. Overdrive does more damage to the part.
+
+**Bring it home.** Win to keep the separated part. Patch restores the first of each model for free. Duplicates carry condition and a serial into Spares. After the cup use **S** in the garage to inspect up to 24 spares. Compare the as-is quote to the profit after repair. **R** repairs, **S** sells and the arrows browse. Your permanent collection is safe. A full bin leaves duplicates behind. [Balance tables](ECONOMY_BALANCE.md) explain costs and buyer prices.
 
 A cup win pays the full purse once and unlocks the next bracket. You can re-enter for another trophy and purse. Losing or withdrawing ends that run. All parts, prizes and earlier trophies stay yours. A stock Miner can beat the first two cups. The Main Event takes upgrades. Try a mix of Atlas and Viper components if you're avoiding the boss hunts.
 
@@ -135,7 +145,7 @@ In the Godot yard, use the controller D-pad to walk, A to enter, Start for Overd
 
 ## Saves
 
-The game saves progress automatically between shifts. The browser uses local storage under `cut_iron_05` and checks for `cut_iron_04`, `cut_iron_03` and `cut_iron_02` in that order on first launch. The browser must make the same storage available to both files. A different filename or local file policy may give this version separate storage. Private browsing and blocked storage can prevent saves. The Godot version uses `user://scrapyard5.cfg` and can import the earlier 4, 3 and 2 profiles in the same profile. An import leaves the old save intact. Browser and Godot profiles are separate. In-flight parts reset when reopening. Cup progress saves between bouts. An unfinished fight restarts at the beginning of that bout. A loss or victory is recorded when the final move resolves.
+The game saves progress automatically between shifts. The browser uses local storage under `cut_iron_06` with a `cut_iron_06_bak` backup and checks for `cut_iron_05`, `cut_iron_04`, `cut_iron_03` and `cut_iron_02` in that order on first launch. The browser must make the same storage available to both files. A different filename or local file policy may give this version separate storage. Private browsing and blocked storage can prevent saves. The Godot version uses `user://scrapyard6.cfg` and a rolling `.bak` copy and can import versions 5, 4, 3 and 2. An import leaves the old save intact. Browser and Godot profiles are separate. In-flight parts reset when reopening. Cup progress saves between bouts. An unfinished fight restarts at the beginning of that bout. A loss or victory is recorded when the final move resolves. Keep one copy of the game open per profile. If another instance has written a newer save, the stale copy warns you and stops overwriting it. When all available saves are damaged the game can still run in memory.
 
 Older versions did not log the exact pieces that landed in each bin. When importing, the garage credits guaranteed campaign targets and defeated boss cores alongside the starter kit. Optional parts can be recovered by replaying the machines.
 
@@ -156,11 +166,17 @@ The included Windows Desktop x86-64 preset needs Godot 4.8 Windows export templa
 godot --headless --path CutForParts --export-release "Windows Desktop" ../build/CutForParts.exe
 ```
 
-This playtest package has no Windows executable, Steamworks integration, cloud saves, online services or store submission.
+With matching Linux and Windows templates, build both unsigned desktop packages and the offline HTML with this command. Supply the matching Godot LICENSE.txt, COPYRIGHT.txt and AUTHORS.md in one directory. Omit the licenses argument for HTML only.
+
+```sh
+python3 scripts/package.py --desktop-licenses /path/to/godot-notices --out build/playtest
+```
+
+Each desktop archive contains the executable with embedded data, a play guide and license notices. Keep the Livery editor plugin enabled. It includes 35 original fighter SVGs for run-time paint changes. The project has no Steamworks integration, cloud saves or online services.
 
 ## Development and verification
 
-**CutForParts/orders.json** describes the layouts, goals and story. **CutForParts/economy.json** contains contracts, designs, costs, benefits and relic values. **CutForParts/pit.json** sets fighter bonuses, move messages, rival patterns, difficulty and purses. The renderers share these files, fonts, graphics and audio. Update both implementations of any changed rule in **rig.gd** and **web/rig.js** for physics or **yard.gd** and **web/yard.js** for progression and shop rules. Fight rules live in **pit.gd** and **web/pit.js**. The presentation code lives in **main.gd**, **pit_view.gd**, **web/game.js**, **web/overdrive.js**, **web/garage.js** and **web/night.js**.
+**CutForParts/orders.json** describes the layouts, goals and story. **CutForParts/economy.json** contains contracts, designs, costs, benefits and relic values. **CutForParts/pit.json** sets fighter bonuses, move messages, rival patterns, difficulty and purses. The renderers share these files, fonts, graphics and audio. Update both implementations of any changed rule in **rig.gd** and **web/rig.js** for physics or **yard.gd** and **web/yard.js** for progression and shop rules. Fight rules live in **pit.gd** and **web/pit.js**. The garage uses **builds_view.gd**, **enamel.gd**, **web/builds.js** and **spares_view.gd** for builds, paint and pricing. The remaining presentation code lives in **main.gd**, **pit_view.gd**, **web/game.js**, **web/overdrive.js**, **web/garage.js** and **web/night.js**.
 
 For the full isolated suite, use Python 3, Node.js, Godot 4.8 on PATH as `godot`, and the software canvas module. The game itself has no npm dependency.
 
@@ -180,6 +196,11 @@ node tests/battle.cjs
 node tests/market.cjs
 node tests/pit.cjs
 node tests/garage.cjs
+node tests/sever.cjs
+node tests/trade.cjs
+node tests/profiles.cjs
+node tests/builds.cjs
+node tests/yard_controls.cjs
 godot --headless --path CutForParts --script ../tests/native_game_test.gd
 godot --headless --path CutForParts --export-pack "Windows Desktop" ../build/CutForParts.pck
 ```
@@ -188,8 +209,10 @@ The parity suite checks one winning route per job with starter equipment and com
 
 For software-rendered layout and interface tests, install `@napi-rs/canvas` (tested with 0.1.100) in Node.js. Run `node tests/preview.cjs` to exercise both layouts and write screenshots to the tests directory. This harness simulates a browser environment. For the gameplay montage, run `bash tests/record.sh` with FFmpeg installed. It records the game at 30 fps, plays intervening jobs and bouts off-camera in one profile, and mixes the 32-second Scrap Circuit theme and sound effects against recorded events.
 
-These tests do not cover live web browsers, physical phones, native display drivers, speakers, actual controllers or a Windows build.
+For real browser playthroughs install Playwright for Python and Node and use Chromium. After building the HTML, run `python3 tests/browser_playtest.py --shots build/playtest-shots` and `node tests/builds_ui.cjs --shots`. For native footage use `bash scripts/showcase.sh --check` to rehearse or `bash scripts/showcase.sh` to encode the game at 1080p30 with FFmpeg, NumPy and SciPy. The script needs a graphical display or Xvfb. See [test results](PLAYTEST_RESULTS.md) for the distinction between emulated and physical devices.
+
+The optional [combat lab](COMBAT_LAB.md) compares untimed, hybrid and real-time response windows on a separate, save-free build.
 
 ## Credits
 
-The factory backdrop is AI-generated concept art made for this project. The worker, industrial street, modular robots, arena, garage, fighting machines, bosses, blueprints, portraits, gear, relics and town are original vector art. The generator scripts are **tests/robot_art.cjs**, **tests/heavy_art.cjs**, **tests/items.cjs**, **tests/viper_art.cjs**, **tests/worker.cjs**, **tests/lot.cjs**, **tests/boss_art.cjs**, **tests/owners.cjs**, **tests/night_art.cjs**, **tests/pit_art.cjs**, **tests/fighter_art.cjs** and **tests/village.cjs**. The original soundtrack and effects are synthesized with **tests/iron_music.py**, **tests/rush_music.py**, **tests/titans_music.py**, **tests/arena_music.py** and **tests/synthesize_audio.py** using NumPy and SciPy. Barlow Condensed and DM Sans are distributed under the SIL Open Font License. The license files accompany the fonts in the art folder and are embedded in the HTML.
+The foundry is original procedural artwork. Recreate it with `node tests/foundry_art.cjs build/foundry.png` using the pinned canvas version above. The worker, industrial street, modular robots, arena, garage, fighting machines, bosses, blueprints, portraits, gear, relics and town are original vector art. The generator scripts are **tests/robot_art.cjs**, **tests/heavy_art.cjs**, **tests/items.cjs**, **tests/viper_art.cjs**, **tests/worker.cjs**, **tests/lot.cjs**, **tests/boss_art.cjs**, **tests/owners.cjs**, **tests/night_art.cjs**, **tests/pit_art.cjs**, **tests/fighter_art.cjs** and **tests/village.cjs**. The original soundtrack and effects are synthesized with **tests/iron_music.py**, **tests/rush_music.py**, **tests/titans_music.py**, **tests/arena_music.py** **tests/synthesize_audio.py** and **tests/breaker_audio.py** using NumPy and SciPy. Barlow Condensed and DM Sans are distributed under the SIL Open Font License. The license files accompany the fonts in the art folder and are embedded in the HTML.

@@ -1,6 +1,6 @@
 # Working on Pit Kings
 
-This repository contains the editable Cut for Parts game. The last tested version is 0.5.0, Pit Kings. For a handoff, read HANDOFF.md and README.md. The active user request determines the scope.
+This repository contains the editable Cut for Parts game. Check PLAYTEST_RESULTS.md for the latest verified versions. For a handoff, read HANDOFF.md and README.md. The active user request determines the scope.
 
 ## Get oriented
 
@@ -17,6 +17,7 @@ This repository contains the editable Cut for Parts game. The last tested versio
 | Inventory, payouts, saves and tournament progress | CutForParts/yard.gd | web/yard.js |
 | Turn resolution | CutForParts/pit.gd | web/pit.js |
 | Assembly and combat presentation | CutForParts/pit_view.gd | web/garage.js |
+| Garage roster and paint | CutForParts/builds_view.gd, enamel.gd, addons/livery | web/builds.js |
 | Startup and menus | CutForParts/main.gd | web/game.js, web/night.js, web/overdrive.js |
 | Balance and story data | CutForParts/orders.json, economy.json and pit.json | Same sources, embedded at build time |
 
