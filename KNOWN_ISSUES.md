@@ -10,7 +10,7 @@
 
 ## Platform and presentation
 
-- Saves are local and separate by client. File-based browser storage depends on the host and origin. Moving the HTML may make progress appear absent. Keep the old file. A rolling backup can recover the previous valid snapshot, including an earlier bout if the latest save was damaged. Interrupted shifts and incomplete bouts restart.
+- Autosaves are local. Use Options to download a portable copy before moving the game. The import retains one undo. Opening a file locally depends on download settings and host file pickers. File-based browser storage depends on the host and origin. If the old build predates the Journal, preserve the old file and keep access to its storage origin. A rolling backup can recover the previous valid snapshot, including an earlier bout if the latest save was damaged. Interrupted shifts and incomplete bouts restart.
 - Native presentation uses a fixed landscape canvas. Check on small displays. Browser portrait testing so far uses emulated devices. Physical controllers, touch, native Windows, handhelds, high-DPI, color vision deficiencies and screen readers need human checks.
 - Fighter names support 14 Latin letters, digits, spaces and hyphens. Font coverage, localization and text scaling remain open. Timing lab results are synthetic. There has been no controlled external player study.
 - The Windows executable is unsigned. Wine tests do not establish Windows compatibility. Software rendering is useful for repeatable QA and does not demonstrate target GPU frame rates. No cloud sync, Steamworks, store publication, achievements, installer, crash reporting or storefront metadata.

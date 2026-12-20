@@ -24,3 +24,6 @@ __pycache__/
 /tests/audio.json
 /tests/profile*/
 /tests/verify-*/
+
+# Player-chosen transfer files
+*.pitking.json

@@ -165,6 +165,8 @@ godot_check film --path CutForParts --script ../tests/film_ui.gd
 cat film.log
 godot_check belts --path CutForParts --script ../tests/belts_ui.gd
 cat belts.log
+godot_check office --path CutForParts --script ../tests/office_ui.gd
+cat office.log
 godot_check pack --path CutForParts --export-pack 'Windows Desktop' "$work/build/CutForParts.pck"
 test -s build/CutForParts.pck
 godot_check launch --main-pack "$work/build/CutForParts.pck" --quit-after 5
@@ -176,6 +178,8 @@ godot_check packed_film --main-pack "$work/build/CutForParts.pck" --script "$wor
 cat packed_film.log
 godot_check packed_belts --main-pack "$work/build/CutForParts.pck" --script "$work/tests/belts_ui.gd"
 cat packed_belts.log
+godot_check packed_office --main-pack "$work/build/CutForParts.pck" --script "$work/tests/office_ui.gd"
+cat packed_office.log
 node tests/transfer.cjs --pack "$work/build/CutForParts.pck"
 node tests/preview.cjs
 echo 'Full checks passed. The temporary web build, screenshots, profile and Godot pack will be removed.'

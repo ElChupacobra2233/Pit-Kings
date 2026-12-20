@@ -41,3 +41,9 @@ Keep one rolling fight and one deliberate favorite. A knockout shortcut returns 
 Mara wants intact arms and barely scratched fighters. Otis runs a seven-turn shift with no boss gear. Vera wants a finish that brings down the lights. Each owner backs one cup and offers a three-stamp belt. The player can inspect a locked belt, see how many qualifying parts are installed and retry a ruined cut immediately. Sponsor matches use the ordinary move rules. A stamp persists, a duplicate stays a duplicate, and the exhibition never changes the tournament ledger.
 
 After a cup, its sponsor posts a bounty in the yard. Play a rival duel for the bonus on a new layout. Losing keeps the offer. This gives a champion a reason to work with the cutters again, without making another tournament mandatory for ordinary salvage.
+
+## The yard journal
+
+Offer one useful decision from the live profile. An unfinished cup takes priority. A missed claw is another opportunity to target Ratchet. The first job introduces a pulse and reminds the player to use the remaining cuts. A fitting lead opens a preview. The player must still choose what to install. Veterans keep direct access to each station.
+
+A desktop demo and a browser playtest can share one career by explicit transfer. The comparison shows what the player is about to lose and defaults to keeping it. An import keeps device preferences, preserves one undo slot and carries forward finished results. The player can resume between fights without buying another copy of a part.

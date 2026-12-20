@@ -842,9 +842,13 @@ function draw(){
  else if(shape==='night')nightDraw()
  else{
   if(street)streetDraw();else{board();panel()}
-  if(shape){buttons=[];dialog()}
+  if(shape){
+   buttons=[]
+   if(shape==='office')officeDraw()
+   else dialog()
+  }
  }
- if((!storageOK||saveRecovered&&clock<9)&&(shape||!street)){
+ if(shape!=='office'&&(!storageOK||saveRecovered&&clock<9)&&(shape||!street)){
   const y=mobile?126:108
   rect(w/2-345,y,690,44,K,storageOK?C:R,2,6)
   label(storageOK?'Recovered a previous save.':'Saving unavailable. Keep this session open.',w/2,y+22,mobile?29:21,W,'center','Ui',665)
@@ -898,6 +902,7 @@ function act(id){
   ann('Motion '+(reduced?'reduced':'full')+(motionPreference===null?' from system preferences':''))
   fx('toggle')
  }
+ else if(shape==='office')officeAction(id)
  else if(inPit())pitAction(id)
  else if(id==='garage')openGarage()
  else if(shape==='loot'){
@@ -965,6 +970,7 @@ canvas.addEventListener('pointerleave',()=>focus='')
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
  let k=e.key.toLowerCase()
+ if(shape==='office'){e.preventDefault();officeKey(k,e.shiftKey);return}
  if(k==='f2'&&shape!=='arena'){e.preventDefault();act('motion');return}
  if(inPit()){e.preventDefault();pitKey(k);return}
  if((shape==='yard'||shape==='build')&&yardKey(k,e.shiftKey)){e.preventDefault();return}
@@ -978,6 +984,7 @@ window.addEventListener('keydown',e=>{
   return
  }
  if(street&&!shape){
+  if(k==='i'){e.preventDefault();act('office');return}
   if(k==='o'||k==='c'){e.preventDefault();act(k==='o'?'playrush':'campaign');return}
   if(k==='escape'){e.preventDefault();halt();return}
   if(streetKeys.includes(k)){e.preventDefault();unlockAudio();walk.to=null;walk.keys.add(k);return}

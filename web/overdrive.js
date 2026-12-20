@@ -61,6 +61,7 @@ function walkClick(e){
  walk.to={x:cap((e.clientX-r.left)*w/r.width+camera(),58,1302),y:cap(y,520,680)}
 }
 function streetAction(id){
+ if(id==='office')openOffice()
  if(/^stop[0-3]$/.test(id))walkTo(+id[4])
  if(id==='interact')enterStation(atStation())
  if(id==='campaign')go(career)
@@ -135,7 +136,8 @@ function streetDraw(){
  ctx.restore()
  if(mobile){
   rect(0,0,w,dy+78,grad(0,dy+78,'#102a42','#07182d','#0c243d'))
-  logo(30,66,true);tool('audio',722,27,84);tool('help',842,27,84)
+  logo(30,66,true);button('office',523,21,182,96,'JOURNAL',B,36)
+  tool('audio',722,27,84);tool('help',842,27,84)
   big('P I T   K I N G S',33,145,35,pink);embossedAmount(922,146,'$'+yard.cash,G,'right',54)
   rect(25,192,910,3,'#29435b')
   big('YARD  '+yard.expansion+'/3',30,246,37,S)
@@ -152,10 +154,14 @@ function streetDraw(){
   rect(0,0,1360,106,grad(0,106,'#071327','#112b44','#071623'));rect(0,103,1360,3,'#50718b')
   ctx.save();ctx.translate(26,48);ctx.scale(.635,.635);logo(0,0,true);ctx.restore()
   big('P I T   K I N G S',29,86,19,pink)
-  for(let [x,desc,v,col] of [[433,'YARD LEVEL',yard.expansion+' / 3',W],[641,'WIN STREAK',(yard.rank-1)+'',C],[823,'JACKPOTS',yard.pots+'',G],[1063,'WALLET','$'+yard.cash,G]]){
-   rect(x-102,21,2,64,'#264057');label(desc,x,30,17,S,'center')
-   big(v,x,67,41,col,'center',174)
+  for(const [x,left,desc,v,col] of [[403,331,'YARD LEVEL',yard.expansion+' / 3',W],
+   [546,474,'WIN STREAK',(yard.rank-1)+'',C],[689,617,'JACKPOTS',yard.pots+'',G],[881,760,'WALLET','$'+yard.cash,G]]){
+   rect(left,21,2,64,'#264057');label(desc,x,30,17,S,'center')
+   big(v,x,67,41,col,'center',2*(x-left)-16)
   }
+  button('office',1007,23,155,60,null,B)
+  rect(1018,36,29,34,'#284560',S,2,4);big('I',1033,53,24,W,'center')
+  big('JOURNAL',1104,53,29,W,'center',99)
   tool('audio',1179,23,60);tool('help',1262,23,60)
   rect(0,704,1360,96,grad(704,800,'#102b44','#081628'))
   rect(0,704,1360,3,'#375977')

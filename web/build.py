@@ -37,7 +37,7 @@ def build():
 
     html = (here / 'page.html').read_text(encoding='utf-8')
     values = {'assets': json.dumps(assets)}
-    for key, name in [('pitdata', 'pit'), ('orders', 'orders'), ('economy', 'economy')]:
+    for key, name in [('pitdata', 'pit'), ('orders', 'orders'), ('economy', 'economy'), ('journaldata', 'journal')]:
         values[key] = (src / f'{name}.json').read_text(encoding='utf-8')
     for font in ('display', 'ui'):
         values[font] = enc(src / 'art' / f'{font}.ttf')

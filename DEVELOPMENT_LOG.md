@@ -35,3 +35,9 @@
 - `54cf35f` adds the original Night Shift score, music fades and on-demand browser audio. Two lossless tracks fit in a smaller download than the previous raw audio.
 - `eecec85` adds the challenge rules and three original illustrated belts. Every stamp is verified from a live fight before saving. `f593142` shares pointer tests across a draw and lets idle menus sleep. `6c196d7` flushes dry capture frames and corrects the Iron Ox film in the browser recording.
 - `e767790` adds the Championship screens, eligibility previews, goal-specific retry, next-rival action, case and trial results. The 0.9.0 browser file and unsigned Linux and Windows archives were built from this commit.
+
+## 2026-12-20 · 0.10.0 · Shift Log
+
+- `afab5a0` includes both portable readers, the undo write path and the browser bundle hook. Rebuild starting here for the portable format. The preceding codec commit alone lacks its HTML include.
+- `0d6c059` precomputes the colored fighter plates at desktop export time. Zstandard reduces the on-demand work without storing the lower mip levels. Source SVGs remain available. The export now costs about 5.68 MiB more than SVG-only.
+- Added an optional journal of next steps, profile comparisons, an import confirmation that initially keeps the existing game and a separate rollback file. Retained direct yard controls, regular rolling backups, local device settings and older migration sources.

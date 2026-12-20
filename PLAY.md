@@ -2,6 +2,10 @@
 
 Extract the whole zip. Start CutForParts.exe on Windows or CutForParts.x86_64 on Linux. The desktop build is unsigned. For the offline browser edition, open the downloaded HTML in a JavaScript-enabled browser. Keep it in the same location for access to its local save.
 
+## Find your next job
+
+Press **I** in the yard, click **Journal** or press the left stick. Start First Light, cut 4 and pull left as the motor falls. Spend both remaining cuts. Press **I** at the receipt to install the relic. Return with **L** for a new lead. Enter follows a suggestion. You can also go straight to any unlocked activity.
+
 ## Take Ratchet’s claw
 
 1. Open the Pit Garage with G. You can win the first tournament with your starter. Pick Scrapyard with Q. In the browser open Tournaments first with Enter.
@@ -23,6 +27,10 @@ Press **H** after a tournament fight to see the finish. In the garage, **F** ope
 Win Scrapyard and fit at least two Miner parts for Mara’s challenge. From the garage press **F**, then **C**. Pick the Wrecker belt with **Q**, choose a rival with **1–3** and press Enter. The target starts on the arm. Use only counters until it breaks. Win with at least 75% HP. Press **R** to retry a missed trial or **N** after a stamp for the next rival. All three stamps put a belt in your garage.
 
 Winning a cup also puts a bounty on a rival at the Night Market. Scrapyard sponsors Mara, High Voltage sponsors Otis and Main Event sponsors Vera. Duel for the full haul plus the posted bonus. Each win moves that rival to a new board.
+
+## Move or back up your game
+
+In the yard press **I**, then **O** for Options. On a controller press the left stick, then the right shoulder. Choose **Export Copy** to make a portable `.pitking.json` file. On the other computer or browser choose **Import File**, compare both games, then choose **Replace Save**. This replaces all progress while keeping the destination’s sound and motion settings. **Undo Last Import** restores the game you replaced. Keep another exported copy before moving or deleting the HTML file.
 
 ## Controls
 

@@ -26,7 +26,7 @@ canvas{display:block;touch-action:none;outline:none;box-shadow:0 10px 100px #010
 </style>
 </head><body>
 <div id="load">Starting the salvage line…<noscript>Enable JavaScript in your browser to play.</noscript></div>
-<canvas id="game" tabindex="0" aria-label="Cut for Parts. Walk with WASD or the arrow keys and press E at a station. G opens the Pit Garage and N opens the Night Market. L returns to the street. Number keys 1 to 6 cut a joint. A or D pulls falling parts. Q and E flip bumpers. Press Y for the yard or H for help."></canvas>
+<canvas id="game" tabindex="0" aria-label="Cut for Parts. Walk with WASD or the arrow keys and press E at a station. I opens the Journal. G opens the Pit Garage and N opens the Night Market. L returns to the street. Number keys 1 to 6 cut a joint. A or D pulls falling parts. Q and E flip bumpers. Press Y for the yard or H for help."></canvas>
 <div id="access" role="status" aria-live="polite"></div>
 <dialog id="nameplate" aria-labelledby="ring-name">
 <form>
@@ -40,7 +40,7 @@ canvas{display:block;touch-action:none;outline:none;box-shadow:0 10px 100px #010
 </dialog>
 <script>
 'use strict';
-const ORDERS=@orders@, ECONOMY=@economy@, PITDATA=@pitdata@;
+const ORDERS=@orders@, ECONOMY=@economy@, PITDATA=@pitdata@, JOURNAL=@journaldata@;
 const asset=@assets@;
 @rig@
 @yard@
@@ -53,6 +53,9 @@ const asset=@assets@;
 @garage@
 @film@
 @belts@
+@journal@
+@office@
+@port@
 @builds@
 @spares@
 @game@

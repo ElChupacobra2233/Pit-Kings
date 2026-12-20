@@ -4,14 +4,14 @@ The first release candidate is a self-contained premium game. No account, curren
 
 ## Current priority
 
-The championships and Night Market give players a reason to change builds and modes. Prioritize first-session guidance and a durable, player-controlled transfer between offline builds. Then test build diversity against the nine opponents and pilot a working conveyor. Track defects and platform risks in KNOWN_ISSUES.md.
+The championships and Night Market give players a reason to change builds and modes. A contextual Journal and portable transfers are playable. Next connect the first job to the freight mystery, reward experimentation with a matching-parts system and pilot a working conveyor. Track defects and platform risks in KNOWN_ISSUES.md.
 
 ## 1 · Win the part you picked
 
 1. **Implemented.** Give the player a visible choice between a quick body KO and taking a real limb. Telegraph the trade in lost damage and the benefit in power or guard. Show wear, separation and the disabled opponent.
 2. **Implemented.** Settle a bout once. Restore a first copy for the permanent collection, keep a duplicate at its actual condition and offer a named buyer's quote. Let players see the net return from repair before spending.
 3. **Automated checks pass.** Prove this with a first-cup route in both engines, on a migrated profile and with no rewards after a loss. Cover paused and repeated inputs, motion sensitivity, controller navigation, reloads and corrupt saves.
-4. Check that an unfamiliar player can discover targeting and deliberately equip Ratchet's claw without reading the manual. Preserve a fast path for veterans. Record footage of one choice paying off across modes.
+4. **Guided route available.** Check that an unfamiliar player can discover targeting and deliberately equip Ratchet's claw without reading the manual. Preserve a fast path for veterans. Record footage of one choice paying off across modes.
 
 ## 2 · Give each build a job
 

@@ -1,6 +1,6 @@
 # Cut for Parts • Pit Kings
 
-**Playtest 0.9.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
+**Playtest 0.10.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
 
 There’s a freight elevator under Patch’s workshop. Every night it carries a dozen loads of scrap down to the cage. Tonight your best salvage is going down on two feet.
 
@@ -18,6 +18,10 @@ python3 web/build.py
 Open **Cut_for_Parts_Pit_Kings.html** in a modern desktop browser with JavaScript enabled. All art, fonts, music and code are included. You can play offline. The browser version also has a portrait layout. Some mobile file viewers don't run scripts and may stay on the loading screen.
 
 From the yard select **Pit Garage** or press **G**. Try a Viper head and a Mammoth arm on your starter robot. You’ve built Fang Jack. Open **Tournaments** and enter **Scrapyard**. In Godot the three cups appear right inside the garage.
+
+## Follow a lead
+
+Press **I** in the yard or select **Journal**. In Godot click the left stick. The top card shows one useful next action and the four counts track jobs, town buildings, equipment and belts. Select it to go there. For example, start First Light, cut 4, pull left and use the remaining cuts. After the receipt, return to the yard with **L** and check what the journal suggests. A live cup takes priority, including on a transferred save. The journal never changes your equipment without an explicit selection.
 
 ## Build a fighter
 
@@ -166,9 +170,17 @@ In the Godot yard, use the controller D-pad to walk, A to enter, Start for Overd
 
 ## Saves
 
-The game saves progress automatically between shifts. The browser uses local storage under `cut_iron_06` with a `cut_iron_06_bak` backup and checks for `cut_iron_05`, `cut_iron_04`, `cut_iron_03` and `cut_iron_02` in that order on first launch. The browser must make the same storage available to both files. A different filename or local file policy may give this version separate storage. Private browsing and blocked storage can prevent saves. The Godot version uses `user://scrapyard6.cfg` and a rolling `.bak` copy and can import versions 5, 4, 3 and 2. An import leaves the old save intact. Browser and Godot profiles are separate. In-flight parts reset when reopening. Cup progress saves between bouts. An unfinished fight restarts at the beginning of that bout. A loss or victory is recorded when the final move resolves. Films are optional and are re-simulated against the current rules. Changes to combat can invalidate old recordings without affecting progression. Keep one copy of the game open per profile. If another instance has written a newer save, the stale copy warns you and stops overwriting it. When all available saves are damaged the game can still run in memory.
+The game saves progress automatically between shifts. The browser uses local storage under `cut_iron_06` with a `cut_iron_06_bak` backup and checks for `cut_iron_05`, `cut_iron_04`, `cut_iron_03` and `cut_iron_02` in that order on first launch. The browser must make the same storage available to both files. A different filename or local file policy may give this version separate storage. Private browsing and blocked storage can prevent saves. The Godot version uses `user://scrapyard6.cfg` and a rolling `.bak` copy and can import versions 5, 4, 3 and 2. An import leaves the old save intact. Browser and Godot profiles each have their own autosave. You can take a portable copy between them. In-flight parts reset when reopening. Cup progress saves between bouts. An unfinished fight restarts at the beginning of that bout. A loss or victory is recorded when the final move resolves. Films are optional and are re-simulated against the current rules. Changes to combat can invalidate old recordings without affecting progression. Keep one copy of the game open per profile. If another instance has written a newer save, the stale copy warns you and stops overwriting it. When all available saves are damaged the game can still run in memory.
 
 Older versions did not log the exact pieces that landed in each bin. When importing, the garage credits guaranteed campaign targets and defeated boss cores alongside the starter kit. Optional parts can be recovered by replaying the machines.
+
+### Take a game with you
+
+1. Return to the yard between bouts or shifts. Open **Journal** with **I**, then **Options** with **O** or the right shoulder. Choose **Export Copy**. Save the file ending in `.pitking.json`. The browser uses its download destination. No accounts or network connection are needed.
+2. On the destination, return to **Options**, select **Import File** and choose that file. Review the incoming name, credits, equipment, campaign and tournament status. **Keep Current** is selected first. Choose **Replace Save** to complete the import.
+3. The destination keeps its sound and motion preferences. A confirmed replacement also keeps one **Undo Last Import** snapshot across restarts and normal saves. A subsequent import replaces that snapshot. Keep separate exported copies for long-term backups.
+
+A portable file replaces the whole profile, including replays and spares. Combining saves would let one victory pay twice. Invalid files, stale sessions and failed writes leave the active game unchanged. Export the in-memory game if a storage warning appears. Older HTML builds without the Journal need access to the same browser storage for the first upgrade. Keep the original file and back it up before using a newer build at its location.
 
 ## Desktop project
 
@@ -193,11 +205,11 @@ With matching Linux and Windows templates, build both unsigned desktop packages 
 python3 scripts/package.py --desktop-licenses /path/to/godot-notices --out build/playtest
 ```
 
-Each desktop archive contains the executable with embedded data, a play guide and license notices. Keep the Livery editor plugin enabled. It includes 35 original fighter SVGs for run-time paint changes. The project has no Steamworks integration, cloud saves or online services.
+Each desktop archive contains the executable with embedded data, a play guide and license notices. Keep the Livery editor plugin enabled. It packs all 175 alternate enamel plates losslessly, along with 35 source SVGs for fallback. The project has no Steamworks integration, cloud saves or online services.
 
 ## Development and verification
 
-**CutForParts/orders.json** describes the layouts, goals and story. **CutForParts/economy.json** contains contracts, designs, costs, benefits and relic values. **CutForParts/pit.json** sets fighter bonuses, move messages, rival patterns, difficulty and purses. The renderers share these files, fonts, graphics and audio. Update both implementations of any changed rule in **rig.gd** and **web/rig.js** for physics or **yard.gd** and **web/yard.js** for progression and shop rules. Fight rules live in **pit.gd** and **web/pit.js**. The garage uses **builds_view.gd**, **enamel.gd**, **web/builds.js** and **spares_view.gd** for builds, paint and pricing. The remaining presentation code lives in **main.gd**, **pit_view.gd**, **web/game.js**, **web/overdrive.js**, **web/garage.js** and **web/night.js**.
+**CutForParts/journal.json** supplies the next-action cards. **CutForParts/orders.json** describes the layouts, goals and story. **CutForParts/economy.json** contains contracts, designs, costs, benefits and relic values. **CutForParts/pit.json** sets fighter bonuses, move messages, rival patterns, difficulty and purses. The renderers share these files, fonts, graphics and audio. Update both implementations of any changed rule in **rig.gd** and **web/rig.js** for physics or **yard.gd** and **web/yard.js** for progression and shop rules. Fight rules live in **pit.gd** and **web/pit.js**. The garage uses **builds_view.gd**, **enamel.gd**, **web/builds.js** and **spares_view.gd** for builds, paint and pricing. The remaining presentation code lives in **main.gd**, **pit_view.gd**, **web/game.js**, **web/overdrive.js**, **web/garage.js** and **web/night.js**.
 
 For the full isolated suite, use Python 3, Node.js, Godot 4.8 on PATH as `godot`, and the software canvas module. The game itself has no npm dependency.
 
@@ -224,6 +236,7 @@ node tests/builds.cjs
 node tests/yard_controls.cjs
 node tests/tape.cjs
 node tests/sponsors.cjs
+node tests/transfer.cjs
 node experiments/contracts/balance.cjs --check
 node experiments/sponsors/balance.cjs --check
 godot --headless --path CutForParts --script ../tests/native_game_test.gd
@@ -234,7 +247,7 @@ The parity suite checks one winning route per job with starter equipment and com
 
 For software-rendered layout and interface tests, install `@napi-rs/canvas` (tested with 0.1.100) in Node.js. Run `node tests/preview.cjs` to exercise both layouts and write screenshots to the tests directory. This harness simulates a browser environment. For the gameplay montage, run `bash tests/record.sh` with FFmpeg installed. It records the game at 30 fps, plays intervening jobs and bouts off-camera in one profile, and mixes the 32-second Scrap Circuit theme and sound effects against recorded events.
 
-For real browser playthroughs install Playwright for Python and Node and use Chromium. After building the HTML, run `python3 tests/browser_playtest.py --contracts --shots build/playtest-shots`, `node tests/builds_ui.cjs --shots`, `node tests/film_ui.cjs --shots` and `node tests/belts_ui.cjs --shots`. For native footage use `bash scripts/showcase.sh --check` to rehearse, `bash scripts/showcase.sh --stills build/stills` to render selected PNGs or `bash scripts/showcase.sh` to encode the game at 1080p30 with FFmpeg, NumPy and SciPy. The script needs a graphical display or Xvfb. See [test results](PLAYTEST_RESULTS.md) for the distinction between emulated and physical devices.
+For real browser playthroughs install Playwright for Python and Node and use Chromium. After building the HTML, run `python3 tests/browser_playtest.py --contracts --shots build/playtest-shots`, `node tests/builds_ui.cjs --shots`, `node tests/film_ui.cjs --shots`, `node tests/belts_ui.cjs --shots` and `node tests/office_ui.cjs --shots`. With Godot 4.8 on PATH, run `node tests/exchange_ui.cjs` to play a single tournament across both clients. Use `--pack file.pck` for the exported game data or `--shots` with a graphical display. For native footage use `bash scripts/showcase.sh --check` to rehearse, `bash scripts/showcase.sh --stills build/stills` to render selected PNGs or `bash scripts/showcase.sh` to encode the game at 1080p30 with FFmpeg, NumPy and SciPy. The script needs a graphical display or Xvfb. See [test results](PLAYTEST_RESULTS.md) for the distinction between emulated and physical devices.
 
 The optional [combat lab](COMBAT_LAB.md) compares untimed, hybrid and real-time response windows on a separate, save-free build.
 

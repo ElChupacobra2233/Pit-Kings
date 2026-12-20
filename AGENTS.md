@@ -6,7 +6,7 @@ This repository contains the editable Cut for Parts game. Check PLAYTEST_RESULTS
 
 - Run `sh scripts/verify.sh --web` before changes. It uses Python 3 and Node.js with no package installation. Reproduce a failure before changing a mechanic.
 - The browser game is assembled by `python3 web/build.py`. Edit the source files in web/ and the shared data in CutForParts/. Do not patch a generated HTML file. The default output is ignored by Git.
-- Godot 4.8 opens CutForParts/project.godot. The two implementations share images, sound, fonts and three data files. Keep the original assets and font licenses intact.
+- Godot 4.8 opens CutForParts/project.godot. The two implementations share images, sound, fonts and the shared JSON files. Keep the original assets and font licenses intact.
 - Changes to game rules generally affect matching files in both engines. Update tests as part of the same change. Preserve offline play, desktop and portrait controls, controller support in Godot and existing campaign progress.
 
 ## Code map
@@ -20,6 +20,8 @@ This repository contains the editable Cut for Parts game. Check PLAYTEST_RESULTS
 | Garage roster and paint | CutForParts/builds_view.gd, enamel.gd, addons/livery | web/builds.js |
 | Practice and replay | CutForParts/tape.gd, film_view.gd, film_layout.gd | web/tape.js, web/film.js |
 | Sponsor trials and awards | CutForParts/sponsors.gd, belts_view.gd, belts_layout.gd | web/sponsors.js, web/belts.js |
+| Journal and suggested activities | CutForParts/office.gd, office_layout.gd, journal.gd, journal.json | web/office.js, web/journal.js |
+| Profile store and portable JSON | CutForParts/profile_store.gd, save_transfer.gd | web/game.js, web/transfer.js, web/port.js |
 | Startup and menus | CutForParts/main.gd | web/game.js, web/night.js, web/overdrive.js |
 | Balance and story data | CutForParts/orders.json, economy.json and pit.json | Same sources, embedded at build time |
 

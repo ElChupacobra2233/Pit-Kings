@@ -1,0 +1,98 @@
+{
+  "motor": {
+    "index": "DISPATCH    /    JOB 01",
+    "title": "FIRST LIGHT",
+    "goal": "The powerhouse needs a motor.",
+    "hint": "Cut 4. Pull left, then use all your cuts.",
+    "action": "START JOB 01",
+    "art": "motor"
+  },
+  "claw": {
+    "index": "SCRAPYARD    /    BOUT 2",
+    "title": "RATCHET'S CLAW",
+    "goal": "Break the green claw and win the bout.",
+    "hint": "Aim at Claw. Guard, then Jab to snap it.",
+    "action": "ENTER SCRAPYARD",
+    "art": "f3_claw"
+  },
+  "resume": {
+    "index": "TOURNAMENT    /    BOUT {bout} OF 3",
+    "title": "{rival}",
+    "goal": "Win all three bouts for the purse.",
+    "hint": "Jab stops Smash. Guard stops Jab.",
+    "action": "RESUME TOURNAMENT",
+    "art": "pit"
+  },
+  "fit": {
+    "index": "PIT GARAGE    /    NEW BUILD",
+    "title": "BITE BACK",
+    "goal": "Fit your Viper claw in the garage.",
+    "hint": "Pick Claw, then Viper. Fitting is free.",
+    "action": "INSPECT VIPER CLAW",
+    "art": "f3_claw"
+  },
+  "conveyor": {
+    "index": "EXPANSION    /    $750",
+    "title": "LAY THE BELT",
+    "goal": "Build a conveyor in your yard.",
+    "hint": "Earn an extra 25% on Overdrive shifts.",
+    "action": "VIEW EXPANSION",
+    "art": "gear2"
+  },
+  "purse": {
+    "index": "SCRAPYARD    /    $1,200",
+    "title": "PAYDAY",
+    "goal": "Win three bouts to fund the conveyor.",
+    "hint": "Charge up with counters, then hit hard.",
+    "action": "ENTER SCRAPYARD",
+    "art": "f0_head"
+  },
+  "hunt": {
+    "index": "NIGHT MARKET    /    HUNT",
+    "title": "CROWNJAW",
+    "goal": "Win the Arc magnet blueprint.",
+    "hint": "Cut 2, then 5. Bank the exposed motor.",
+    "action": "BROWSE BOSS HUNTS",
+    "art": "boss0_head"
+  },
+  "contract": {
+    "index": "NIGHT MARKET    /    RIVALS",
+    "title": "REDLINE SALVAGE",
+    "goal": "Outscore Mara Voss to win her design.",
+    "hint": "Cut the glowing fuse first for a jackpot.",
+    "action": "MEET THE RIVALS",
+    "art": "rival0"
+  },
+  "belts": {
+    "index": "FIGHT ROOM    /    CHAMPIONSHIPS",
+    "title": "EARN A BELT",
+    "goal": "Beat three rivals on a sponsor's terms.",
+    "hint": "Use only counters on a limb to keep 90%.",
+    "action": "CHOOSE A TRIAL",
+    "art": "belt0"
+  },
+  "campaign": {
+    "index": "IRON VALLEY    /    DISPATCH",
+    "title": "THE LAST TRAIN",
+    "goal": "Clear all 18 jobs. Rebuild the town.",
+    "hint": "Replay a job to recover a sold relic.",
+    "action": "CHECK JOBS",
+    "art": "relic5"
+  },
+  "garage": {
+    "index": "UNDERGROUND    /    TOURNAMENTS",
+    "title": "TAKE THE CROWN",
+    "goal": "Defeat the Furnace King in Main Event.",
+    "hint": "Hunt the bosses to build a heavy hitter.",
+    "action": "OPEN PIT GARAGE",
+    "art": "boss2_head"
+  },
+  "endless": {
+    "index": "OVERDRIVE    /    NIGHT SHIFT",
+    "title": "ON A ROLL",
+    "goal": "Build a streak to raise salvage prices.",
+    "hint": "Try to catch all three linked parts.",
+    "action": "PLAY OVERDRIVE",
+    "art": "gear0"
+  }
+}

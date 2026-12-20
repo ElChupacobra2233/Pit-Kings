@@ -24,6 +24,7 @@ var legacy_profile_path := "user://scrapyard2.cfg"
 const HUB_MARKET := Rect2(502,721,218,60)
 const HUB_PIT := Rect2(735,721,248,60)
 var pit_view
+var office:=preload("res://office.gd").new()
 const NIGHT_BACK := Rect2(1128,29,170,58)
 const NIGHT_ACTION := Rect2(705,605,299,64)
 const NIGHT_RETRY := Rect2(356,605,299,64)
@@ -172,6 +173,9 @@ func _ready() -> void:
 	pit_view.belts.load_belts(self)
 	if DisplayServer.get_name()!="headless": load_music()
 	rng.randomize()
+	resume_profile(true)
+
+func resume_profile(initial:bool) -> void:
 	var n := clampi(profile.get_value("iron","job",0),0,yard.unlocked)
 	if yard.pending>=0:
 		# An unclaimed part must be resolved once, even after a quit.
@@ -186,16 +190,45 @@ func _ready() -> void:
 		result_delay = 0.0
 		next_job = n
 		set_screen("choice")
-		save_profile()
+		if initial: save_profile()
 	else:
-		reset_job(n)
+		if initial: reset_job(n)
+		else:
+			next_job=n
+			load_section(n)
 		enter_lot()
+
+func apply_import(incoming:ConfigFile) -> void:
+	# Only the confirmation path can call this, after verified disk writes.
+	# Invalidate the old fighter, previews and receipts before resuming.
+	profile=incoming
+	yard.restore(profile.get_value("iron","yard"))
+	storage_ok=true
+	save_recovered=false
+	pit_view=preload("res://pit_view.gd").new(self)
+	pit_view.film.restore(profile)
+	pit_view.belts.load_belts(self)
+	walker=HUB_ORIGIN
+	face=1
+	stride=0.0
+	expansion_time=0.0
+	campaign_replay=false
+	sale_value=0
+	hi=false
+	night_level=-1
+	shake=0.0
+	lift=0.0
+	departure=0.0
+	particles.clear()
+	labels.clear()
+	notice=""
+	resume_profile(false)
 
 func load_art(key:String) -> void:
 	var path := "res://art/"+key+".svg"
 	if ResourceLoader.exists(path): sprites[key] = load(path)
 
-func save_profile() -> bool:
+func profile_snapshot() -> ConfigFile:
 	profile.set_value("iron","version",profile_store.VERSION)
 	profile.set_value("iron","yard",yard.dump())
 	profile.set_value("iron","silent",muted)
@@ -205,7 +238,10 @@ func save_profile() -> bool:
 		profile.set_value("receipt","score",rig.score)
 		profile.set_value("receipt","caught",rig.caught)
 		profile.set_value("receipt","campaign_replay",campaign_replay)
-	storage_ok = profile_store.write(profile_path, profile)
+	return profile
+
+func save_profile() -> bool:
+	storage_ok = profile_store.write(profile_path, profile_snapshot())
 	return storage_ok
 
 func _exit_tree() -> void:
@@ -214,7 +250,7 @@ func _exit_tree() -> void:
 
 func set_screen(mode:String) -> void:
 	screen = mode
-	static_menu = mode in ["yard","orders","pit_pause","spares"]
+	static_menu = mode in ["yard","orders","pit_pause","spares","office"]
 	OS.low_processor_usage_mode = static_menu or was_low_power
 	keys_down.clear()
 	update_music()
@@ -412,6 +448,7 @@ func lot_input(e:InputEvent) -> bool:
 			KEY_ENTER,KEY_SPACE,KEY_E: interact()
 			KEY_N: open_night(0)
 			KEY_G: pit_view.garage()
+			KEY_I: office.open(self)
 			KEY_F2: activate(94)
 			KEY_O: run_rush()
 			KEY_C: run_campaign()
@@ -430,6 +467,7 @@ func lot_input(e:InputEvent) -> bool:
 		match key:
 			JOY_BUTTON_RIGHT_SHOULDER: open_night(0)
 			JOY_BUTTON_RIGHT_STICK: activate(94)
+			JOY_BUTTON_LEFT_STICK: office.open(self)
 			JOY_BUTTON_LEFT_SHOULDER: pit_view.garage()
 			JOY_BUTTON_A: interact()
 			JOY_BUTTON_B: destination=Vector2(-1,-1); walking_site=-1
@@ -586,9 +624,10 @@ func job_rect(i:int) -> Rect2:
 func open_buttons() -> Dictionary:
 	if pit_view.visible(): return pit_view.buttons()
 	match screen:
+		"office": return office.buttons()
 		"night": return night_buttons()
 		"lot":
-			var sites := {91:HUB_RUSH,92:HUB_STORY,200:HUB_MARKET,300:HUB_PIT,22:HUB_SOUND,94:HUB_MOTION}
+			var sites := {91:HUB_RUSH,92:HUB_STORY,200:HUB_MARKET,300:HUB_PIT,22:HUB_SOUND,94:HUB_MOTION,500:office.OPEN}
 			for i in 4: sites[80+i] = Rect2(340*i,111,340,379)
 			sites[84] = Rect2(0,490,1360,214)
 			return sites
@@ -698,6 +737,7 @@ func activate(id: int) -> void:
 		reduced=not reduced
 		save_profile()
 		sound("toggle")
+	elif id>=500: office.activate(self,id)
 	elif id>=300: pit_view.hit(id)
 	elif id>=200: night_click(id)
 	elif lot_button(id): pass
@@ -735,6 +775,7 @@ func _input(e: InputEvent) -> void:
 	if not rig: return
 	if static_menu and (e is InputEventMouse or e is InputEventKey or e is InputEventJoypadButton):
 		queue_redraw()
+	if screen=="office" and office.input(self,e): return
 	if lot_input(e): return
 	if pit_view.visible() and pit_view.input(e): return
 	if e is InputEventMouse:
@@ -1432,11 +1473,12 @@ func draw_lot() -> void:
 	text(105,66,"CUT FOR",46,SNOW,TITLE)
 	text(253,66,"PARTS",46,GOLD,TITLE)
 	for i in 3:
-		var x := 413+i*200
+		var x := 384+i*146
 		box(x-18,25,2,51,STEEL)
 		text(x,40,["WALLET","STREAK","YARD BONUS"][i],17,FOG,TITLE)
 		var amount:String = ["$%d"%yard.cash,"%d   /   %d BEST"%[yard.rank-1,yard.high],"+%d%%"%(yard.expansion*25)][i]
-		text(x,76,amount,30,[GOLD,NEON,SNOW,AQUA][i],TITLE,0,168)
+		text(x,76,amount,30,[GOLD,NEON,SNOW,AQUA][i],TITLE,0,127)
+	button(office.OPEN,"I    JOURNAL",500,GOLD,INK,22)
 	button(HUB_MOTION,"F2    MOTION    /    "+("LOW" if reduced else "FULL"),94,STEEL,AQUA,20)
 	button(HUB_SOUND,"M    MUTED" if muted else "M    AUDIO",22,STEEL,SNOW,20)
 	box(0,704,1360,96,INK)
@@ -1593,7 +1635,7 @@ func _draw() -> void:
 	# Clicks and focus movement still evaluate the current layout immediately.
 	drawn_hover = button_id(hover) if menu_key<0 or screen=="play" else -1
 	draw_scene()
-	if not storage_ok or (save_recovered and t<9):
+	if screen!="office" and (not storage_ok or (save_recovered and t<9)):
 		var message:="Recovered a previous save." if storage_ok else "Saving unavailable. Keep this session open."
 		var ink:=AQUA if storage_ok else RED
 		plate(Rect2(430,106,500,42),ink)
@@ -1605,6 +1647,7 @@ func draw_scene() -> void:
 		pit_view.draw()
 		return
 	match screen:
+		"office": office.Layout.draw(self,office)
 		"night": draw_night()
 		"lot": draw_lot()
 		"expand": expansion_shop()

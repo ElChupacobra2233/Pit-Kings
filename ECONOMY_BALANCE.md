@@ -77,3 +77,7 @@ The shared tuning data lives in [economy.json](CutForParts/economy.json) and [pi
 - Restore bounds the inventory, rejects duplicate IDs and invalid items, checks permanent ownership and recomputes rarity. This protects normal play and malformed data. Offline saves remain editable by their owner.
 
 Run `node tests/trade.cjs` to compare complete snapshots across the browser and Godot. It covers 350 transaction steps and all 1,400 combinations of slot, family and condition, including price monotonicity, one-time repair and sale. Run `node tests/trade.cjs --web` for just the browser logic.
+
+## Moving progress
+
+A transfer takes one complete snapshot. There is no union of inventories, purses, stamps or receipts. An already claimed result stays settled, and a pending relic retains its one install or sale decision. Rolling back an offline save can restore older progress. A checksum detects accidental file damage. It cannot prevent a player from editing their own offline files.
