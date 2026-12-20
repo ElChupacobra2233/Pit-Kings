@@ -6,6 +6,7 @@ const Layout=preload("res://roll_layout.gd")
 const DOCK:=Rect2(26,126,287,76)
 const LEAVE:=Rect2(1157,11,175,74)
 const PARK:=Rect2(961,11,179,74)
+const MUTE:=Rect2(874,11,72,74)
 const PRIMARY:=Rect2(945,692,390,82)
 var crew:=0
 var receipt:Dictionary={}
@@ -73,7 +74,7 @@ func can_park(y) -> bool:
 	return y.tier<0 and y.dispatch.active==crew
 
 func buttons(y) -> Dictionary:
-	var spots:={801:LEAVE,802:PRIMARY}
+	var spots:={801:LEAVE,802:PRIMARY,22:MUTE}
 	if can_park(y): spots[820+crew]=PARK
 	for i in 6:
 		spots[810+i]=card(i)

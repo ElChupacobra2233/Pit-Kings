@@ -86,6 +86,7 @@ const SELL := Rect2(391,564,271,66)
 const INSTALL := Rect2(698,564,271,66)
 const CLOSE_YARD := Rect2(1104,711,223,58)
 const YARD_ORDERS := Rect2(876,711,208,58)
+const CREW_CALL := Rect2(38,711,302,58)
 const YARD_RESTART := Rect2(427,711,218,58)
 const JOBS_BACK := Rect2(1152,26,174,53)
 const JOBS_YARD := Rect2(953,26,179,53)
@@ -126,8 +127,8 @@ var next_job := 0
 var active_levels := [0,0,0]
 var notice := ""
 var sale_value := 0
-var last_trade_pos := Vector2(-500,-500)
-var last_trade_at := -1.0
+var last_confirm_pos := Vector2(-500,-500)
+var last_confirm_at := -1.0
 const Guide = preload("res://guide.gd")
 var campaign_replay := false
 var lift := 0.0
@@ -742,7 +743,7 @@ func open_buttons() -> Dictionary:
 			elif rig.rush: options={40:OKAY,23:AGAIN,90:AFTER_LOT}
 			if not yard.fresh.is_empty(): options[300]=pit_view.FRESH_BUTTON
 			return options
-		"ending": return {40: CLOSE_YARD,23: YARD_ORDERS}
+		"ending": return {40: CLOSE_YARD,23: YARD_ORDERS,804: CREW_CALL}
 		"orders":
 			var rects := {}
 			for i in mini(18,yard.unlocked+1): rects[100+i] = job_rect(i)
@@ -838,6 +839,9 @@ func activate(id: int) -> void:
 		reduced=not reduced
 		save_profile()
 		sound("toggle")
+	elif id==804 and screen=="ending":
+		enter_lot()
+		roll.open(self)
 	elif id>=800: roll.activate(self,id)
 	elif id>=700: workshop.activate(self,id)
 	elif id>=600: freight.activate(self,id)
@@ -898,12 +902,15 @@ func _input(e: InputEvent) -> void:
 		hover = e.position
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
 			var id := button_id(hover)
-			# Both receipt actions sit over another button on the results sheet.
-			if screen in ["ending","result"] and (e.double_click or t-last_trade_at<.36) and last_trade_pos.distance_to(hover)<32:
+			# A second tap must not accept the next job beneath a relic choice,
+			# or the next crew's START button under NEXT CREW.
+			if last_confirm_at>=0 and (e.double_click or t-last_confirm_at<.36) and last_confirm_pos.distance_to(hover)<32:
 				return
-			if screen=="choice" and id in [50,51]:
-				last_trade_at=t
-				last_trade_pos=hover
+			if (screen=="choice" and id in [50,51]) or id in [800,801,802,804] \
+				or (screen=="result" and id==40 and not roll.receipt.is_empty()):
+				last_confirm_at=t
+				last_confirm_pos=hover
+			else: last_confirm_at=-1.0
 			activate(id)
 	if e is InputEventKey and e.pressed and not e.echo:
 		var k: int = e.keycode
@@ -912,6 +919,7 @@ func _input(e: InputEvent) -> void:
 		elif k == KEY_N: activate(200)
 		elif k == KEY_G and screen!="ending": activate(300)
 		elif screen=="night" and k>=KEY_1 and k<=KEY_3: activate(201+k-KEY_1)
+		elif k == KEY_R and screen=="ending": activate(804)
 		elif k == KEY_R and screen not in ["ending","night"]: activate(21)
 		elif k == KEY_L: activate(90)
 		elif k == KEY_Y: activate(23)
@@ -932,6 +940,7 @@ func _input(e: InputEvent) -> void:
 		if k==JOY_BUTTON_B and screen=="play": enter_lot()
 		elif k in [JOY_BUTTON_START,JOY_BUTTON_B]: back()
 		elif k==JOY_BUTTON_X: activate(23)
+		elif k==JOY_BUTTON_BACK and screen=="ending": activate(804)
 		elif k==JOY_BUTTON_BACK: activate(24)
 		elif screen!="play":
 			if k==JOY_BUTTON_A: confirm_menu()
@@ -1089,8 +1098,11 @@ func panel() -> void:
 	paragraph(28,637,hint,343,16)
 	button(PAUSE,"HOW TO PLAY",20,STEEL,SNOW,19)
 	button(RETRY,"R   RETRY",21,STEEL,SNOW,19)
-	button(SOUND,"",22)
-	var p := SOUND.get_center()
+	mute_button(SOUND)
+
+func mute_button(rect:Rect2) -> void:
+	button(rect,"",22)
+	var p := rect.get_center()
 	draw_colored_polygon(PackedVector2Array([p+Vector2(-12,-5),p+Vector2(-7,-5),p+Vector2(1,-12),p+Vector2(1,12),p+Vector2(-7,5),p+Vector2(-12,5)]),FOG)
 	if muted:
 		draw_line(p+Vector2(5,-5),p+Vector2(14,5),RED,2.5,true)
@@ -1369,7 +1381,17 @@ func panorama(x:float,y:float,depart:=false) -> void:
 		if i==5 and depart and not reduced:
 			offset = minf(994.0,pow(maxf(0.0,departure-.6),1.75)*59.0)
 		draw_texture_rect(sprites[key],Rect2(rect.position+Vector2(offset,0),rect.size),false)
-	if depart: box(x+960,y,200,330,INK)
+	if depart:
+		box(x+960,y,200,330,INK)
+		# The tower answers the SOS from Nell's intercom. Keep the signal
+		# stationary in reduced motion and below three pulses per second.
+		const SIGNAL:="1010100011101110111000101010000000"
+		if reduced or SIGNAL[int(departure/.24)%SIGNAL.length()]=="1":
+			var light:=Vector2(x+815,y+24)
+			for j in 6:
+				draw_circle(light,24-3*j,Color(GOLD,.09),true,-1,true)
+			draw_circle(light,8,GOLD,true,-1,true)
+			draw_circle(light,5,SNOW,true,-1,true)
 	box(x,y+330,960,3,STEEL)
 
 func collection() -> void:
@@ -1475,7 +1497,8 @@ func ending() -> void:
 	text(680,145,"THE NIGHT TRAIN RUNS AGAIN",68,SNOW,TITLE,1)
 	panorama(200,205,true)
 	text(680,597,"All six buildings are restored and all eighteen orders are complete.",22,SNOW,UI,1)
-	text(680,642,"The first train in years crosses the pass tonight. Your crew is on board.",19,FOG,UI,1)
+	text(680,642,"The first train in years crosses the pass. The crew cars are empty. A lamp flashes SOS.",20,FOG,UI,1)
+	button(CREW_CALL,"R    ANSWER ROLL CALL",804,AQUA,INK,23)
 	button(YARD_ORDERS,"VISIT TOWN",23)
 	button(CLOSE_YARD,"RESULTS",40,GOLD,INK)
 

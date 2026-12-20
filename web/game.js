@@ -644,7 +644,7 @@ function crewCaption(){
  return yard.manifests[active].crew.toUpperCase()+'   /   '+(legs[active]+1)+' OF 3'
 }
 function panel(){
- const j=task(),goal=g.rush?'CHAIN  '+g.linked+'/3   +$'+j.prize:g.captured?partName(g.needed).toUpperCase()+' SAVED':j.goal.toUpperCase()
+ const j=task(),goal=g.rush?'CHAIN  '+g.linked+'/3   +$'+j.prize:g.captured?partName(g.needed).toUpperCase()+' CAUGHT':j.goal.toUpperCase()
  const trip=!g.rush&&yard.trip_job()===g.job?crewCaption():''
  const desc=trip||'JOB '+num(g.job+1)+' / 18', money='$'+yard.cash,bank='$'+g.score+' / $'+j.target
  const prog=(x,y,width)=>{
@@ -709,6 +709,11 @@ function scenery(y){
   let distance=departure?Math.min(887,Math.pow(Math.max(0,clock-clockAt-.32),1.62)*64):0
   im('village'+i,450+distance,y+145,false,844/960)
  }
+ const signal='1010100011101110111000101010000000'
+ if(shape==='receipt'&&firstCompletion()&&(reduced||signal[Math.floor((clock-clockAt)/.24)%signal.length]==='1')){
+  const x=28+815*844/960,top=y+24*844/960
+  glow(x,top,32,'#ffbd39e0');dot(x,top,7,G);dot(x,top,4,W)
+ }
  if(!reduced)for(let i=0;i<24;i++)dot(40+i*34,y+12+(213*i+clock*14)%255,1.8,'#fff3b196')
  ctx.restore()
  rect(28,y,844,289,null,'#597d93',2,5)
@@ -725,6 +730,7 @@ function relicPrompt(){
  return 'Job complete. $'+banked+' salvage. '+restore+relicChoice('sell')+'. '+keys
 }
 function yardKey(k,reverse){
+ if(k==='r'&&shape==='receipt'&&firstCompletion()){act('distress');return true}
  if(shape==='yard'&&['j','t','y'].includes(k)){
   act(k==='t'?'town':k==='j'?'jobs':tab==='work'?'back':'work')
   return true
@@ -752,7 +758,7 @@ function yardKey(k,reverse){
  focus=''
  const id=yardFocus
  let name={back:'Back',work:'Gear',town:'Town',jobs:'Jobs',more:'Next page',prev:'Previous page',
-  home:'Yard',yard:'Gear',again:shape==='miss'?'Retry':'Replay',garage:'Garage',
+  distress:'Answer Roll Call',home:'Yard',yard:'Gear',again:shape==='miss'?'Retry':'Replay',garage:'Garage',
   next:tripReceipt?(tripReceipt.returned?'Roll Call':'Next stop'):g.job===17||firstCompletion()?'Browse jobs':'Next job'}[id]
  if(shape==='loot')name=relicChoice(id)
  if(id.startsWith('buy')){
@@ -875,7 +881,8 @@ function dialog(){
    scenery(174)
    middle(yard.complete()?'18 JOBS COMPLETE    /    6 SITES RESTORED':yard.count()+' / 6 RESTORED    •    $'+yard.cash+' IN THE YARD',516,42,W)
    const replay=yard.complete()?'Iron Valley is restored. Replay a job to beat your best.':'Find the missing parts by replaying earlier jobs.'
-   line(done?'The mountain pass is open. The night train rolls again.':end?replay:'Next up   /   '+g.jobs[g.job+1].name+'   •   '+titleOf(g.jobs[g.job+1]),mobile&&yard.fresh.length?566:594,W,27)
+   if(done)button('distress',47,190,303,71,mobile?'ROLL CALL   ›':'R   ROLL CALL   ›',C,34)
+   line(done?'The crew cars are empty. A lamp flashes SOS.':end?replay:'Next up   /   '+g.jobs[g.job+1].name+'   •   '+titleOf(g.jobs[g.job+1]),mobile&&yard.fresh.length?566:594,W,27)
   }
   button('again',30,662,155,91,'REPLAY',B,35)
   button('home',200,662,142,91,'YARD',B,35)
@@ -1044,6 +1051,8 @@ function act(id){
   shape='receipt';clockAt=clock;fx(inst?'install':'sell');save(saveIndex())
   ann(settled+(tripReceipt?'. '+rollStatus(tripReceipt):''))
   if(firstCompletion())fx('train')
+ }else if(shape==='receipt'&&id==='distress'&&firstCompletion()){
+  home();openRoll()
  }else if(shape==='night')nightAction(id)
  else if(id==='night')night(inFight()&&!street?Math.floor(g.battle/3):0)
  else if(id==='home')home()
@@ -1120,7 +1129,7 @@ canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefaul
  if(!id)walkClick(e)
  const tap={at:e.timeStamp,x:e.clientX,y:e.clientY}
  relicTap=shape==='loot'&&(id==='install'||id==='sell')?tap:null
- rollTap=id.startsWith('roll')||shape==='receipt'&&tripReceipt&&id==='next'?tap:null
+ rollTap=id.startsWith('roll')||id==='distress'||shape==='receipt'&&tripReceipt&&id==='next'?tap:null
  act(id)
 })
 canvas.addEventListener('pointerleave',()=>focus='')

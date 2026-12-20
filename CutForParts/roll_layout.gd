@@ -175,7 +175,9 @@ static func draw(ui,r) -> void:
 		ui.draw_line(at,at+Vector2(23,-54),ui.GOLD,5,true)
 	ui.text(76,66,"ROLL CALL",53,ui.SNOW,ui.TITLE)
 	ui.text(396,60,"%d / 6 HOME"%y.crews_home(),35,ui.AQUA,ui.TITLE,1)
-	ui.text(720,56,"Bring each crew home in three jobs.",22,ui.FOG,ui.UI,1,404)
+	var line:="Six crews home. One car still sealed." if y.crews_home()==6 else "Bring each crew home in three jobs."
+	ui.text(668,56,line,22,ui.FOG,ui.UI,1,358)
+	ui.mute_button(r.MUTE)
 	if r.can_park(y): ui.button(r.PARK,"X    PARK" if r.pad else "P    PARK",820+r.crew,ui.STEEL,ui.SNOW,29)
 	ui.button(r.LEAVE,"B    YARD" if r.pad else "ESC    YARD",801,ui.STEEL,ui.SNOW,29)
 	for i in 6: ticket(ui,r,i)

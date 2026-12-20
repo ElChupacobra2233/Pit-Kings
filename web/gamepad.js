@@ -259,7 +259,7 @@ const pad=(()=>{
      ann(relicChoice(pick)+'. A to confirm.')
     }],['A',pick==='install'?'Restore':pick==='sell'?'Sell':'Confirm',confirm]]
    }
-   case 'receipt':return [['A','Continue','next'],['X','Replay','again'],['LB','Gear','yard'],has('garage')&&['Y','Garage','garage'],home]
+   case 'receipt':return [['A','Continue','next'],has('distress')&&['VIEW','Roll Call','distress'],['X','Replay','again'],['LB','Gear','yard'],has('garage')&&['Y','Garage','garage'],home]
    case 'miss':return [['A','Retry','again'],['X','Gear','yard'],home]
    case 'rushResult':return [visible('claim','Black market')||visible('again','Rematch')||visible('next','Next rig'),
     ['X',has('night')?'Contracts':'Gear',has('night')?'night':'yard'],has('garage')&&['Y','Garage','garage'],home]

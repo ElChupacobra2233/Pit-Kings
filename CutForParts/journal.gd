@@ -8,6 +8,7 @@ func lead(y,belts) -> String:
 	if y.tier>=0:
 		if y.tier==0 and y.bout==1 and not y.rack[3][3]: return "claw"
 		return "resume"
+	if y.trip_job()>=0: return "crew"
 	if not y.cleared[0]: return "motor"
 	if not y.rack[3][3]: return "claw"
 	if y.expansion==0:
@@ -20,6 +21,7 @@ func lead(y,belts) -> String:
 		if y.cups[i]>0 and belts.count(i)<3: return "belts"
 	if not y.complete(): return "campaign"
 	if y.cups[2]==0: return "garage"
+	if y.unlocked==17 and y.crews_home()<6: return "crew"
 	return "endless"
 
 func page(ui) -> Dictionary:
@@ -33,6 +35,15 @@ func page(ui) -> Dictionary:
 		card.index=card.index.format({"bout":y.bout+1})
 		card.title=rival.name.to_upper()
 		card.art="f%d_head"%rival.parts[0]
+	elif tag=="crew":
+		var id:int=ui.roll.suggested(y)
+		var job:int=y.trip_job()
+		card.art="crew%d"%id
+		card.index=card.index.format({"home":y.crews_home()})
+		card.title=y.manifests[id].crew.to_upper()
+		if job>=0:
+			card.goal="Next stop    /    "+ui.rig.jobs[job].name
+			card.hint=ui.rig.jobs[job].goal+" and bank $%d."%ui.rig.jobs[job].target
 	elif tag=="belts":
 		for i in 3:
 			if y.cups[i]>0 and v.belts.rules.count(i)<3:
@@ -69,6 +80,7 @@ func follow(ui) -> void:
 					break
 		"campaign": ui.visit(2)
 		"garage": v.garage()
+		"crew": ui.roll.open(ui)
 		"endless": ui.run_rush()
 
 static func totals(y,belts) -> Array:

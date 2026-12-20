@@ -87,6 +87,14 @@
     "action": "OPEN PIT GARAGE",
     "art": "boss2_head"
   },
+  "crew": {
+    "index": "ROLL CALL    /    {home} OF 6 HOME",
+    "title": "TIME CARDS",
+    "goal": "Find the missing railway crews.",
+    "hint": "Complete three jobs for each crew.",
+    "action": "OPEN ROLL CALL",
+    "art": "crew0"
+  },
   "endless": {
     "index": "OVERDRIVE    /    NIGHT SHIFT",
     "title": "ON A ROLL",

@@ -42,19 +42,49 @@ func stop(i:int,leg:int,load_receipt:bool):
 		await shot("slip-"+str(i))
 	else: check(game.rig.job==game.yard.trip_job(),"Next stop in order")
 
+# An optional playtest handoff goes through the normal transfer validator.
+# It contains only the previous 18 jobs, so the first letter is still sealed.
+func offer_sample() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if not arg.begins_with("--sample="): continue
+		var out:=arg.trim_prefix("--sample=")
+		if not out.is_absolute_path() or not out.ends_with(".pitking.json") or FileAccess.file_exists(out):
+			check(false,"Choose a new absolute .pitking.json path for the sample")
+			return
+		key(KEY_I)
+		key(KEY_O)
+		check(game.office.export_file(game,out),"Export the playtest yard")
+		key(KEY_ESCAPE)
+		check(game.screen=="lot","Resume from the exported yard")
+
 func run():
 	await launch()
 	key(KEY_R)
 	check(game.screen=="lot" and not game.open_buttons().has(800),"No board before town restoration")
 	jobs=fixture("routes")
-	for i in 18: haul(i)
+	for i in 17: haul(i)
+	key(KEY_C)
+	catch_order(17)
+	key(KEY_S)
+	check(game.screen=="ending" and game.open_buttons().has(804),"First departure reveals the distress call")
+	advance(360)
+	await shot("empty-train")
+	click(804)
+	check(game.screen=="roll" and game.yard.dispatch.active==-1,"Answer without starting a trip")
+	key(KEY_ESCAPE)
 	var cash:int=game.yard.cash
 	check(game.yard.complete() and game.yard.crews_home()==0,"Open the board with salvage alone")
 	await shot("lot")
+	offer_sample()
 	click(800)
 	advance(35)
 	check(game.screen=="roll" and game.roll.crew==0 and game.static_menu,"Station arrival")
 	await shot("arrival")
+	var quiet:bool=game.muted
+	click(22)
+	check(game.screen=="roll" and game.muted!=quiet,"Mute in the station")
+	key(KEY_M)
+	check(game.muted==quiet,"Restore sound without launching")
 	key(KEY_7)
 	check(game.roll.crew==0 and not game.open_buttons().has(836),"Porter still away")
 	pad(JOY_BUTTON_DPAD_DOWN)
@@ -72,6 +102,12 @@ func run():
 	await stop(0,0,true)
 	key(KEY_L)
 	await launch()
+	key(KEY_I)
+	check(game.office.journal.page(game).title=="LAMP GANG","Journal tracks the active trip")
+	await shot("next-lead")
+	key(KEY_ENTER)
+	check(game.screen=="roll" and game.roll.crew==0,"Follow the journal to continue")
+	key(KEY_L)
 	pad(JOY_BUTTON_BACK)
 	check(game.screen=="roll" and game.roll.crew==0 and game.yard.trip_job()==9,"Resume tracking")
 	pad(JOY_BUTTON_X)
@@ -91,7 +127,14 @@ func run():
 	await stop(0,1,false)
 	await stop(0,2,true)
 	for i in range(1,6):
-		key(KEY_ENTER)
+		if i==1:
+			click(802)
+			click(802)
+			check(game.screen=="roll" and game.yard.dispatch.active==-1,"Double NEXT CREW must never launch a shift")
+			if game.screen!="roll":
+				finish("Roll Call double-click check")
+				return
+		else: key(KEY_ENTER)
 		check(game.roll.crew==i,"Select next crew")
 		advance(32)
 		await shot("crew-"+str(i))

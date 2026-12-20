@@ -129,6 +129,8 @@ async function exercise(browser,url,device){
   await press(2,8);await check("street&&!shape&&yard.dispatch.active===-1&&yard.dispatch.legs[0]===1")
  }else if(touch){
   await tap('roll');await tap('crew1');await still();await shot('initial')
+  await tap('audio');await check("shape==='roll'&&!muted&&rollCrew===1")
+  await tap('audio');await check("shape==='roll'&&muted&&rollCrew===1")
   await page.setViewportSize({width:360,height:540})
   await wait('mobile&&h>=1430&&h<=1450');await shot('short')
   await page.setViewportSize({width:844,height:390})
@@ -139,6 +141,11 @@ async function exercise(browser,url,device){
   await matching(1,1)
   await tap('home');await tap('roll');await tap('crew0');await tap('rollRun')
   await check("yard.trip_job()===0&&yard.dispatch.legs[1]===1")
+  await keys('l','i')
+  await check("journalPage().title==='LAMP GANG'")
+  await tap('follow')
+  await check("shape==='roll'&&rollCrew===0")
+  await tap('rollRun')
   for(const cut of [1,4,2]){await tap('cut'+cut);await step(780)}
   await check("shape==='miss'&&yard.trip_job()===0&&yard.cash==="+oracle.cash)
   await tap('home');await tap('roll');await tap('rollPark0')

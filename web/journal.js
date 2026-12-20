@@ -2,6 +2,7 @@
 // same actions as the yard, garage and Fight Room to keep their guardrails.
 function journalLead(y=yard,belts=sponsors){
  if(y.tier>=0)return y.tier===0&&y.bout===1&&!y.rack[3][3]?'claw':'resume'
+ if(y.trip_job()>=0)return 'crew'
  if(!y.cleared[0])return 'motor'
  if(!y.rack[3][3])return 'claw'
  if(!y.expansion){
@@ -12,7 +13,8 @@ function journalLead(y=yard,belts=sponsors){
  if(!y.wins[3])return 'contract'
  if(y.cups.some((n,i)=>n>0&&belts.count(i)<3))return 'belts'
  if(!y.complete())return 'campaign'
- return !y.cups[2]?'garage':'endless'
+ if(!y.cups[2])return 'garage'
+ return y.unlocked===17&&y.crews_home()<6?'crew':'endless'
 }
 function journalPage(){
  const tag=journalLead(),card={...JOURNAL[tag],tag}
@@ -21,6 +23,16 @@ function journalPage(){
   card.index=card.index.replace('{bout}',yard.bout+1)
   card.title=foe.name.toUpperCase()
   card.art='f'+foe.parts[0]+'_head'
+ }else if(tag==='crew'){
+  const id=yard.dispatch.active>=0?yard.dispatch.active:yard.dispatch.legs.findIndex(n=>n<3)
+  const job=g.jobs[yard.trip_job()]
+  card.art='crew'+id
+  card.index=card.index.replace('{home}',yard.crews_home())
+  card.title=yard.manifests[id].crew.toUpperCase()
+  if(job){
+   card.goal='Next stop    /    '+job.name
+   card.hint=job.goal+' and bank $'+job.target+'.'
+  }
  }else if(tag==='belts'){
   const i=yard.cups.findIndex((n,i)=>n>0&&sponsors.count(i)<3)
   card.art='belt'+i;card.title=sponsors.offer(yard,i,0).belt.toUpperCase()
@@ -60,6 +72,7 @@ function followLead(){
   }
   case 'campaign':openYard('jobs');break
   case 'garage':openGarage();break
+  case 'crew':openRoll();break
   case 'endless':go(18);break
  }
 }
