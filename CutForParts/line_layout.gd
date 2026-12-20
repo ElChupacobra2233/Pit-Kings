@@ -45,7 +45,7 @@ static func status(ui,f) -> String:
 	if y.tier>=0: return "Finish your tournament to change the line."
 	if not f.delivery.is_empty() and f.elapsed<9:
 		var d:Dictionary=f.delivery
-		var message:="Last shift    +%d plates   /   +%d windings"%[d.gain[0],d.gain[1]]
+		var message:="Last shift    +%s   /   +%s"%[f.amount(d.gain[0],0),f.amount(d.gain[1],1)]
 		if d.full: message+="   /   %d lost to full bins"%d.full
 		return message
 	if y.foreman.mode!="off": return "Predicted routes. Moving a gate turns auto off."

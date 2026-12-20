@@ -91,7 +91,10 @@ func open(ui) -> void:
 func busy() -> bool:
 	return pressed<2.1 or minf(gate_time[0],gate_time[1])<1.5 or (not delivery.is_empty() and elapsed<.9+DELAY*delivery.path.size())
 
-func tick(ui,dt:float) -> void:
+func tick(ui,dt:float) -> bool:
+	# Keep audio time and expire notices while the idle press sleeps.
+	var paint:bool=not ui.reduced and (pressed<.24 or minf(gate_time[0],gate_time[1])<.56 or (not delivery.is_empty() and elapsed<=DELAY*(delivery.path.size()+1)))
+	paint=paint or (tip_time>0 and tip_time<=dt) or (not delivery.is_empty() and elapsed<9 and elapsed+dt>=9)
 	elapsed+=dt
 	pressed+=dt
 	tip_time-=dt
@@ -100,10 +103,11 @@ func tick(ui,dt:float) -> void:
 		var drop:=mini(floori(elapsed/DELAY)-1,delivery.path.size()-1)
 		if drop>previous_drop:
 			previous_drop=drop
-			if page!="workshop": return
-			var bin:int=delivery.path[drop]
-			ui.sound("binfull" if bin<0 else ["dropplate","dropcoil"][bin])
+			if page=="workshop":
+				var bin:int=delivery.path[drop]
+				ui.sound("binfull" if bin<0 else ["dropplate","dropcoil"][bin])
 	ui.set_line_busy(busy())
+	return paint
 
 func buttons() -> Dictionary:
 	var btn:={701:BACK,22:MUTE}
@@ -137,6 +141,9 @@ func explain(ui,reason:String,project:=false) -> String:
 		"cash": return "Earn more cash."
 	if project: return ["Fit a new spine.","Unlock auto sorting.","Get Tin on the lift."][ui.yard.line.stage]
 	return "Send to garage." if reason=="ready" else "Route more scrap."
+
+func amount(n:int,bin:int) -> String:
+	return str(n)+(" plate" if bin==0 else " winding")+("" if n==1 else "s")
 
 func hint(ui,msg:String) -> void:
 	tip=msg
@@ -192,7 +199,10 @@ func buy(ui,project:bool) -> void:
 		return
 	if not q.ready:
 		if q.reason=="stock":
-			hint(ui,"Short by %d plates and %d windings."%[maxi(0,q.plate-y.line.stock[0]),maxi(0,q.winding-y.line.stock[1])])
+			var missing_stock:=[]
+			if q.plate>y.line.stock[0]: missing_stock.append(amount(q.plate-y.line.stock[0],0))
+			if q.winding>y.line.stock[1]: missing_stock.append(amount(q.winding-y.line.stock[1],1))
+			hint(ui,"Short by "+" and ".join(missing_stock)+".")
 		elif q.reason=="cash": hint(ui,"Earn another $%d."%(q.cost-y.cash))
 		else: hint(ui,explain(ui,q.reason,project))
 		return

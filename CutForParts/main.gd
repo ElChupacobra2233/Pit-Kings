@@ -258,7 +258,7 @@ func _exit_tree() -> void:
 
 func set_screen(mode:String) -> void:
 	screen = mode
-	static_menu = mode in ["yard","orders","pit_pause","spares","office"]
+	static_menu = mode in ["yard","orders","pit_pause","spares","office","line"]
 	OS.low_processor_usage_mode = static_menu or was_low_power
 	keys_down.clear()
 	update_music()
@@ -612,13 +612,13 @@ func _process(dt: float) -> void:
 		# Remove the recovery banner and finish the last welding sparks.
 		var banner_done := save_recovered and previous<9 and t>=9
 		var welding:bool = screen=="spares" and not reduced and previous-pit_view.desk.welded_at<.54
-		if banner_done or welding:
+		var sorting:bool=screen=="line" and workshop.tick(self,dt)
+		if banner_done or welding or sorting:
 			queue_redraw()
 		return
 	if screen!="play":
 		if screen=="lot": walk_tick(dt)
 		if screen=="freight": freight.tick(self,dt)
-		if screen=="line": workshop.tick(self,dt)
 		if screen in ["arena","replay"]: pit_view.tick(dt)
 		if screen=="ending": departure += dt
 		queue_redraw()
