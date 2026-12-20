@@ -31,7 +31,7 @@ const old=new Yard({seed:74,unlocked:12,cash:862,levels:[1,2,1],wins:[1],built:[
 old.mount(0,3);old.mount(2,1);old.enter(0);old.bout=1
 const v5={version:5,job:12,muted:true,yard:old.dump()}
 delete v5.yard.callsign;delete v5.yard.builds;delete v5.yard.paint
-delete v5.yard.cup_bounties;delete v5.yard.spares;delete v5.yard.spare_serial;delete v5.yard.line;delete v5.yard.foreman
+delete v5.yard.cup_bounties;delete v5.yard.spares;delete v5.yard.spare_serial;delete v5.yard.line;delete v5.yard.foreman;delete v5.yard.dispatch
 const original=JSON.stringify(v5)
 records.cut_iron_05=original
 let run=launch(true)
@@ -57,6 +57,7 @@ for(const malformed of [latest.slice(0,-3),'{}','null',JSON.stringify({...JSON.p
  JSON.stringify({...JSON.parse(latest),campaignReplay:1}),
  ...[{line:{stock:[1,0],gates:[0,1],stage:0}},{line:{stock:[0,0],gates:[0,1],stage:0,claim:true}},
   {foreman:{mode:'balance',slot:-1,family:-1}},{foreman:{mode:'off',slot:-1,family:-1,claim:true}},
+  {dispatch:{active:0,legs:[0,0,0,0,0,0]}},{dispatch:{active:-1,legs:[0,0,0,0,0,0],claim:true}},
   {rack:[]},{builds:[{}]},{paint:9},{callsign:42},{cup_bounties:[true,false,false]}].map(bad=>
   JSON.stringify({...JSON.parse(latest),yard:{...JSON.parse(latest).yard,...bad}}))]){
  records[main]=malformed

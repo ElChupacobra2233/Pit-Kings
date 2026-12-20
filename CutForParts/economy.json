@@ -7,6 +7,26 @@
   {"name":"Otis Pike","tag":"Low Tide Metals","quote":"A good haul starts with knowing where it lands.","bounty":450},
   {"name":"Vera Knox","tag":"Prism Works","quote":"I bid on the whole machine. Every last bolt.","bounty":750}
  ],
+ "manifests":[
+  {"crew":"Lamp Gang","jobs":[0,9,16],
+   "brief":"Nell flashes the same three letters from the far span. SOS.",
+   "slip":"NIGHT RATE  /  Seven crews clocked in at midnight. None clocked out."},
+  {"crew":"Pump Dogs","jobs":[1,7,17],
+   "brief":"Rill's crew is afloat in a coal wagon. It leaks both ways.",
+   "slip":"DEDUCTIONS  /  Marr charged us for the flood. At drinking rates."},
+  {"crew":"Kiln Hands","jobs":[2,6,12],
+   "brief":"A furnace car ran away with the pour crew still aboard.",
+   "slip":"WEIGH-IN  /  The pit weighed us before anyone asked our names."},
+  {"crew":"Night Riveters","jobs":[3,8,13],
+   "brief":"The night crew is tapping for help beneath the bridge deck.",
+   "slip":"OVERTIME  /  They paid Gable Marr for every hour we were missing."},
+  {"crew":"Bell Riggers","jobs":[4,10,15],
+   "brief":"The bell crew is stuck upriver. One ring means hurry.",
+   "slip":"CLASSIFICATION  /  Marr crossed out WORKERS and wrote SPARE PARTS."},
+  {"crew":"Boiler Choir","jobs":[5,11,14],
+   "brief":"Steam in the vents is singing. The stokers need a way out.",
+   "slip":"HOLD ORDER  /  Car seven stays sealed. Porter's crew refused the sale."}
+ ],
  "fabrication":{
   "capacity":[0,12,18,24],
   "materials":[[3,6],[2,7],[7,2],[6,3]],

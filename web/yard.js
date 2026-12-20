@@ -5,6 +5,7 @@ class Yard{
  constructor(data={}){
   const db=typeof ECONOMY==='undefined'?require('../CutForParts/economy.json'):ECONOMY
   this._fabrication=db.fabrication
+  this.manifests=db.manifests
   this._trade=db.trade;this.capacity=db.trade.capacity
   this.contracts=db.contracts;this.designs=db.designs;this.plans=db.plans;this.gear=db.gear;this.relics=db.relics;this.restore(data)
  }
@@ -57,6 +58,7 @@ class Yard{
   }
   this._loadSpares(data)
   this._loadForeman(data.foreman)
+  this._loadDispatch(data.dispatch)
   this.viper_win=this.rack[3][3]&&data.viper_win===true
   this.route=this.lift_ready()&&[1,2].includes(data.route)?data.route:0
   this.linked=this.relay_unlocked()&&data.linked===true
@@ -67,13 +69,46 @@ class Yard{
   const {rank,high,seed,expansion,spins,pots}=this
   const {wanted,mod,deal}=this
   const {stock,gates,stage}=this.line
-  return {foreman:{...this.foreman},line:{stock:[...stock],gates:[...gates],stage},
+  return {dispatch:{active:this.dispatch.active,legs:this.dispatch.legs.slice()},
+   foreman:{...this.foreman},line:{stock:[...stock],gates:[...gates],stage},
    viper_win:this.viper_win,route:this.route,linked:this.linked,
    spares:this.spares.map(p=>({...p})),spare_serial:this.spare_serial,
    callsign:this.callsign,paint:this.paint,builds:this.builds.map(b=>b.fit?{...b,fit:[...b.fit]}:{}),
    rack:this.rack.map(row=>row.slice()),fit:[...this.fit],cups:[...this.cups],cup_bounties:[...this.cup_bounties],tier:this.tier,bout:this.bout,
    wins:[...this.wins],built:[...this.built],wanted,mod,deal,rank,high,seed,expansion,spins,pots,cash,unlocked,pending,levels:[...levels],cleared:[...cleared],best:[...best],installed:[...installed],seen:[...seen]}
  }
+ // A won replay has already advanced the trip before its relic choice.
+ // complete() is temporarily false on that receipt, even after a reload.
+ _loadDispatch(data){
+  this.trip_result={}
+  this.dispatch={active:-1,legs:this.manifests.map(()=>0)}
+  if(this.unlocked!==17||!this.cleared.every(Boolean)||!this.installed.every(Boolean))return
+  const legs=data?.legs,active=data?.active
+  if(!Array.isArray(legs)||legs.length!==this.manifests.length)return
+  for(const n of legs)if(!Number.isInteger(n)||n<0||n>3)return
+  this.dispatch.legs=legs.slice()
+  if(Number.isInteger(active)&&active>=0&&active<legs.length&&legs[active]<3)this.dispatch.active=active
+ }
+ start_trip(i){
+  if(!this.complete()||this.tier!==-1||this.unlocked!==17)return false
+  if(!Number.isInteger(i)||i<0||i>=this.manifests.length||this.dispatch.legs[i]===3)return false
+  if(this.dispatch.active===i)return false
+  this.dispatch.active=i
+  this.trip_result={}
+  return true
+ }
+ park_trip(expected){
+  if(this.pending!==-1||this.tier!==-1||this.dispatch.active<0||this.dispatch.active!==expected)return false
+  this.dispatch.active=-1
+  this.trip_result={}
+  return true
+ }
+ trip_job(){
+  const {active,legs}=this.dispatch
+  if(active<0||this.pending!==-1||this.tier!==-1)return -1
+  return this.manifests[active].jobs[legs[active]]
+ }
+ crews_home(){return this.dispatch.legs.filter(n=>n===3).length}
  _loadLine(data){
   const valid=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max
   const pair=(raw,max,def)=>Array.isArray(raw)&&raw.length===2&&valid(raw[0],max)&&valid(raw[1],max)?raw.slice():def
@@ -356,6 +391,7 @@ class Yard{
   if(!r?.done||r.settled||this.pending>=0||(r.job!==18&&r.job>this.unlocked))return false
   if(r.job===18&&r.battle>=0&&!this.available(r.battle))return false
   r.settled=true;this.paid=0;this.premium=0;this.fresh=[];this.recovery={}
+  this.trip_result={}
   // An actual catch can fill the selected socket before Tin routes this haul.
   if(r.won)this.collect(r)
   // caught_ids can include an attached claw. Count each physical landing once.
@@ -391,6 +427,13 @@ class Yard{
   }
   this.best[r.job]=Math.max(this.best[r.job],r.score)
   if(!r.won)return false
+  // Only the requested campaign job advances a trip. Its ordinary haul is
+  // the only payout. The third leg permanently reveals that crew's slip.
+  if(this.dispatch.active>=0&&r.job===this.trip_job()){
+   const id=this.dispatch.active,leg=++this.dispatch.legs[id]
+   this.trip_result={id,leg,returned:leg===3}
+   if(leg===3)this.dispatch.active=-1
+  }
   this.cash+=r.score;this.pending=r.jobs[r.job].relic
   this.unlocked=Math.max(this.unlocked,Math.min(17,r.job+1))
   this.cleared[r.job]=true;this.seen[this.pending]=true;return true

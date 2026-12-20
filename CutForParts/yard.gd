@@ -47,6 +47,9 @@ var _fabrication: Dictionary
 var line: Dictionary
 var delivery: Dictionary
 var foreman: Dictionary
+var manifests: Array
+var dispatch: Dictionary
+var trip_result: Dictionary
 var _trade: Dictionary
 var capacity: int
 var spares: Array = []
@@ -57,6 +60,9 @@ const MAX_SERIAL := 9007199254740991
 func _init() -> void:
     var econ: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://economy.json"))
     _fabrication = econ.fabrication
+    manifests = econ.manifests
+    for trip in manifests:
+        for i in trip.jobs.size(): trip.jobs[i] = int(trip.jobs[i])
     _trade = econ.trade
     capacity = int(_trade.capacity)
     designs = econ.designs
@@ -159,13 +165,15 @@ func restore(data: Dictionary) -> void:
     premium = 0
     _load_spares(data)
     _load_foreman(data.get("foreman"))
+    _load_dispatch(data.get("dispatch"))
     viper_win = rack[3][3] and data.get("viper_win") is bool and data.viper_win
     var channel := _whole(data.get("route"))
     route = channel if lift_ready() and channel in [1,2] else 0
     linked = relay_unlocked() and data.get("linked") is bool and data.linked
 
 func dump() -> Dictionary:
-    return {"foreman":foreman.duplicate(),"line":line.duplicate(true),"viper_win":viper_win,"route":route,"linked":linked,
+    return {"dispatch":dispatch.duplicate(true),
+        "foreman":foreman.duplicate(),"line":line.duplicate(true),"viper_win":viper_win,"route":route,"linked":linked,
         "spares":spares.duplicate(true),"spare_serial":spare_serial,
         "callsign":callsign,"paint":paint,"builds":builds.duplicate(true),
         "rack":rack.duplicate(true),"fit":fit.duplicate(),"cups":cups.duplicate(),"cup_bounties":cup_bounties.duplicate(),"tier":tier,"bout":bout,
@@ -173,6 +181,47 @@ func dump() -> Dictionary:
         "seed":seed,"rank":rank,"high":high,"expansion":expansion,"spins":spins,"pots":pots,
         "unlocked":unlocked,"cash":cash,"pending":pending,"levels":levels.duplicate(),
         "installed":installed.duplicate(),"seen":seen.duplicate(),"cleared":cleared.duplicate(),"best":best.duplicate()}
+
+# A won replay has already advanced the trip before its relic choice.
+# complete() is temporarily false on that receipt, even after a reload.
+func _load_dispatch(raw) -> void:
+    trip_result = {}
+    var zero := []
+    zero.resize(manifests.size())
+    zero.fill(0)
+    dispatch = {"active":-1,"legs":zero}
+    if unlocked!=17 or cleared.count(true)!=18 or installed.count(true)!=6: return
+    if not raw is Dictionary or not raw.get("legs") is Array or raw.legs.size()!=manifests.size(): return
+    var legs := []
+    for value in raw.legs:
+        var n := _whole(value,-1)
+        if n<0 or n>3: return
+        legs.append(n)
+    dispatch.legs = legs
+    var active := _whole(raw.get("active"),-1)
+    if active>=0 and active<legs.size() and legs[active]<3: dispatch.active = active
+
+func start_trip(index) -> bool:
+    if not complete() or tier!=-1 or unlocked!=17: return false
+    var i := _whole(index,-1)
+    if i<0 or i>=manifests.size() or dispatch.legs[i]==3 or dispatch.active==i: return false
+    dispatch.active = i
+    trip_result = {}
+    return true
+
+func park_trip(expected) -> bool:
+    if pending!=-1 or tier!=-1 or dispatch.active<0 or dispatch.active!=_whole(expected,-1): return false
+    dispatch.active = -1
+    trip_result = {}
+    return true
+
+func trip_job() -> int:
+    var id: int = dispatch.active
+    if id<0 or pending!=-1 or tier!=-1: return -1
+    return manifests[id].jobs[dispatch.legs[id]]
+
+func crews_home() -> int:
+    return dispatch.legs.count(3)
 
 func _line_pair(raw, limit: int, fallback: Array) -> Array:
     if not raw is Array or raw.size()!=2: return fallback
@@ -539,6 +588,7 @@ func finish(rig) -> bool:
     premium = 0
     fresh = []
     recovery = {}
+    trip_result = {}
     # An actual catch can fill the selected socket before Tin routes this haul.
     if rig.won: _collect(rig)
     # caught_ids can include an attached claw. Count each physical landing once.
@@ -574,6 +624,14 @@ func finish(rig) -> bool:
     var index: int = rig.job
     best[index] = maxi(best[index],rig.score)
     if not rig.won: return false
+    # Only the requested campaign job advances a trip. Its ordinary haul is
+    # the only payout. The third leg permanently reveals that crew's slip.
+    if dispatch.active>=0 and index==trip_job():
+        var trip: int = dispatch.active
+        dispatch.legs[trip] += 1
+        var leg: int = dispatch.legs[trip]
+        trip_result = {"id":trip,"leg":leg,"returned":leg==3}
+        if leg==3: dispatch.active = -1
     cash += rig.score
     pending = int(rig.jobs[index].relic)
     unlocked = maxi(unlocked,mini(17,index+1))
