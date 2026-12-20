@@ -18,6 +18,12 @@ Press **B** between tournaments in the garage. Pick a finish with left or right,
 
 Press **H** after a tournament fight to see the finish. In the garage, **F** opens Fight Room. Pick an unlocked cup with Q, W or E, a rival with 1–3 and Enter for free practice. Your cup run stays safe. **R** watches your last tournament bout. **P** pins it and **V** plays your pin. Use Space, arrows, S and Escape to pause, step, change speed and return.
 
+## Win a belt
+
+Win Scrapyard and fit at least two Miner parts for Mara’s challenge. From the garage press **F**, then **C**. Pick the Wrecker belt with **Q**, choose a rival with **1–3** and press Enter. The target starts on the arm. Use only counters until it breaks. Win with at least 75% HP. Press **R** to retry a missed trial or **N** after a stamp for the next rival. All three stamps put a belt in your garage.
+
+Winning a cup also puts a bounty on a rival at the Night Market. Scrapyard sponsors Mara, High Voltage sponsors Otis and Main Event sponsors Vera. Duel for the full haul plus the posted bonus. Each win moves that rival to a new board.
+
 ## Controls
 
 | Action | Key |

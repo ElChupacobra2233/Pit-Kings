@@ -4,7 +4,7 @@ let pit=new Pit()
 const slots=['HEAD','MOTOR','ARM','CLAW']
 const familyInk=['#fec040','#ff894b','#8adfff','#a3f54c','#ffce57','#5ae4ff','#ff7758']
 const cupInk=['#ffbc46','#6ff5ed','#ff83bf']
-const inPit=()=>['garage','cups','arena','spares','builds','fightRoom','replay'].includes(shape)
+const inPit=()=>['garage','cups','arena','spares','builds','fightRoom','replay','championships'].includes(shape)
 const callSign=parts=>['DUST','IRON','ICE','FANG','GOLD','STORM','EMBER'][parts[0]]+' '+['JACK','TANK','FIST','VIPER','KING','SURGE','BLAZE'][parts[3]]
 let rackSlot=0,inspect=0,mountedAt=-10,turnAt=-10,ringPanel='',ringSound=0
 const familyName=i=>pit.families[i].toUpperCase()
@@ -50,11 +50,14 @@ function strike(i){
  if(shape!=='arena'||ringPanel||pit.done||animTime()<strikeLen()||!pit.can_act(i))return
  if(!pit.act(i))return
  focus='';turnAt=clock;ringSound=0
- if(sparring)scorePractice()
+ if(beltFight)scoreTrial()
+ else if(sparring)scorePractice()
  else recordTurn()
  const a=pit.last,damage=a.broken>0?slots[a.broken]+' severed. '+severEffect(a.broken)+'. ':
   a.joint_damage?slots[a.target]+' integrity '+pit.durability[a.target]+'. ':''
- ann(a.message+'. '+damage+'Your HP '+pit.hp+'. Rival HP '+pit.foe+(pit.done?'':'. Incoming '+pit.moves[pit.intent]))
+ const trial=beltFight?.status
+ const progress=trial&&!pit.done?trial.detail+'. '+(trial.possible?'':trial.reason+' R to retry. '):''
+ ann(a.message+'. '+damage+progress+'Your HP '+pit.hp+'. Rival HP '+pit.foe+(pit.done?'':'. Incoming '+pit.moves[pit.intent]))
 }
 function impactSounds(n){
  const a=pit.last
@@ -78,6 +81,7 @@ function ringTick(){
  const n=animTime()/strikeLen()
  impactSounds(n)
  if(pit.done&&n>=1.24){
+  if(beltFight){trialEnd();return}
   if(sparring){practiceEnd();return}
   ringPanel='result';fx(pit.won?(pit.bout===2?'champ':'win'):'miss')
   const loot=yard.recovery
@@ -86,11 +90,13 @@ function ringTick(){
  }
 }
 function pitAction(id){
+ if(shape==='championships'){beltAction(id);return}
  if(shape==='fightRoom'){roomAction(id);return}
  if(shape==='replay'){replayAction(id);return}
  if(shape==='spares'){spareAction(id);return}
  if(shape==='builds'){buildAction(id);return}
  if(shape==='arena'){
+  if(beltFight&&trialAction(id))return
   if(sparring&&(id==='leavePractice'||ringPanel==='result')){
    if(id==='rematch')startPractice()
    else if(id==='leavePractice'||id==='back')leavePractice()
@@ -147,7 +153,10 @@ function pitAction(id){
 }
 function pitKey(k){
  let cmd=''
+ if(shape==='arena'&&beltFight)cmd=trialKey(k)
+ if(cmd){act(cmd);return}
  if(k==='m')cmd='audio'
+ else if(shape==='championships')cmd=beltKey(k)
  else if(shape==='fightRoom')cmd=roomKey(k)
  else if(shape==='replay')cmd=replayKey(k)
  else if(k==='f'&&(shape==='garage'||shape==='cups')&&!ringPanel)cmd='fightRoom'
@@ -181,6 +190,7 @@ function pitKey(k){
  if(cmd)act(cmd)
 }
 function pitDraw(){
+ if(shape==='championships')beltDraw()
  if(shape==='fightRoom')roomDraw()
  if(shape==='spares')spareDraw()
  if(shape==='builds')buildDraw()
@@ -193,6 +203,7 @@ function pitDraw(){
 // seven families with a gutter around the ink in the 420 × 400 rig space.
 const plateBounds={
  arm:[12,84,250,214],claw:[192,142,178,148],head:[84,0,210,150],
+ belt0:[0,0,600,240],belt1:[0,0,600,240],belt2:[0,0,600,240],
  motor:[24,12,256,300],leg:[28,226,168,174],pit:[0,0,1360,800],garage:[0,0,1360,800]
 }
 let pitScale=0
@@ -338,12 +349,13 @@ function fighter(parts,x,y,sz,side,phase,pose={}){
  ctx.restore()
 }
 function newBit(s,i){return yard.fresh.some(pair=>pair[0]===s&&pair[1]===i)}
-function pitHeader(title,sub){
+function pitHeader(title,sub,belts=false){
  const y=mobile?108:90
  rect(0,0,w,y,grad(0,y,'#142c47','#0a1224'));rect(0,y-4,w,4,'#395874')
  big(title,29,y*.48,mobile?53:51,W,'left',mobile?438:452)
  if(!mobile)label(sub,435,45,20,S,'left','Ui',475)
- big('$'+yard.cash,w-(mobile?303:277),y*.5,mobile?42:39,G,'right',mobile?190:250)
+ if(!belts||!mobile)big('$'+yard.cash,w-(mobile?303:277),y*.5,mobile?42:39,G,'right',mobile?190:250)
+ if(belts)button('championships',mobile?326:408,14,mobile?333:428,mobile?76:58,'C   CHAMPIONSHIPS',G,mobile?34:28)
  tool('audio',w-(mobile?274:246),14,mobile?76:58)
  button('home',w-(mobile?180:174),14,mobile?154:150,mobile?76:58,'YARD',B,mobile?36:28)
 }
@@ -688,8 +700,11 @@ function aimStrip(n,running){
   if(chosen>1&&broken<0&&!live)info=familyName(p.enemy.parts[chosen])+' '+ringTarget(chosen)
   detail=live?'Practice complete. No prizes.':broken>0?'Aim for the body to finish the bout.':chosen>1?'Break this joint to weaken your rival.':'Free practice. Try targeting a joint.'
  }
- big(info,mob?w/2:23,mob?869:593,mob?37:29,broken>0||live?G:W,mob?'center':'left',mob?913:449)
- label(detail,mob?w/2:23,mob?910:627,mob?28:20,S,mob?'center':'left','Ui',mob?910:450)
+ if(beltFight)trialMeter(before,running)
+ else{
+  big(info,mob?w/2:23,mob?869:593,mob?37:29,broken>0||live?G:W,mob?'center':'left',mob?913:449)
+  label(detail,mob?w/2:23,mob?910:627,mob?28:20,S,mob?'center':'left','Ui',mob?910:450)
+ }
  if(broken>0){
   const x=mob?23:503,top=mob?942:578,bw=w-x-(mob?23:22),bh=mob?113:66
   rect(x,top,bw,bh,'#282238','#f2984e',2,8)
@@ -736,14 +751,14 @@ function arenaDraw(){
  const hp=p.hp+(running&&n<counterTime(L)?L.taken:0)
  const foe=p.foe+(running&&n<.27?L.dealt:0)
  let name=viewing?buildName(film.data):yard.callsign||callSign(p.parts)
- const mode=viewing?'REPLAY':sparring?'PRACTICE':cup.name.toUpperCase()
+ const mode=beltFight?beltFight.offer.belt.toUpperCase():viewing?'REPLAY':sparring?'PRACTICE':cup.name.toUpperCase()
  const moveLabel=(!hp||!foe)?'KNOCKOUT':(viewing?'RIVAL   /   ':mob?'NEXT   /   ':'INCOMING    /    ')+incoming
  const round='BOUT '+(p.bout+1)+' / 3'
- const sub=viewing||sparring?cup.name.toUpperCase():round
+ const sub=beltFight?beltFight.offer.gear.toUpperCase():viewing||sparring?cup.name.toUpperCase():round
  const count=viewing?round:'TURN   '+turn
  if(mob){
   rect(0,0,w,279,grad(0,277,'#0e1f38','#07142a','#11243e'))
-  big(mode+'   /   '+(viewing||sparring?sub:round),30,57,41,G,'left',682)
+  big(mode+'   /   '+sub,30,57,41,G,'left',682)
   tool('audio',764,18,76)
   if(viewing)button('replayBack',860,18,76,76,'×',B,51)
   else tool('pause',860,18,76)
@@ -797,18 +812,19 @@ function ringOverlay(){
  let p=pit,champ=p.won&&p.bout===2,slot=p.cups[p.cup]
  if(ringPanel==='pause'){
   big('CORNER BREAK',mid,row(72),m?66:53,C,'center')
-  label(sparring?'Free practice. Test a counter or break a joint.':'Tap a target or press T. Sever one part and win to keep it.',mid,row(142),m?33:27,W,'center','Ui',bw-62)
+  label(beltFight?beltFight.offer.goal:sparring?'Free practice. Test a counter or break a joint.':'Tap a target or press T. Sever one part and win to keep it.',mid,row(142),m?33:27,W,'center','Ui',bw-62)
   ;[['JAB','Interrupts a Smash.'],['SMASH','Breaks through Guard.'],['GUARD','Parries a Jab and hits back.'],['OVERDRIVE','Blocks and strikes at full charge.']].forEach(([title,body],i)=>{
    const yy=row(207+i*65),rh=m?73:55
    rect(x+33,yy-rh/2,bw-66,rh,'#193650',null,0,6)
    big(title,x+53,yy,m?36:28,G);label(body,x+261,yy,m?32:25,W,'left','Ui',bw-316)
   })
   label('Counters give two charges and protect salvage value.',mid,row(471),m?32:25,C,'center','Ui',bw-68)
-  label(sparring?'Leave practice at any time. Your tournament stays safe.':'Leaving for the yard restarts this bout on return.',mid,row(518),m?30:24,S,'center','Ui',bw-70)
-  button(sparring?'leavePractice':'home',x+23,row(554),222,buttonHeight,sparring?'F   ROOM':'L   YARD',B,m?42:35)
+  label(beltFight?'Leave to cancel this trial. Earned stamps stay safe.':sparring?'Leave practice at any time. Your tournament stays safe.':'Leaving for the yard restarts this bout on return.',mid,row(518),m?30:24,S,'center','Ui',bw-70)
+  button(beltFight?'leaveTrial':sparring?'leavePractice':'home',x+23,row(554),222,buttonHeight,beltFight?'C   BELTS':sparring?'F   ROOM':'L   YARD',B,m?42:35)
   button('resume',x+262,row(554),bw-286,buttonHeight,'ESC   RESUME   ›',C,m?45:38)
   return
  }
+ if(beltFight){trialResult(x,y,bw,bh);return}
  if(sparring){practiceResult(x,y,bw,bh);return}
  const col=champ?G:p.won?C:ringRed,loot=yard.recovery,hasLoot=p.won&&loot.slot>0
  big(slot.name.toUpperCase()+'    /    BOUT  '+(p.bout+1)+' OF 3',mid,row(59),m?43:33,col,'center')

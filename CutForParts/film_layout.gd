@@ -33,6 +33,7 @@ static func controls(f,screening:bool) -> Dictionary:
 		result[458]=WATCH
 		if f.pinned!=f.last: result[461]=PIN
 	if not f.pinned.is_empty(): result[459]=FAVORITE
+	result[470]=Rect2(771,20,325,54)
 	result[450]=BACK
 	return result
 
@@ -45,7 +46,8 @@ static func room(v,f) -> void:
 	ui.box(0,0,1360,95,v.INK)
 	ui.box(0,92,1360,3,v.CYAN)
 	v.label(28,63,"FIGHT ROOM",45,v.CYAN)
-	v.detail(311,55,"Scout the field. Try a build. Study a knockout.",21,v.FOG)
+	v.detail(311,55,"Spar or study your last fight.",21,v.FOG)
+	v.belts.Layout.opening(v)
 	ui.button(BACK,"ESC    GARAGE",450,v.STEEL,v.SNOW,23)
 	v.frame(Rect2(22,115,817,654),v.FRAME,NAVY)
 	v.label(48,161,"FREE SPARRING",30,v.SNOW)

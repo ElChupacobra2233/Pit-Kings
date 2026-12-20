@@ -37,6 +37,7 @@ const FACE := Vector2(197,80)
 const SOURCE_BOXES := [Rect2(116,14,166,132),Rect2(72,104,216,178),Rect2(58,98,217,177),Rect2(211,147,144,151)]
 
 const BUILDS := Rect2(249,20,149,54)
+var belts := preload("res://belts_view.gd").new()
 var film := preload("res://film_view.gd").new()
 var roster := preload("res://builds_view.gd").new()
 var current_paint:=0
@@ -62,7 +63,7 @@ func _init(owner) -> void:
 		for part in SLOTS: ui.load_art("f%d_%s"%[family,part])
 
 func in_ring() -> bool:
-	return ui.screen in ["arena","pit_result","pit_pause","replay","fight_room"]
+	return ui.screen in ["arena","pit_result","pit_pause","replay","fight_room","championships"]
 
 func visible() -> bool:
 	return ui.screen in ["garage","spares","builds"] or in_ring()
@@ -77,6 +78,7 @@ func auto_name(parts:Array) -> String:
 func garage() -> void:
 	if yard.pending>=0 or ui.screen=="ending": return
 	film.practice=false
+	belts.cancel()
 	ui.set_screen("garage")
 	if not yard.fresh.is_empty(): slot=yard.fresh[0][0]
 	ui.sound("toggle")
@@ -110,6 +112,9 @@ func commit(move:int) -> void:
 		return
 	ui.notice=""
 	turn_time=0
+	if belts.active:
+		belts.record(self)
+		return
 	if film.practice:
 		film.inspect_exchange(pit)
 		return
@@ -133,7 +138,9 @@ func tick(dt:float) -> void:
 	if turn_time>=TURN_DURATION and pit.done:
 		result_time=ui.t
 		ui.set_screen("pit_result")
-		ui.sound(("champ" if pit.bout==2 and not film.practice else "win") if pit.won else "miss")
+		if belts.active:
+			ui.sound(("champ" if belts.completed else "win") if belts.rules.progress().success else "miss")
+		else: ui.sound(("champ" if pit.bout==2 and not film.practice else "win") if pit.won else "miss")
 
 func animate(dt:float) -> void:
 	var prev:=turn_time
@@ -194,6 +201,7 @@ func aim(i:int) -> void:
 		ui.sound("toggle")
 
 func buttons() -> Dictionary:
+	if ui.screen=="championships" or (belts.active and ui.screen=="pit_result"): return belts.buttons(self)
 	if ui.screen in ["fight_room","replay"]: return film.buttons(self)
 	if ui.screen=="builds": return roster.buttons(ui)
 	if ui.screen=="spares": return desk.buttons(ui)
@@ -210,6 +218,7 @@ func buttons() -> Dictionary:
 		"arena":
 			for i in 4: options[330+i]=move_rect(i)
 			options[334]=PAUSE
+			if belts.active and not pit.done and not belts.rules.progress().possible: options[484]=belts.RESET
 			if turn_time>=TURN_DURATION and not pit.done and pit.severed<0:
 				for i in range(1,4): options[340+i]=aim_rect(i)
 		"pit_pause","pit_result":
@@ -220,7 +229,9 @@ func buttons() -> Dictionary:
 	return options
 
 func hit(id:int) -> void:
-	if ui.screen in ["fight_room","replay"]: film.hit(self,id)
+	if ui.screen=="championships" or (belts.active and (ui.screen=="pit_result" or id==484)):
+		belts.hit(self,id)
+	elif ui.screen in ["fight_room","replay"]: film.hit(self,id)
 	elif ui.screen=="builds": roster.hit(ui,id)
 	elif ui.screen=="spares": desk.hit(ui,id)
 	elif id==300: garage()
@@ -259,7 +270,8 @@ func hit(id:int) -> void:
 			start_time+=ui.t-paused_at
 			ui.set_screen("arena")
 		elif id==336:
-			if film.practice: film.open(self,false)
+			if belts.active: belts.open(self)
+			elif film.practice: film.open(self,false)
 			else:
 				yard.retire()
 				ui.save_profile()
@@ -287,6 +299,7 @@ func confirm() -> void:
 
 func input(e:InputEvent) -> bool:
 	# Mouse and touch use the main scene's shared hit testing.
+	if (ui.screen=="championships" or belts.active) and belts.input(self,e): return true
 	if ui.screen in ["fight_room","replay"]: return film.input(self,e)
 	if ui.screen=="builds": return roster.input(ui,e)
 	if e is InputEventMouse: return false
@@ -348,13 +361,15 @@ func backdrop(id:String) -> void:
 	if ui.sprites.has(id): ui.draw_texture_rect(ui.sprites[id],Rect2(0,0,1360,800),false)
 
 func draw() -> void:
-	if ui.screen=="fight_room": film.draw(self)
+	if ui.screen=="championships": belts.Layout.board(self,belts)
+	elif ui.screen=="fight_room": film.draw(self)
 	elif ui.screen=="builds": roster.draw(self)
 	elif ui.screen=="spares": desk.draw(self)
 	elif ui.screen=="garage": draw_garage()
 	else:
 		draw_arena()
-		if ui.screen in ["pit_pause","pit_result"]: draw_overlay()
+		if ui.screen=="pit_result" and belts.active: belts.Layout.result(self,belts)
+		elif ui.screen in ["pit_pause","pit_result"]: draw_overlay()
 
 func part_thumb(part:int,family:int,center:Vector2,size:float,dim:=false) -> void:
 	var key:="f%d_%s"%[family,SLOTS[part]]
@@ -484,7 +499,10 @@ func draw_cup(i:int) -> void:
 	elif yard.tier>=0: foot="FINISH CURRENT CUP FIRST"
 	elif not open: foot="WIN %s FIRST"%pit.cups[i-1].name.to_upper()
 	elif yard.cups[i]>0: foot="FIGHT AGAIN    /    CUPS WON   %d"%yard.cups[i]
-	label(x+20,y+89,foot,20,c,0,368)
+	if belts.rules.belt(i):
+		belts.plate(self,i,Vector2(x+324,y+83),98)
+		label(x+20,y+89,foot,19,c,0,242)
+	else: label(x+20,y+89,foot,20,c,0,368)
 	if open: chevron(x+392,y+82,c)
 
 # Sprites share a transparent registration board. Each limb is transformed
@@ -688,6 +706,10 @@ func draw_arena() -> void:
 	fighter_bar(false)
 	if ui.screen=="replay":
 		film.Layout.replay_top(self,film)
+	elif belts.active:
+		label(680,40,belts.rules.BELTS[belts.tier].to_upper(),31,CUP_COLORS[belts.tier],1)
+		label(680,74,"BELT TRIAL",22,SNOW,1)
+		ui.button(PAUSE,"ESC    PAUSE",334,STEEL,SNOW,18)
 	else:
 		label(680,40,"SPARRING" if film.practice else pit.cups[pit.cup].name.to_upper(),30,GOLD,1,272)
 		label(680,74,"PRACTICE ONLY" if film.practice else "BOUT    %d / 3"%(pit.bout+1),22,SNOW,1)
@@ -711,6 +733,10 @@ func draw_arena() -> void:
 	ui.box(0,615,1360,2,STEEL)
 	if ui.screen=="replay":
 		film.Layout.replay_bar(self,film)
+		return
+	if belts.active:
+		belts.Layout.arena(self,belts,busy)
+		for i in 4: draw_move(i,busy)
 		return
 	var help:String="Choose a counter. Earn one charge per move or two for a counter. Spend three on Overdrive."
 	if pit.severed<0:
@@ -739,6 +765,7 @@ func draw_targets() -> void:
 		label(572,526,"%s %s   /   %d%%"%[pit.families[f].to_upper(),SLOTS[i].to_upper(),pit.condition],24,GOLD,0,304)
 		detail(572,553,"Rival %s −%d"%["power" if i==2 else "guard",pit.penalty[i]],17,SNOW)
 		var note:="Win to recover" if not yard.rack[i][f] or yard.spares.size()<yard.capacity else "Spare bin full"
+		if belts.active: note="Clean cut" if belts.rules.progress().clean else "Trial cut"
 		detail(572,578,"Practice only" if film.practice else note,16,FOG)
 		return
 	ui.plate(Rect2(469,464,421,39),Color("#081326f5"))
@@ -804,6 +831,10 @@ func draw_overlay() -> void:
 			else:
 				second="Full repairs before you face "+cup.bouts[pit.bout+1].name+"."
 				right="NEXT BOUT"
+	if belts.active:
+		left="BACK TO BELTS"
+		first=belts.Layout.OBJECTIVE[belts.tier]+"   /   "+belts.Layout.FINISH[belts.tier]
+		second="Only counters keep a joint at 90%. Restarting a trial is free."
 	if film.practice:
 		left="FIGHT ROOM"
 		first="Sparring leaves your cup and your equipment untouched."
@@ -822,6 +853,7 @@ func draw_overlay() -> void:
 			var pos:=Vector2(31+x+(1020 if i%2 else 0),fposmod(i*78+elapsed*141,740.0)+25)
 			ui.diamond(pos,4+i%6,c if i%3 else SNOW)
 	var stage:String="SPARRING    /    "+pit.enemy.name.to_upper() if film.practice else "%s    /    BOUT %d OF 3"%[pit.cups[pit.cup].name.to_upper(),pit.bout+1]
+	if belts.active: stage=belts.rules.BELTS[belts.tier].to_upper()+"    /    "+pit.enemy.name.to_upper()
 	label(680,228,stage,25,c,1)
 	var loot:Dictionary=yard.recovery if not pause and pit.won and not film.practice else {}
 	var offset:=0 if loot.is_empty() else -30

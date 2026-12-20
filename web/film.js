@@ -34,7 +34,7 @@ function openFightRoom(){
  else if(room.last){room.cup=room.last.tape.cup;room.rival=room.last.tape.bout}
  if(!yard.cup_open(room.cup)){room.cup=0;room.rival=0}
  shape='fightRoom';focus='';fx('toggle')
- ann('Fight room. Free practice against '+foeCard().name+'. Q, W, E choose a cup. 1 to 3 choose a rival. Enter to spar.'+
+ ann('Fight room. Free practice against '+foeCard().name+'. C opens Championships. Q, W, E choose a cup. 1 to 3 choose a rival. Enter to spar.'+
   (room.last?' R plays the last bout, P pins it.':' Finish a tournament bout to record it.')+
   (room.pin?' V plays the pinned bout.':'')+' Escape to return.')
 }
@@ -44,7 +44,7 @@ function roomKey(k){
  if(/^[123]$/.test(k))return 'rival'+(+k-1)
  if(k==='arrowup'||k==='arrowdown')return 'rival'+((room.rival+(k==='arrowup'?2:1))%3)
  if(k==='arrowleft'||k==='arrowright')return 'league'+((room.cup+(k==='arrowleft'?2:1))%3)
- return ({enter:'spar',' ':'spar',r:'watchLast',v:'watchPin',p:'pin',f:'back',escape:'back',g:'back',l:'home'})[k]
+ return ({c:'championships',enter:'spar',' ':'spar',r:'watchLast',v:'watchPin',p:'pin',f:'back',escape:'back',g:'back',l:'home'})[k]
 }
 function pinLast(){
  const selected=reel(lastBout)
@@ -63,6 +63,7 @@ function roomAction(id){
   else if(id==='replacePin')pinLast()
   return
  }
+ if(id==='championships'){openBelts();return}
  if(id==='home'){home();return}
  if(id==='back'){shape=room.from;fx('toggle');ann(shape==='cups'?'Tournaments.':'Pit garage.');return}
  if(/^league[0-2]$/.test(id)){
@@ -227,7 +228,7 @@ function roomDraw(){
  const m=mobile
  rect(0,0,w,h,K);plate('pit',(w-1360)/2,m?20:0)
  rect(0,0,w,h,'#030b1d91')
- pitHeader('FIGHT ROOM','Practice or watch your saved bouts.')
+ pitHeader('FIGHT ROOM','',true)
  const x=22,y=m?128:110,bw=m?916:790,bh=m?687:666
  rect(x,y,bw,bh,'#07182bef','#3c6080',2,12)
  const title=y+(m?40:42)

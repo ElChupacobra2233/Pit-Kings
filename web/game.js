@@ -14,6 +14,7 @@ let page=0,equipped=[0,0,0],tab='work',music=null,musicGain=null,clock=0,notice=
 let campaignReplay=false
 // Film is optional. A damaged or outdated reel cannot block access to the yard.
 let lastBout={},pinnedBout={}
+const sponsors=typeof Sponsors==='undefined'?null:new Sponsors()
 function readFilm(data){
  return data&&typeof Tape!=='undefined'?Tape.validate(data):{}
 }
@@ -77,6 +78,7 @@ function loadState(){
  motionPreference=typeof o.reduced==='boolean'?o.reduced:null
  reduced=motionPreference??motionQuery.matches
  yard.restore(o.yard||{})
+ sponsors?.restore(yard,o.stamps)
  equipped=[...yard.levels]
  career=cap(o.job|0,0,yard.unlocked)
  g.reset(career,...equipped);over=false;shape='';settled='';street=true;paused=true;halt()
@@ -95,6 +97,7 @@ function save(job=saveIndex()){
  if(saveBlocked)return false
  try{
   const next=JSON.stringify({version:6,muted,reduced:motionPreference,job,banked,discovery,best,
+   stamps:sponsors?.dump(),
    lastBout:lastBout.v?lastBout:undefined,pinnedBout:pinnedBout.v?pinnedBout:undefined,
    campaignReplay:yard.pending>=0?campaignReplay:undefined,yard:yard.dump()})
   const primary=localStorage.getItem(profileKey)??null,backup=localStorage.getItem(backupKey)
@@ -151,7 +154,7 @@ let musicBus,effectsBus,songStarted=0
 const loadingClips=new Set(),waitingFX=new Set(),activeFX=new Set(),songOffsets={}
 const effectDB={step:-14,toggle:-5.5,hit:-10,weld:-6.5,forge:-8.5,bell:-8,sell:-7,install:-7,smash:-5}
 function songKey(){
- if(['arena','fightRoom','replay'].includes(shape))return 'arena'
+ if(['arena','fightRoom','replay','championships'].includes(shape))return 'arena'
  if(['garage','cups','spares','builds'].includes(shape))return 'workbench'
  return !street&&g.rush?(inFight()?'titans':'rush'):'yard'
 }

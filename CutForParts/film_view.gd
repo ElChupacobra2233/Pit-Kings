@@ -197,6 +197,7 @@ func hit(v,id:int) -> void:
 	message=""
 	match id:
 		450: v.garage()
+		470: v.belts.open(v,true)
 		451,452,453:
 			if v.yard.cup_open(id-451):
 				selected=id-451
@@ -234,6 +235,7 @@ func input(v,e:InputEvent) -> bool:
 	if e is InputEventKey and e.pressed and not e.echo: k=e.keycode
 	elif e is InputEventJoypadButton and e.pressed:
 		if e.button_index==JOY_BUTTON_B: k=KEY_ESCAPE
+		elif e.button_index==JOY_BUTTON_BACK: k=KEY_C
 		elif e.button_index==JOY_BUTTON_START: k=KEY_SPACE
 		elif e.button_index==JOY_BUTTON_A:
 			if ui.menu_key>=0: hit(v,ui.menu_key)
@@ -268,4 +270,5 @@ func input(v,e:InputEvent) -> bool:
 		elif k==KEY_V: hit(v,459)
 		elif k==KEY_P: hit(v,461)
 		elif k==KEY_F: hit(v,450)
+		elif k==KEY_C: hit(v,470)
 	return true

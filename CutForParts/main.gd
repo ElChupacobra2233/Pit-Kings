@@ -169,6 +169,7 @@ func _ready() -> void:
 		yard.restore(profile.get_value("iron","yard"))
 		reduced = profile.get_value("iron","reduced",false)
 		muted = profile.get_value("iron","silent",false)
+	pit_view.belts.load_belts(self)
 	if DisplayServer.get_name()!="headless": load_music()
 	rng.randomize()
 	var n := clampi(profile.get_value("iron","job",0),0,yard.unlocked)
