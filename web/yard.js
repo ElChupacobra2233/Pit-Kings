@@ -1,6 +1,7 @@
 class Yard{
  constructor(data={}){
   const db=typeof ECONOMY==='undefined'?require('../CutForParts/economy.json'):ECONOMY
+  this._trade=db.trade;this.capacity=db.trade.capacity
   this.contracts=db.contracts;this.designs=db.designs;this.plans=db.plans;this.gear=db.gear;this.relics=db.relics;this.restore(data)
  }
  restore(data={}){
@@ -45,13 +46,15 @@ class Yard{
   if(this.cup_open(data.tier)&&[0,1,2].includes(data.bout)){
    this.tier=data.tier;this.bout=data.bout
   }
-  this.last=null;this.paid=0;this.premium=0
+  this._loadSpares(data)
+  this.paid=0;this.premium=0
  }
  dump(){
   const {cash,unlocked,pending,levels,cleared,best,installed,seen}=this
   const {rank,high,seed,expansion,spins,pots}=this
   const {wanted,mod,deal}=this
-  return {rack:this.rack.map(row=>row.slice()),fit:[...this.fit],cups:[...this.cups],tier:this.tier,bout:this.bout,
+  return {spares:this.spares.map(p=>({...p})),spare_serial:this.spare_serial,
+   rack:this.rack.map(row=>row.slice()),fit:[...this.fit],cups:[...this.cups],tier:this.tier,bout:this.bout,
    wins:[...this.wins],built:[...this.built],wanted,mod,deal,rank,high,seed,expansion,spins,pots,cash,unlocked,pending,levels:[...levels],cleared:[...cleared],best:[...best],installed:[...installed],seen:[...seen]}
  }
  mount(slot,family){
@@ -62,7 +65,7 @@ class Yard{
  cup_open(i){return Number.isInteger(i)&&i>=0&&i<3&&(i===0||this.cups[i-1]>0)}
  enter(i){
   if(this.pending!==-1||this.tier!==-1||!this.cup_open(i))return false
-  this.tier=i;this.bout=0
+  this.tier=i;this.bout=0;this.recovery={};this.fresh=[]
   return true
  }
  retire(){this.tier=-1;this.bout=0}
@@ -70,6 +73,8 @@ class Yard{
   if(this.pending!==-1||this.tier<0||!pit?.done||pit.settled||pit.cup!==this.tier||pit.bout!==this.bout)return false
   if(!Array.isArray(pit.parts)||pit.parts.length!==4||this.fit.some((f,i)=>pit.parts[i]!==f))return false
   pit.settled=true
+  this.recovery={}
+  if(pit.won)this._recover(pit)
   if(!pit.won)this.retire()
   else if(this.bout<2)this.bout++
   else{
@@ -77,6 +82,70 @@ class Yard{
    this.cups[this.tier]++
    this.retire()
   }
+  return true
+ }
+ // A first copy is always restored into the permanent rack. The receipt keeps
+ // its as-found condition. Only subsequent copies become tradable items.
+ _recover(pit){
+  const slot=pit.severed,condition=pit.condition
+  if(![2,3].includes(slot)||!Number.isInteger(condition)||condition<1||condition>100)return
+  const family=pit.enemy.parts[slot]
+  if(!Number.isInteger(family)||family<0||family>=this._trade.rarity.length)return
+  const fresh=!this.rack[slot][family],rarity=this._trade.rarity[family]
+  this.recovery={id:0,slot,family,condition,rarity,fresh}
+  if(!fresh&&this.spares.length>=this.capacity)return // Full bin. Never auto-sell.
+  do{
+   this.spare_serial=this.spare_serial===Number.MAX_SAFE_INTEGER?1:this.spare_serial+1
+  }while(this._spareIndex(this.spare_serial)>=0)
+  this.recovery.id=this.spare_serial
+  if(fresh){
+   this.rack[slot][family]=true
+   this.fresh.unshift([slot,family])
+  }else this.spares.push({...this.recovery})
+ }
+ _loadSpares(data){
+  this.recovery={};this.spares=[]
+  this.spare_serial=Number.isSafeInteger(data.spare_serial)&&data.spare_serial>0?data.spare_serial:0
+  if(!Array.isArray(data.spares))return
+  for(const p of data.spares.slice(0,this.capacity)){
+   if(!p||p.fresh!==false)continue
+   const {id,slot,family,condition}=p
+   if(!Number.isSafeInteger(id)||id<1||this._spareIndex(id)>=0)continue
+   if(![2,3].includes(slot)||!Number.isInteger(family)||this.rack[slot][family]!==true)continue
+   if(!Number.isInteger(condition)||condition<1||condition>100)continue
+   this.spare_serial=Math.max(this.spare_serial,id)
+   this.spares.push({id,slot,family,condition,rarity:this._trade.rarity[family],fresh:false})
+  }
+ }
+ // Use the immutable item ID, never the list position. A stale button cannot
+ // sell the next item even if identical copies shift up after the first sale.
+ _spareIndex(id){return this.spares.findIndex(p=>p.id===id)}
+ _offer(p){
+  const t=this._trade,restored=t.restored[p.rarity][p.slot-2]
+  const buyer=this.contracts[t.buyers[p.rarity]].name
+  // Only a fully repaired and tested spare commands retail value.
+  const rate=t.wholesale_percent-t.scrap_percent
+  const price=p.condition===100?restored:Math.floor(restored*(100*t.scrap_percent+rate*p.condition)/10000)
+  const cost=Math.ceil((restored-price)*t.repair_percent/100)
+  return {buyer,price,cost,restored}
+ }
+ quote(id){
+  const i=this._spareIndex(id)
+  return i<0?{}:this._offer(this.spares[i])
+ }
+ repair(id){
+  const i=this._spareIndex(id)
+  if(i<0||this.tier!==-1||this.pending!==-1)return false
+  const cost=this._offer(this.spares[i]).cost
+  if(!cost||this.cash<cost)return false
+  this.cash-=cost;this.spares[i].condition=100
+  return true
+ }
+ sell(id){
+  const i=this._spareIndex(id)
+  if(i<0||this.tier!==-1||this.pending!==-1)return false
+  this.cash+=this._offer(this.spares[i]).price
+  this.spares.splice(i,1)
   return true
  }
  collect(r){
@@ -120,11 +189,11 @@ class Yard{
   return [l+(this.mod===2),m+([0,4].includes(this.mod)),s+([1,4].includes(this.mod))]
  }
  finish(r){
-  if(!r.done||this.pending>=0||(r.job!==18&&r.job>this.unlocked)||this.last===r.parts)return false
-  this.last=r.parts;this.paid=0;this.premium=0;this.fresh=[]
+  if(!r?.done||r.settled||this.pending>=0||(r.job!==18&&r.job>this.unlocked))return false
+  if(r.job===18&&r.battle>=0&&!this.available(r.battle))return false
+  r.settled=true;this.paid=0;this.premium=0;this.fresh=[];this.recovery={}
   if(r.job===18){
    const id=r.battle??-1
-   if(id>=0&&!this.available(id))return false
    this.deal=(this.deal+1)%6
    if(r.won){
     this.collect(r)

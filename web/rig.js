@@ -108,7 +108,7 @@ class Rig {
   this.queue=[];this.timer=0
   this.job=j;this.score=0;this.cuts=3+cap(laser,0,3)
   this.pulses=1+cap(magnet,0,3);this.rescues=cap(sorter,0,3)
-  this.ready=true;this.done=false;this.won=false
+  this.ready=true;this.done=false;this.won=false;this.settled=false
   this.needed=job.needed;this.captured=this.rush&&this.core<0;this.caught=[]
   this.caught_ids=[]
   this.events=[];this.balls=[];this.field=0;this.direction=0;this.cool=0

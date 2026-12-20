@@ -119,7 +119,11 @@ const saved=new Yard(JSON.parse(JSON.stringify(y.dump())))
 assert(saved.complete() && saved.cup_open(1) && saved.built[0] && saved.cash===y.cash)
 console.log('Web checks passed. Bundle syntax, '+count+' assets, 18 jobs, 6 contracts, forging, jackpot, first cup and saves.')
 JS
-if [ "$mode" = web ]; then exit 0; fi
+if [ "$mode" = web ]; then
+  node tests/sever.cjs --web
+  node tests/trade.cjs --web
+  exit 0
+fi
 
 # The existing cross-engine tests expect a godot executable on PATH.
 godot_check() {
@@ -131,7 +135,7 @@ godot_check() {
   fi
 }
 godot_check import --path CutForParts --import
-for suite in parity overdrive battle market pit garage; do
+for suite in parity overdrive battle market pit garage sever trade; do
   node "tests/$suite.cjs"
 done
 godot_check native --path CutForParts --script ../tests/native_game_test.gd

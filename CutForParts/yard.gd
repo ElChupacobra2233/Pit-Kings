@@ -33,11 +33,17 @@ var fresh: Array = []
 var cups: Array = []
 var tier: int = -1
 var bout: int = 0
-var _last_rig = null
-var _last_events = null
+var _trade: Dictionary
+var capacity: int
+var spares: Array = []
+var spare_serial: int = 0
+var recovery: Dictionary = {}
+const MAX_SERIAL := 9007199254740991
 
 func _init() -> void:
     var econ: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://economy.json"))
+    _trade = econ.trade
+    capacity = int(_trade.capacity)
     designs = econ.designs
     contracts = econ.contracts
     for d in designs: d.price = int(d.price)
@@ -125,11 +131,11 @@ func restore(data: Dictionary) -> void:
         bout = saved_bout
     paid = 0
     premium = 0
-    _last_rig = null
-    _last_events = null
+    _load_spares(data)
 
 func dump() -> Dictionary:
-    return {"rack":rack.duplicate(true),"fit":fit.duplicate(),"cups":cups.duplicate(),"tier":tier,"bout":bout,
+    return {"spares":spares.duplicate(true),"spare_serial":spare_serial,
+        "rack":rack.duplicate(true),"fit":fit.duplicate(),"cups":cups.duplicate(),"tier":tier,"bout":bout,
         "wins":wins.duplicate(),"built":built.duplicate(),"deal":deal,"mod":mod,"wanted":wanted,
         "seed":seed,"rank":rank,"high":high,"expansion":expansion,"spins":spins,"pots":pots,
         "unlocked":unlocked,"cash":cash,"pending":pending,"levels":levels.duplicate(),
@@ -148,6 +154,8 @@ func enter(i: int) -> bool:
     if tier != -1 or pending != -1 or not cup_open(i): return false
     tier = i
     bout = 0
+    recovery = {}
+    fresh = []
     return true
 
 func retire() -> void:
@@ -158,6 +166,8 @@ func resolve_bout(pit) -> bool:
     if pending != -1 or tier < 0 or pit == null or not pit.done or pit.settled: return false
     if pit.cup != tier or pit.bout != bout or pit.parts != fit: return false
     pit.settled = true
+    recovery = {}
+    if pit.won: _recover(pit)
     if not pit.won:
         retire()
     elif bout < 2:
@@ -166,6 +176,86 @@ func resolve_bout(pit) -> bool:
         cash += int(pit.cups[tier].prize)
         cups[tier] += 1
         retire()
+    return true
+
+# A first copy is always restored into the permanent rack. The receipt keeps
+# its as-found condition. Only subsequent copies become tradable items.
+func _recover(pit) -> void:
+    var slot: int = pit.severed
+    var condition: int = pit.condition
+    if slot not in [2,3] or condition < 1 or condition > 100: return
+    var family: int = pit.enemy.parts[slot]
+    if family < 0 or family >= _trade.rarity.size(): return
+    var first: bool = not rack[slot][family]
+    recovery = {"id":0,"slot":slot,"family":family,"condition":condition,
+        "rarity":int(_trade.rarity[family]),"fresh":first}
+    if not first and spares.size() >= capacity: return # Full bin. Never auto-sell.
+    spare_serial = spare_serial % MAX_SERIAL + 1
+    while _spare_index(spare_serial) >= 0:
+        spare_serial = spare_serial % MAX_SERIAL + 1
+    recovery.id = spare_serial
+    if first:
+        rack[slot][family] = true
+        fresh.push_front([slot,family])
+    else:
+        spares.append(recovery.duplicate())
+
+func _load_spares(data: Dictionary) -> void:
+    recovery = {}
+    spares = []
+    spare_serial = _whole(data.get("spare_serial"))
+    if spare_serial < 0 or spare_serial > MAX_SERIAL: spare_serial = 0
+    var stored = data.get("spares")
+    if not stored is Array: return
+    for p in stored.slice(0,capacity):
+        if not p is Dictionary or not p.get("fresh") is bool or p.fresh: continue
+        var id := _whole(p.get("id"))
+        var slot := _whole(p.get("slot"),-1)
+        var family := _whole(p.get("family"),-1)
+        var condition := _whole(p.get("condition"))
+        if id < 1 or id > MAX_SERIAL or _spare_index(id) >= 0: continue
+        if slot not in [2,3] or family < 0 or family >= _trade.rarity.size() or not rack[slot][family]: continue
+        if condition < 1 or condition > 100: continue
+        spare_serial = maxi(spare_serial,id)
+        spares.append({"id":id,"slot":slot,"family":family,"condition":condition,
+            "rarity":int(_trade.rarity[family]),"fresh":false})
+
+# Use the immutable item ID, never the list position. A stale button cannot
+# sell the next item even if identical copies shift up after the first sale.
+func _spare_index(id) -> int:
+    if not id is int: return -1
+    for i in spares.size():
+        if spares[i].id == id: return i
+    return -1
+
+func _offer(part: Dictionary) -> Dictionary:
+    var restored := int(_trade.restored[part.rarity][part.slot-2])
+    var buyer: String = contracts[int(_trade.buyers[part.rarity])].name
+    var base := int(_trade.scrap_percent)
+    # Only a fully repaired and tested spare commands retail value.
+    var rate := int(_trade.wholesale_percent) - base
+    var price := restored if part.condition == 100 else floori(restored*(100*base + rate*part.condition)/10000.0)
+    var cost := ceili((restored-price)*_trade.repair_percent/100.0)
+    return {"buyer":buyer,"price":price,"cost":cost,"restored":restored}
+
+func quote(id) -> Dictionary:
+    var i := _spare_index(id)
+    return {} if i < 0 else _offer(spares[i])
+
+func repair(id) -> bool:
+    var i := _spare_index(id)
+    if i < 0 or tier != -1 or pending != -1: return false
+    var fee: int = _offer(spares[i]).cost
+    if fee <= 0 or cash < fee: return false
+    cash -= fee
+    spares[i].condition = 100
+    return true
+
+func sell(id) -> bool:
+    var i := _spare_index(id)
+    if i < 0 or tier != -1 or pending != -1: return false
+    cash += int(_offer(spares[i]).price)
+    spares.remove_at(i)
     return true
 
 func _collect(rig) -> void:
@@ -227,16 +317,15 @@ func loadout() -> Array:
     return [levels[0]+int(mod==2),levels[1]+int(mod in [0,4]),levels[2]+int(mod in [1,4])]
 
 func finish(rig) -> bool:
-    if not rig.done or pending >= 0 or (rig.job != 18 and rig.job > unlocked): return false
-    if _last_rig == rig and is_same(_last_events,rig.parts): return false
-    _last_rig = rig
-    _last_events = rig.parts
+    if rig == null or not rig.done or rig.settled or pending >= 0 or (rig.job != 18 and rig.job > unlocked): return false
+    if rig.job == 18 and rig.battle >= 0 and not available(rig.battle): return false
+    rig.settled = true
     paid = 0
     premium = 0
     fresh = []
+    recovery = {}
     if rig.job == 18:
         var id: int = rig.battle
-        if id >= 0 and not available(id): return false
         deal = (deal + 1) % 6
         if rig.won:
             _collect(rig)

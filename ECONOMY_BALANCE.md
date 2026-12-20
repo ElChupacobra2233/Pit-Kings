@@ -1,0 +1,71 @@
+# Economy and balance
+
+The garage rewards a deliberate break. Your first copy gives you a permanent build option. Later copies can fund the next shift. All dollar values are in-game scrap credits.
+
+## What a victory pays
+
+- A won bout can yield one actual arm or claw from the opposing build. Body-only wins, unbroken joints and losses yield no fighting parts. The third win also pays the cup purse.
+- Patch restores a first copy for free. The receipt shows its condition at recovery. The rack holds a fully usable part, including the matching pair. It cannot be sold. Fit it once the tournament ends.
+- A duplicate goes into the 24-place spares bin at its recovered condition. Sell it immediately for working cash or pay for a repair before selling. The bin holds up to eight full tournaments of spares. At capacity a duplicate stays behind with no automatic sale or replacement. A new rack unlock still goes through.
+- Each successful bout banks its own salvage. A later loss or withdrawal ends the cup without clawing back earlier recoveries. A cup locks fitting, repairs and sales. A pending campaign relic also blocks those transactions.
+- Catching parts in a salvage shift still pays the original haul and unlocks new rack entries. It never pays a second time by sending the same catch to the spares bin.
+
+## Quotes
+
+Rarity follows the installed family. The player can choose a target before committing a move. No hidden roll determines whether the part is rare.
+
+| Tier | Families | Buyer | Repaired arm | Repaired claw |
+| --- | --- | --- | ---: | ---: |
+| Common | Miner, Mammoth | Mara Voss | $80 | $65 |
+| Rare | Atlas, Viper | Otis Pike | $150 | $120 |
+| Legendary | Crownjaw, Stormbell, Kilnheart | Vera Knox | $270 | $230 |
+
+A clean counter sequence preserves 90% condition. A damaging trade costs 20 points and Overdrive costs 40 when it hits the joint. Condition bottoms out at 20%. Wear affects the targeted joint alone.
+
+Buyers pay wholesale for damaged parts and retail for a repaired, tested part. The two prices and repair fee come from the same quote. Let `c` be condition from 1 through 100 and `R` be the repaired price.
+
+```text
+as-is price = floor(R × (2500 + 55 × c) / 10000) for c < 100
+as-is price = R for c = 100
+repair fee  = ceil((R − as-is price) × 60 / 100)
+net revenue after repair and sale = R − repair fee
+```
+
+The 25% scrap floor makes even a rough break valuable. The 80% wholesale ceiling gives the repair bench a purpose on clean cuts. A repair captures at most 40% of the gap as additional profit. It requires cash upfront and can happen only once per spare. A cleaner break always earns at least as much after costs as a dirtier one.
+
+| Example | Condition | Sell now | Repair fee | Sell repaired | Net after fee | Additional profit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Tin Lizzy's Miner arm | 50% | $42 | $23 | $80 | $57 | $15 |
+| Tin Lizzy's Miner arm | 90% | $59 | $13 | $80 | $67 | $8 |
+| Ratchet's Viper claw | 90% | $89 | $19 | $120 | $101 | $12 |
+| Black Tide's Kilnheart arm | 90% | $201 | $42 | $270 | $228 | $27 |
+
+The original test schedule paid $74 for a clean Miner arm and charged $4 to repair it, yielding just $2 extra after sale. The wholesale ceiling raises that benefit to $8 while keeping the restored price of $80.
+
+## Tournament pacing
+
+These are deterministic simulations of individual cup runs with the target families already unlocked. They measure turns and payouts. They do not measure play time or human difficulty. Each run counters every attack and spends a full charge as soon as the selected joint is broken. The body comparison spends a full charge at the first opportunity.
+
+| Cup | Build | Three targets | Body turns | Targeted turns | Purse | Sell all damaged | Net if repaired |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Scrapyard | Miner | Arm, claw, arm | 17 | 19 | $1,200 | $207 | $235 |
+| High Voltage | Miner | Arm, arm, arm | 24 | 29 | $2,500 | $333 | $378 |
+| Main Event | Crownjaw head, Kilnheart elsewhere | Claw, arm, arm | 18 | 20 | $5,000 | $573 | $650 |
+
+The last two columns are extra income beyond the purse. A new starter taking the Scrapyard route gets two tradable arms and the Viper claw unlock. With clean breaks the arms sell for $118 total, or $134 after refurbishment costs. The purse alone funds the $750 conveyor and $350 magnet with $100 left over.
+
+## Other income and spending
+
+- Salvage only pays on a successful shift. Campaign relics can repair the town or be sold for $140–$500. Overdrive can increase salvage rates through a win streak and three yard expansions. Boss and rival bounties range from $250 to $850 before bonuses.
+- The six workshop upgrades cost $7,050 in total. The three expansions cost $7,700. All six prototypes cost $4,960 at list prices, or $3,720 if every purchase takes the rotating discount. Unlocks still require the matching contract wins.
+- Total one-time cash demand is $19,710 at list prices. Four Main Event purses could cover it. This is a late-game pacing risk. Before raising costs, test optional manufacturing or cosmetic projects that let veteran players spend surplus credits on a visible goal. Track how often players withdraw early to sell and how often they use the bench once rich.
+
+## Integrity and verification
+
+The shared tuning data lives in [economy.json](CutForParts/economy.json) and [pit.json](CutForParts/pit.json). Both game engines use the same rule order.
+
+- Only an unsettled result matching the active cup, bout and fitted build can pay. A shift also carries its own settlement flag, reset on a new attempt. This rejects a stale shift even after another rig pays or the profile is restored.
+- Spare IDs persist after an empty bin. A transaction refers to a specific item, so repeated clicks cannot consume the next item in the list. Receipts are transient. Profiles store the spare copies and serial counter. Older saves start with an empty bin and keep tournament progress.
+- Restore bounds the inventory, rejects duplicate IDs and invalid items, checks permanent ownership and recomputes rarity. This protects normal play and malformed data. Offline saves remain editable by their owner.
+
+Run `node tests/trade.cjs` to compare complete snapshots across the browser and Godot. It covers 200 transaction steps and all 1,400 combinations of slot, family and condition, including price monotonicity, one-time repair and sale. Run `node tests/trade.cjs --web` for just the browser logic.

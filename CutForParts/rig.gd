@@ -67,6 +67,7 @@ var direction: int = 0
 var score: int = 0
 var done: bool = false
 var won: bool = false
+var settled: bool = false
 var caught: Array = []
 var caught_ids: Array = []
 var needed: String = "Motor"
@@ -212,6 +213,7 @@ func reset(job_index: int, laser: int = 0, magnet: int = 0, sorter: int = 0) -> 
     score = 0
     done = false
     won = false
+    settled = false
     captured = rush and core < 0
     caught = []
     caught_ids = []

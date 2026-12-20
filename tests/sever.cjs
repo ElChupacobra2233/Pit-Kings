@@ -95,6 +95,18 @@ function minerCanWin(fight){
 }
 for(let i=0;i<3;i++)assert(!minerCanWin(i),'Starter Miner should need upgrades in Main Event')
 
+// A different cut should rescue each build against Furnace King when using the
+// same counter policy. Neither joint is a universal replacement for the other.
+function winningTargets(build){
+ return [1,2,3].filter(slot=>{
+  assert(p.start(2,2,build)&&p.aim(slot))
+  while(!p.done&&p.turn<64)moves(p.energy===3?3:(p.intent+2)%3)
+  return p.won
+ })
+}
+assert.deepEqual(winningTargets([3,2,2,3]),[2],'Viper / Atlas survives by weakening the arm')
+assert.deepEqual(winningTargets([2,1,2,3]),[3],'Atlas / Mammoth punches through weakened guard')
+
 const webOnly=process.argv.includes('--web')
 let traces=[]
 if(!webOnly){

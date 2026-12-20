@@ -7,6 +7,15 @@
   {"name":"Otis Pike","tag":"Low Tide Metals","quote":"A good haul starts with knowing where it lands.","bounty":450},
   {"name":"Vera Knox","tag":"Prism Works","quote":"I bid on the whole machine. Every last bolt.","bounty":750}
  ],
+ "trade":{
+  "capacity":24,
+  "rarity":[0,0,1,1,2,2,2],
+  "buyers":[3,4,5],
+  "restored":[[80,65],[150,120],[270,230]],
+  "scrap_percent":25,
+  "wholesale_percent":80,
+  "repair_percent":60
+ },
  "designs":[
   {"name":"Arc magnet","detail":"+1 magnetic pulse","price":400},
   {"name":"Ghost belt","detail":"+1 automatic rescue","price":640},
