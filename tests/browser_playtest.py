@@ -1,7 +1,7 @@
 """Exercise the standalone HTML in real Chromium, without a development server.
 
 Build with python3 web/build.py. Requires Playwright for Python and Chromium.
-Run python3 tests/browser_playtest.py [path/to/game.html] [--shots build/shots].
+Run python3 tests/browser_playtest.py [path/to/game.html] [--shots build/shots] [--contracts].
 Only the requested file is served. No source files or player profiles are exposed.
 """
 from argparse import ArgumentParser
@@ -13,7 +13,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 
 
-def exercise(browser, url, width, height, output):
+def exercise(browser, url, width, height, output, contracts=False):
     portrait = width < height
     page = browser.new_page(viewport={"width": width, "height": height},
                             has_touch=portrait, reduced_motion="reduce" if portrait else "no-preference")
@@ -82,6 +82,12 @@ def exercise(browser, url, width, height, output):
             assert read("shape==='cups'&&yard.tier===0")
             press("Enter")
             assert read("pit.bout") == i+1
+    if contracts:
+        click("highlight")
+        wait("shape==='replay'&&!film.playing")
+        shot("cup-replay")
+        press("Escape")
+        assert read("ringPanel==='result'&&yard.cups[0]===1&&yard.cup_bounties[0]&&yard.cash===1200")
     click("garage")
     assert read("yard.cash===1200&&yard.spares.length===2")
     click("slot3")
@@ -113,6 +119,49 @@ def exercise(browser, url, width, height, output):
     assert read("yard.cash===1326&&!yard.spares.length&&yard.fit[3]===3")
     assert not errors, errors
     print(f"{width}×{height} passed. Three breaks, a Viper claw, two sales and $1326 after reload.", flush=True)
+    if contracts:
+        # A cup can post its offer before the first duel. Lose twice on the
+        # second board and check that only its eventual win consumes it.
+        def visit(board, bounty, caption):
+            press("n")
+            press("v")
+            shot(caption)
+            click("duel3")
+            assert read("[task().board,contractPay]") == [board, bounty]
+
+        def solve(keys, won, wallet, posted):
+            for key in keys:
+                if key in ("e", "q") or not portrait:
+                    press(key)
+                else:
+                    click("cut" + str(int(key) - 1))
+            wait("shape==='rushResult'")
+            assert read("[g.won,yard.cash,yard.cup_bounties[0]]") == [won, wallet, posted], errors
+
+        visit(1, 250, "first")
+        solve("132", True, 2286, True)
+        reload_game()
+        visit(2, 250, "posted")
+        shot("board2")
+        solve("132", False, 2286, True)
+        shot("miss")
+        reload_game()
+        visit(2, 250, "retry")
+        solve("132", False, 2286, True)
+        click("again")
+        solve("e541", True, 3246, False)
+        shot("paid")
+        assert read("yard.rack[2][3]&&yard.wins[3]===2")
+        reload_game()
+        visit(3, 0, "normal")
+        solve("q342", True, 3921, False)
+        assert read("yard.rack[1][1]")
+        shot("haul")
+        reload_game()
+        visit(1, 0, "returned")
+        assert read("yard.cash===3921&&!yard.cup_bounties[0]&&yard.wins[3]===3")
+        assert not errors, errors
+        print(f"{width}×{height} passed. KO film, three Mara boards, two losses, one bounty and $3921.", flush=True)
     page.close()
 
 
@@ -120,6 +169,8 @@ def main():
     args = ArgumentParser()
     args.add_argument("html", nargs="?", type=Path, default=Path("Cut_for_Parts_Pit_Kings.html"))
     args.add_argument("--shots", type=Path)
+    args.add_argument("--contracts", action="store_true",
+                      help="Follow the first cup with all three Mara boards.")
     args = args.parse_args()
     if args.shots:
         args.shots.mkdir(exist_ok=True, parents=True)
@@ -144,7 +195,7 @@ def main():
         browser = pw.chromium.launch(executable_path=which("chromium"))
         try:
             for w, h in [(1360, 800), (390, 844)]:
-                exercise(browser, f"http://127.0.0.1:{server.server_port}/", w, h, args.shots)
+                exercise(browser, f"http://127.0.0.1:{server.server_port}/", w, h, args.shots, args.contracts)
         finally:
             browser.close()
             server.shutdown()

@@ -4,7 +4,7 @@ The first release candidate is a self-contained premium game. No account, curren
 
 ## Current priority
 
-Breakers and the named garage are playable. Verify whether a new player can deliberately take and fit a claw. The practice ring and replay viewer now cover experimentation and review. Give the player a reason to use the whole yard instead of repeating one solved rival. Track defects and platform risks in KNOWN_ISSUES.md.
+The championships and Night Market give players a reason to change builds and modes. Prioritize first-session guidance and a durable, player-controlled transfer between offline builds. Then test build diversity against the nine opponents and pilot a working conveyor. Track defects and platform risks in KNOWN_ISSUES.md.
 
 ## 1 · Win the part you picked
 
@@ -21,7 +21,7 @@ Breakers and the named garage are playable. Verify whether a new player can deli
 
 ## 3 · Make a championship mean something
 
-Tie the nine opponents to owners, tells, a visible ladder, phase changes and a trophy case. Let defeated rivals remember how they lost. Add reproducible fight records and finish highlights. Gate difficulty on decisions and preparation. Verify players can explain a loss and name a useful next upgrade.
+The Fight Room records knockouts. Nine live sponsor challenges now award three belts. Cup wins renew rival bounties on rotating boards. Next add a visible bracket, phase changes and rivals who remember how they lost. Gate difficulty on decisions and preparation. Verify players can explain a loss and name a useful next upgrade.
 
 ## 4 · Make the yard the reason to fight again
 

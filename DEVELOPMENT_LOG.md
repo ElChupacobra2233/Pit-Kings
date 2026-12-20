@@ -27,3 +27,11 @@
 - `267198d` reconstructs each recorded bout from the original fit, paint, name, target and move. A version and an outcome stamp let the game discard corrupt or stale recordings while retaining the rest of the save. The stamp is a consistency check. The yard ledger remains the authority for payouts.
 - `465bab4` adds an offline build calculator for three candidate championship challenges. Merely increasing every opponent's HP, power and guard failed to reduce the pool of winning builds in the first two cups and removed every ordinary build in the third under the tested policies.
 - `92f0b86` opens the native Fight Room. Practice is available during a tournament but always spawns a separate opponent and cannot settle a bout. Players can replay a finish or the entire match and keep a favorite. Fixed still-frame motion and an inconsistent turn indicator after reviewing captures.
+- `cde64be` and `ce33f36` complete the browser Fight Room, shared controls and verification. The 0.8.0 archives were built from `ce33f36`.
+
+## 2026-12-20 · 0.9.0 · Champions
+
+- `9413bd2` rotates rival jobs after victories and ties repeat bounties to their sponsor cups. `d798cca` includes the portable contract payout comparison. All original first-win rewards remain.
+- `54cf35f` adds the original Night Shift score, music fades and on-demand browser audio. Two lossless tracks fit in a smaller download than the previous raw audio.
+- `eecec85` adds the challenge rules and three original illustrated belts. Every stamp is verified from a live fight before saving. `f593142` shares pointer tests across a draw and lets idle menus sleep. `6c196d7` flushes dry capture frames and corrects the Iron Ox film in the browser recording.
+- `e767790` adds the Championship screens, eligibility previews, goal-specific retry, next-rival action, case and trial results. The 0.9.0 browser file and unsigned Linux and Windows archives were built from this commit.

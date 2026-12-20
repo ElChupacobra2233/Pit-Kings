@@ -1,6 +1,6 @@
 # Cut for Parts • Pit Kings
 
-**Playtest 0.8.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
+**Playtest 0.9.0** | Single player | Build and fight robots, boss hunts, rival duels, prototypes, endless salvage and the 18-job Iron Valley campaign
 
 There’s a freight elevator under Patch’s workshop. Every night it carries a dozen loads of scrap down to the cage. Tonight your best salvage is going down on two feet.
 
@@ -73,6 +73,18 @@ In a real tournament the last finished bout is saved, including a defeat. **H** 
 
 **During replay** use Space to pause, arrows to step, Home to restart, S to change speed or H for the finish. Click or drag the timeline to jump. Escape returns without changing the result. On a Godot controller use the View button from the garage. Start plays or pauses, the shoulders step, X jumps to the knockout and Y changes speed.
 
+## Championships
+
+After winning a cup, press **F** in the garage and **C** in the Fight Room. Choose a belt with Q, W or E and an opponent with 1–3. Enter starts a free trial. Finish any current tournament before entering. Each trial uses your actual build. Look for a reason to bring the starter back out of storage.
+
+| Belt | Sponsor | Fit | Break at 90% | Finish |
+| --- | --- | --- | --- | --- |
+| Wrecker | Mara Voss | At least two Miner parts | Arm | Keep 75% HP or more |
+| Quickdraw | Otis Pike | No boss parts | Claw | Win by turn seven |
+| Showstopper | Vera Knox | At most two boss parts | Either limb | Knock out with Overdrive |
+
+Aim at the requested part and counter until it comes off. Trading hits or using Overdrive on that joint damages the merchandise. If the trial slips away, **R** restarts when the miss appears. **N** after a success picks the next unstamped opponent. **C** returns to the board. A stamp stays with its rival. Earn all three for that belt. These exhibitions leave your wallet, inventory, cup record and tournament films alone.
+
 ## Night Market
 
 Press **N** in the yard or select **Night Market**. Choose **Hunt** under Crownjaw or open **Rivals** to take on Mara Voss. You can start either path immediately. The first victory on each contract earns its blueprint. Choose **Black Market** on the results screen to meet Patch and build it.
@@ -92,7 +104,8 @@ Press **N** in the yard or select **Night Market**. Choose **Hunt** under Crownj
 | Otis Pike, Low Tide Metals | Saves a pulse for the motor | $450 | Storm cell | $1,080 | One more pulse and rescue |
 | Vera Knox, Prism Works | Opens with a jackpot | $750 | Vault drive | $1,480 | $250 extra for a boss win or winning with a jackpot |
 
-- Wins unlock the next opponent on that path. Each successful rematch pays the posted bounty plus your haul. A lost contract leaves your wallet and Overdrive streak intact.
+- First wins pay the bounty plus your haul and unlock the next opponent on that path. Rematches still pay the full haul and applicable prototype premium. Each successful rival duel advances to the next of three layouts. A loss leaves the layout, wallet, bounty and Overdrive streak intact.
+- Winning Scrapyard posts a new bounty for Mara. High Voltage posts one for Otis, and Main Event for Vera. Win a rematch to collect. Each rival can hold one offer. First wins preserve an existing offer.
 - Every fourth completed regular Overdrive run posts a double bounty for an unlocked boss. You can retry it until you win or finish another regular Overdrive run. The bonus doubles the bounty alone.
 - Patch discounts one design by 25%. The deal rotates after every completed Overdrive run, hunt or duel, even on losses. The shop takes in-game salvage only.
 - Build a prototype once to keep it. Select a built design to equip or remove it for free. One can be active at a time in Overdrive, hunts and duels. Regular workshop gear stacks with it. The story campaign uses workshop gear alone.
@@ -210,6 +223,9 @@ node tests/profiles.cjs
 node tests/builds.cjs
 node tests/yard_controls.cjs
 node tests/tape.cjs
+node tests/sponsors.cjs
+node experiments/contracts/balance.cjs --check
+node experiments/sponsors/balance.cjs --check
 godot --headless --path CutForParts --script ../tests/native_game_test.gd
 godot --headless --path CutForParts --export-pack "Windows Desktop" ../build/CutForParts.pck
 ```
@@ -218,10 +234,10 @@ The parity suite checks one winning route per job with starter equipment and com
 
 For software-rendered layout and interface tests, install `@napi-rs/canvas` (tested with 0.1.100) in Node.js. Run `node tests/preview.cjs` to exercise both layouts and write screenshots to the tests directory. This harness simulates a browser environment. For the gameplay montage, run `bash tests/record.sh` with FFmpeg installed. It records the game at 30 fps, plays intervening jobs and bouts off-camera in one profile, and mixes the 32-second Scrap Circuit theme and sound effects against recorded events.
 
-For real browser playthroughs install Playwright for Python and Node and use Chromium. After building the HTML, run `python3 tests/browser_playtest.py --shots build/playtest-shots`, `node tests/builds_ui.cjs --shots` and `node tests/film_ui.cjs --shots`. For native footage use `bash scripts/showcase.sh --check` to rehearse, `bash scripts/showcase.sh --stills build/stills` to render selected PNGs or `bash scripts/showcase.sh` to encode the game at 1080p30 with FFmpeg, NumPy and SciPy. The script needs a graphical display or Xvfb. See [test results](PLAYTEST_RESULTS.md) for the distinction between emulated and physical devices.
+For real browser playthroughs install Playwright for Python and Node and use Chromium. After building the HTML, run `python3 tests/browser_playtest.py --contracts --shots build/playtest-shots`, `node tests/builds_ui.cjs --shots`, `node tests/film_ui.cjs --shots` and `node tests/belts_ui.cjs --shots`. For native footage use `bash scripts/showcase.sh --check` to rehearse, `bash scripts/showcase.sh --stills build/stills` to render selected PNGs or `bash scripts/showcase.sh` to encode the game at 1080p30 with FFmpeg, NumPy and SciPy. The script needs a graphical display or Xvfb. See [test results](PLAYTEST_RESULTS.md) for the distinction between emulated and physical devices.
 
 The optional [combat lab](COMBAT_LAB.md) compares untimed, hybrid and real-time response windows on a separate, save-free build.
 
 ## Credits
 
-The foundry is original procedural artwork. Recreate it with `node tests/foundry_art.cjs build/foundry.png` using the pinned canvas version above. The worker, industrial street, modular robots, arena, garage, fighting machines, bosses, blueprints, portraits, gear, relics and town are original vector art. The generator scripts are **tests/robot_art.cjs**, **tests/heavy_art.cjs**, **tests/items.cjs**, **tests/viper_art.cjs**, **tests/worker.cjs**, **tests/lot.cjs**, **tests/boss_art.cjs**, **tests/owners.cjs**, **tests/night_art.cjs**, **tests/pit_art.cjs**, **tests/fighter_art.cjs** and **tests/village.cjs**. The original soundtrack and effects are synthesized with **tests/iron_music.py**, **tests/rush_music.py**, **tests/titans_music.py**, **tests/arena_music.py** **tests/synthesize_audio.py** and **tests/breaker_audio.py** using NumPy and SciPy. Barlow Condensed and DM Sans are distributed under the SIL Open Font License. The license files accompany the fonts in the art folder and are embedded in the HTML.
+The foundry is original procedural artwork. Recreate it with `node tests/foundry_art.cjs build/foundry.png` using the pinned canvas version above. The worker, industrial street, modular robots, arena, garage, fighting machines, bosses, blueprints, portraits, gear, relics and town are original vector art. The generator scripts are **tests/robot_art.cjs**, **tests/heavy_art.cjs**, **tests/items.cjs**, **tests/viper_art.cjs**, **tests/worker.cjs**, **tests/lot.cjs**, **tests/boss_art.cjs**, **tests/owners.cjs**, **tests/night_art.cjs**, **tests/pit_art.cjs**, **tests/fighter_art.cjs**, **tests/belt_art.cjs** and **tests/village.cjs**. The original soundtrack and effects are synthesized with **tests/iron_music.py**, **tests/rush_music.py**, **tests/titans_music.py**, **tests/arena_music.py**, **tests/workbench_music.py**, **tests/synthesize_audio.py** and **tests/breaker_audio.py** using NumPy and SciPy. Barlow Condensed and DM Sans are distributed under the SIL Open Font License. The license files accompany the fonts in the art folder and are embedded in the HTML.

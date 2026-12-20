@@ -11,6 +11,7 @@ Press G from the yard to enter the pit garage. The original 18-job campaign, gen
 - 0.6 links arena damage to actual equipment. A victory recovers the broken component. The first copy becomes a permanent unlock. A serialised spare has its own condition, price and repair fee. See [ECONOMY_BALANCE.md](ECONOMY_BALANCE.md).
 - 0.7 adds the nameplate, paint booth and three independent garage builds. The tournament lock applies to the entire active configuration. It also replaces the foundry with a reproducible illustration and fixes ending, keyboard and focus bugs.
 - 0.8 adds a no-payout practice ring, saved tournament replays and a knockout viewer. Recordings are optional and discarded independently on validation failure.
+- 0.9 connects cups to the Night Market, rotates its rival boards and opens nine challenge fights. Each championship tests a different build restriction, cut and finish. Only a live trial can earn a stamp. The 32-second Night Shift track plays in the garage.
 - Desktop profiles live in `user://scrapyard6.cfg` with a rolling backup. Browser saves use `cut_iron_06` and `cut_iron_06_bak`. Versions 2–5 are migration sources. The profile schema and game version can differ. New optional fields must load with safe defaults. Keep the previous files intact.
 
 ## Architecture

@@ -35,3 +35,9 @@ The simplest repeatable route to victory remains too effective. Keep an accessib
 Let a player learn how to beat a particular rival and show off a hit without risking a trophy run. Preview the first attack and the opponent's actual stats. A free spar uses the current machine. The result gives immediate feedback for a common missed counter or a damaged part. Let the player retry immediately. Reserve loot and the automatic last-fight recording for a real win or loss.
 
 Keep one rolling fight and one deliberate favorite. A knockout shortcut returns to the same result card. A full replay re-simulates tactical decisions, including missed moves and the state of every target. It must show the original fighter after a refit. It must be safe to scrub backward through a payout or to replay a pinned loss with a different tournament open.
+
+## A reason to bring the starter
+
+Mara wants intact arms and barely scratched fighters. Otis runs a seven-turn shift with no boss gear. Vera wants a finish that brings down the lights. Each owner backs one cup and offers a three-stamp belt. The player can inspect a locked belt, see how many qualifying parts are installed and retry a ruined cut immediately. Sponsor matches use the ordinary move rules. A stamp persists, a duplicate stays a duplicate, and the exhibition never changes the tournament ledger.
+
+After a cup, its sponsor posts a bounty in the yard. Play a rival duel for the bonus on a new layout. Losing keeps the offer. This gives a champion a reason to work with the cutters again, without making another tournament mandatory for ordinary salvage.

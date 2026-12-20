@@ -60,6 +60,14 @@ The last two columns are extra income beyond the purse. A new starter taking the
 - The six workshop upgrades cost $7,050 in total. The three expansions cost $7,700. All six prototypes cost $4,960 at list prices, or $3,720 if every purchase takes the rotating discount. Unlocks still require the matching contract wins.
 - Total one-time cash demand is $19,710 at list prices. Four Main Event purses could cover it. This is a late-game pacing risk. Before raising costs, test optional manufacturing or cosmetic projects that let veteran players spend surplus credits on a visible goal. Track how often players withdraw early to sell and how often they use the bench once rich.
 
+## Night Market in 0.9
+
+A first contract win pays the posted bounty and the full haul. A rematch without a posting pays the haul and any prototype premium. The three rival layouts rotate on a win. A loss preserves the offer and layout. Each cup win posts one repeat bounty for its owner. Scrapyard posts $250 for Mara, High Voltage $450 for Otis and Main Event $750 for Vera. Another win before collection keeps one offer. First wins leave that offer intact. Every fourth regular Overdrive completion can still post a double boss bounty.
+
+Championships award nine cosmetic stamps in three sets. They never fund a purchase, recover a part, advance a cup, refresh a bounty or replace a film. A trial can be retried for free.
+
+The [solved-route comparison](experiments/contracts/README.md) models roughly $5,341 per minute from unsponsored rematches with starter tools, down from $10,683 with unlimited bounties. Campaign replays pay about $5,508 in the same model and starter Overdrive pays $5,957. These estimates exclude time spent learning a route. One pass through the 18 campaign jobs, six first contracts and two opening cups produces $20,825. With the initial $100 discount the one-time purchases total $19,610, leaving $1,215. A fully equipped Overdrive route still pays much faster than ordinary play.
+
 ## Integrity and verification
 
 The shared tuning data lives in [economy.json](CutForParts/economy.json) and [pit.json](CutForParts/pit.json). Both game engines use the same rule order.
@@ -68,4 +76,4 @@ The shared tuning data lives in [economy.json](CutForParts/economy.json) and [pi
 - Spare IDs persist after an empty bin. A transaction refers to a specific item, so repeated clicks cannot consume the next item in the list. Receipts are transient. Profiles store the spare copies and serial counter. Older saves start with an empty bin and keep tournament progress.
 - Restore bounds the inventory, rejects duplicate IDs and invalid items, checks permanent ownership and recomputes rarity. This protects normal play and malformed data. Offline saves remain editable by their owner.
 
-Run `node tests/trade.cjs` to compare complete snapshots across the browser and Godot. It covers 200 transaction steps and all 1,400 combinations of slot, family and condition, including price monotonicity, one-time repair and sale. Run `node tests/trade.cjs --web` for just the browser logic.
+Run `node tests/trade.cjs` to compare complete snapshots across the browser and Godot. It covers 350 transaction steps and all 1,400 combinations of slot, family and condition, including price monotonicity, one-time repair and sale. Run `node tests/trade.cjs --web` for just the browser logic.
