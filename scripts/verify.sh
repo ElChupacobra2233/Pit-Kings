@@ -119,10 +119,12 @@ const saved=new Yard(JSON.parse(JSON.stringify(y.dump())))
 assert(saved.complete() && saved.cup_open(1) && saved.built[0] && saved.cash===y.cash)
 console.log('Web checks passed. Bundle syntax, '+count+' assets, 18 jobs, 6 contracts, forging, jackpot, first cup and saves.')
 JS
+node tests/yard_controls.cjs
 if [ "$mode" = web ]; then
   node tests/sever.cjs --web
   node tests/trade.cjs --web
   node tests/profiles.cjs --web
+  node tests/builds.cjs --web
   exit 0
 fi
 
@@ -136,15 +138,21 @@ godot_check() {
   fi
 }
 godot_check import --path CutForParts --import
-for suite in parity overdrive battle market pit garage sever trade profiles; do
+for suite in parity overdrive battle market pit garage sever trade profiles builds; do
   node "tests/$suite.cjs"
 done
 godot_check native --path CutForParts --script ../tests/native_game_test.gd
 cat native.log
 godot_check breakers --path CutForParts --script ../tests/breakers.gd
 cat breakers.log
+godot_check controls --path CutForParts --script ../tests/yard_controls.gd
+cat controls.log
+godot_check roster --path CutForParts --script ../tests/roster.gd
+cat roster.log
 godot_check pack --path CutForParts --export-pack 'Windows Desktop' "$work/build/CutForParts.pck"
 test -s build/CutForParts.pck
 godot_check launch --main-pack "$work/build/CutForParts.pck" --quit-after 5
+godot_check packed_roster --main-pack "$work/build/CutForParts.pck" --script "$work/tests/roster.gd"
+cat packed_roster.log
 node tests/preview.cjs
 echo 'Full checks passed. The temporary web build, screenshots, profile and Godot pack will be removed.'

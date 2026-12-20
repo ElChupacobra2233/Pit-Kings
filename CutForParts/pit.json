@@ -8,6 +8,25 @@
     ["Overdrive unleashed", "Overdrive unleashed", "Overdrive unleashed"]
   ],
   "base": [40,6,1],
+  "paint":{
+    "stock":[
+      ["#fff6a0","#ffcd27","#ffa417","#db6104","#9e350d","#fff8ca","#ffdf64","#ffa517","#c15c00"],
+      ["#ffca66","#ff7824","#fa4016","#ae1711","#650d26","#fffef6","#ffedca","#d7bf8e","#765640"],
+      ["#ffffff","#c7f3ff","#60b9f7","#3e71bf","#343373","#fffab4","#ffca2c","#e78208","#592831"],
+      ["#f6ffa0","#c0ff24","#65dd14","#159346","#0e493a","#edffff","#67ffef","#15d8c7","#065579"],
+      ["#ffba71","#ff462c","#d82728","#8b1531","#470f29","#fff7b0","#ffcb37","#fc7d16","#b1421f"],
+      ["#69d9ff","#3887ff","#1447da","#221889","#26044c","#efffff","#69fff8","#11c8fa","#0c67da"],
+      ["#abb2c0","#60718c","#293450","#241933","#120e1b","#ffeb9c","#ff922c","#ff4614","#ac1e13"]
+    ],
+    "coats":[
+      {"name":"FACTORY","colors":[]},
+      {"name":"AFTERBURN","colors":["#ffb898","#ff5640","#f52146","#a50838","#530f35","#fff5b3","#ffcf3d","#ff7e09","#812622"]},
+      {"name":"GLACIER","colors":["#ffffff","#eff9ff","#bbd6ed","#688dba","#334568","#aaffff","#3decff","#1180ff","#152287"]},
+      {"name":"GHOST WIRE","colors":["#acb5dd","#605f94","#34305c","#20193d","#100e26","#fffbab","#a8ff41","#15de83","#0b7069"]},
+      {"name":"AFTERGLOW","colors":["#ffd3fb","#ff73d1","#b632dc","#631eac","#2b1168","#fff2d1","#ffb45b","#ff6952","#bb1f4b"]},
+      {"name":"DEEP TIDE","colors":["#d6fff2","#3effdf","#05bcc7","#056898","#143267","#fff5d3","#ffcd53","#fa7327","#88283b"]}
+    ]
+  },
   "joints": {
     "arm":[18,24,22,17,25,28,21],
     "claw":[14,17,19,13,19,20,18],

@@ -36,6 +36,9 @@ const WRIST := Vector2(232,235)
 const FACE := Vector2(197,80)
 const SOURCE_BOXES := [Rect2(116,14,166,132),Rect2(72,104,216,178),Rect2(58,98,217,177),Rect2(211,147,144,151)]
 
+const BUILDS := Rect2(259,20,178,54)
+var roster := preload("res://builds_view.gd").new()
+var current_paint:=0
 var desk := preload("res://spares_view.gd").new()
 var ui
 var yard
@@ -61,10 +64,13 @@ func in_ring() -> bool:
 	return ui.screen in ["arena","pit_result","pit_pause"]
 
 func visible() -> bool:
-	return ui.screen in ["garage","spares"] or in_ring()
+	return ui.screen in ["garage","spares","builds"] or in_ring()
 
 func callsign() -> String:
-	return ["DUST","IRON","ICE","FANG","GOLD","STORM","EMBER"][yard.fit[0]]+" "+["JACK","TANK","FIST","VIPER","KING","SURGE","BLAZE"][yard.fit[3]]
+	return yard.callsign if yard.callsign else auto_name(yard.fit)
+
+func auto_name(parts:Array) -> String:
+	return ["DUST","IRON","ICE","FANG","GOLD","STORM","EMBER"][parts[0]]+" "+["JACK","TANK","FIST","VIPER","KING","SURGE","BLAZE"][parts[3]]
 
 func garage() -> void:
 	if yard.pending>=0 or ui.screen=="ending": return
@@ -165,6 +171,7 @@ func aim(i:int) -> void:
 		ui.sound("toggle")
 
 func buttons() -> Dictionary:
+	if ui.screen=="builds": return roster.buttons(ui)
 	if ui.screen=="spares": return desk.buttons(ui)
 	var options:={}
 	match ui.screen:
@@ -173,6 +180,7 @@ func buttons() -> Dictionary:
 			for i in 7: options[310+i]=family_rect(i)
 			for i in 3: options[320+i]=cup_rect(i)
 			options[350]=desk.OPEN
+			options[360]=BUILDS
 			options[90]=LEAVE
 		"arena":
 			for i in 4: options[330+i]=move_rect(i)
@@ -186,10 +194,12 @@ func buttons() -> Dictionary:
 	return options
 
 func hit(id:int) -> void:
-	if ui.screen=="spares": desk.hit(ui,id)
+	if ui.screen=="builds": roster.hit(ui,id)
+	elif ui.screen=="spares": desk.hit(ui,id)
 	elif id==300: garage()
 	elif ui.screen=="garage":
-		if id==350: desk.open(ui)
+		if id==360: roster.open(ui)
+		elif id==350: desk.open(ui)
 		elif id in range(301,305):
 			slot=id-301
 			ui.notice=""
@@ -242,6 +252,7 @@ func confirm() -> void:
 
 func input(e:InputEvent) -> bool:
 	# Mouse and touch use the main scene's shared hit testing.
+	if ui.screen=="builds": return roster.input(ui,e)
 	if e is InputEventMouse: return false
 	if e is InputEventKey and e.pressed and not e.echo:
 		var key:int=e.keycode
@@ -255,6 +266,7 @@ func input(e:InputEvent) -> bool:
 		elif ui.screen=="garage":
 			if key==KEY_L: ui.enter_lot()
 			elif key==KEY_S: hit(350)
+			elif key==KEY_B: hit(360)
 			elif key>=KEY_1 and key<=KEY_4:
 				hit(301+key-KEY_1)
 				ui.menu_key=310+yard.fit[slot]
@@ -265,6 +277,10 @@ func input(e:InputEvent) -> bool:
 		match e.button_index:
 			JOY_BUTTON_B,JOY_BUTTON_START: back()
 			JOY_BUTTON_A: confirm()
+			JOY_BUTTON_Y:
+				if ui.screen=="garage": hit(360)
+			JOY_BUTTON_X:
+				if ui.screen=="garage": hit(350)
 			JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP: ui.advance_menu(-1)
 			JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN: ui.advance_menu(1)
 			JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER:
@@ -290,7 +306,8 @@ func backdrop(id:String) -> void:
 	if ui.sprites.has(id): ui.draw_texture_rect(ui.sprites[id],Rect2(0,0,1360,800),false)
 
 func draw() -> void:
-	if ui.screen=="spares": desk.draw(self)
+	if ui.screen=="builds": roster.draw(self)
+	elif ui.screen=="spares": desk.draw(self)
 	elif ui.screen=="garage": draw_garage()
 	else:
 		draw_arena()
@@ -320,8 +337,8 @@ func draw_garage() -> void:
 	backdrop("garage")
 	ui.box(0,0,1360,95,Color("#090e22f5"))
 	ui.box(0,93,1360,2,CYAN)
-	label(28,62,"PIT KINGS",48,CYAN)
-	label(207,62,"GARAGE",48,SNOW)
+	label(28,62,"PIT GARAGE",44,CYAN)
+	ui.button(BUILDS,"B   BUILDS",360,STEEL,SNOW,24)
 	var found:=0
 	for row in yard.rack: found+=row.count(true)
 	var titles:=["PARTS FOUND","WALLET"]
@@ -432,7 +449,8 @@ func part_sprite(part:int,family:int,matrix:Transform2D,tint:Color) -> void:
 	var key:="f%d_%s"%[family,SLOTS[part]]
 	if not ui.sprites.has(key): return
 	ui.draw_set_transform_matrix(matrix)
-	ui.draw_texture_rect(ui.sprites[key],Rect2(Vector2.ZERO,BOARD),false,tint)
+	var texture:=roster.enamel.texture(key,family,current_paint,ui.sprites[key])
+	ui.draw_texture_rect(texture,Rect2(Vector2.ZERO,BOARD),false,tint)
 
 func hinge(parent:Transform2D,anchor:Vector2,angle:float) -> Transform2D:
 	return parent.translated_local(anchor).rotated_local(angle).translated_local(-anchor)
@@ -472,8 +490,9 @@ func beat(now:float,center:float,rise:float,release:float) -> float:
 	if now<center: return smoothstep(center-rise,center,now)
 	return 1.0-smoothstep(center,center+release,now)
 
-func draw_machine(build:Array,at:Vector2,side:int,size:float,display:=false) -> void:
+func draw_machine(build:Array,at:Vector2,side:int,size:float,display:=false,paint:=-1) -> void:
 	var player:=side>0
+	current_paint=paint if paint>=0 else (yard.paint if player else 0)
 	var active:bool=not display and turn_time<TURN_DURATION
 	var t:float=ui.t
 	var breath:=0.0 if ui.reduced else sin(t*3+side*1.2)
@@ -548,6 +567,7 @@ func draw_machine(build:Array,at:Vector2,side:int,size:float,display:=false) -> 
 	var motion:=.048*breath-.79*punch+.56*wind+.18*kick-.96*brace
 	var extend:=punch*(85.0 if move==3 else 61.0)
 	arm(build,torso,false,motion,extend,.42*brace+.52*punch-.21*wind,shade,not display and not player)
+	current_paint=0
 	ui.draw_set_transform(Vector2.ZERO)
 	if brace>0:
 		var center:=at+Vector2(side*132,-231)
