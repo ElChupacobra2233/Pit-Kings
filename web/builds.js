@@ -44,6 +44,12 @@ function buildFeedback(note,announcement,sound='toggle'){
  buildNote=note;noteUntil=clock+2.6
  ann(announcement+(storageOK?'':' Saving unavailable. Keep this session open.'));fx(sound)
 }
+function applyRingName(name){
+ if(!yard.brand(name,yard.paint))return false
+ save()
+ buildFeedback(yard.callsign?'RENAMED':'AUTO NAME','Ring name set to '+buildName(yard)+'.','forge')
+ return true
+}
 function nameFighter(){
  const popup=$('nameplate'),field=$('callsign'),apply=$('apply-name')
  const validate=()=>{
@@ -59,12 +65,7 @@ function nameFighter(){
   popup.close()
   canvas.focus({preventScroll:true})
  }
- const setName=name=>{
-  if(!yard.brand(name,yard.paint))return
-  closeName()
-  save()
-  buildFeedback(yard.callsign?'RENAMED':'AUTO NAME','Ring name set to '+buildName(yard)+'.','forge')
- }
+ const setName=name=>{if(applyRingName(name))closeName()}
  field.value=yard.callsign;field.placeholder=callSign(yard.fit)
  field.oninput=validate;validate()
  popup.onkeydown=e=>{if(popup.open)e.stopPropagation()}

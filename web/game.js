@@ -1,5 +1,6 @@
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d',{alpha:false})
 const $=id=>document.getElementById(id)
+const usingPad=()=>typeof pad!=='undefined'&&pad.active
 const g=new Rig(),yard=new Yard(), G='#ffbe34',C='#54f7e1',W='#fff6db',K='#071424',B='#142f48',S='#aac5da',R='#ff6951'
 let art={},sounds={},audio=null,t=0,last=0,acc=0,paused=false,shape='',muted=false,focus='',shove=0,tip='',tipEnd=0,over=false,best=false,started=false,buttons=[],sparks=[],floaters=[],arcs=[],mobile=false,h=800,w=1360,scale=1,ox=400,oy=0
 const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -281,7 +282,8 @@ function size(){
  const css=getComputedStyle(document.body)
  let X=document.body.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),Y=document.body.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)
  mobile=X/Y<1.14;w=mobile?960:1360;h=mobile?1430:800;ox=mobile?0:400;oy=mobile?278:0
- let fit=Math.min(X/w,Y/h)
+ let fit=Math.min(X/w,Y/(h+pad.height()))
+ pad.resize(fit)
  canvas.style.width=w*fit+'px';canvas.style.height=h*fit+'px'
  scale=Math.min(2.25,Math.max(.72,window.devicePixelRatio*fit))
  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
@@ -528,6 +530,7 @@ function board(){
 }
 function button(id,x,y,bw,bh,text,fill=G,z=29){
  const hot=focus===id,fg=fill===B?W:K
+ if(typeof text==='string'&&usingPad())text=text.replace(/^(?:[A-Z]|ESC|ENTER|F2) {2,}/,'')
  rect(x,y+4,bw,bh,K,null,0,7);rect(x,y,bw,bh,hot?(fill===B?'#335472':W):fill,fill===B?'#486179':K,2,7)
  if(text!==null)big(text,x+bw/2,y+bh/2-1,z,fg,'center',bw-12)
  zone(id,x,y,bw,bh)
@@ -621,7 +624,7 @@ function panel(){
   big('CUTS',30,558,26,W);cuts(92,547,34)
   big('AUTO  '+g.rescues,366,558,25,g.rescues?C:S,'right')
   rect(28,582,338,2,'#22405b')
-  big('MAGNET   ×'+g.pulses,30,607,24,C);label('A   /   D',364,607,15,S,'right')
+  big('MAGNET   ×'+g.pulses,30,607,24,C);label(usingPad()?'LB   /   RB':'A   /   D',364,607,15,S,'right')
   pulseBar(28,629,162,61,32)
   label(modeLine(),197,716,18,W,'center','Ui',357)
   ;['help','audio','pause','reset'].forEach((a,i)=>tool(a,29+i*94,740,51))
@@ -738,7 +741,7 @@ function yardScreen(){
   }
   button('prev',30,691,218,66,'‹  PREV',B,32);button('more',651,691,218,66,'NEXT  ›',B,32)
   label((mobile?'':'← →   ')+'Page '+(page+1)+' of 3',450,mobile?724:709,27,S,'center')
-  if(!mobile)label('↑ ↓  Select     •     Enter  Play',450,741,22,W,'center')
+  if(!mobile)label(usingPad()?'↑ ↓  Select     •     A  Play':'↑ ↓  Select     •     Enter  Play',450,741,22,W,'center')
  }
 }
 function dialog(){
@@ -881,17 +884,19 @@ function draw(){
   rect(w/2-345,y,690,44,K,storageOK?C:R,2,6)
   label(storageOK?'Recovered a previous save.':'Saving unavailable. Keep this session open.',w/2,y+22,mobile?29:21,W,'center','Ui',665)
  }
+ pad.draw()
 }
 function frame(now){
  let dt=last?Math.min((shape==="arena"||shape==="replay")?.20:.07,(now-last)/1000):0;last=now
  clock+=dt
+ pad.poll()
  if(shape==="arena"||shape==="replay"){
   const previousPanel=ringPanel
   ringTick()
   if(previousPanel!==ringPanel)syncMusic()
  }
  if(shape==='freight')freightTick(now)
- if(street&&!shape&&!document.hidden)move(dt)
+ if(street&&!shape&&!document.hidden)move(dt,pad.x,pad.y)
  if(!street&&over&&g.rush&&!shape&&clock>=closeAt){shape='rushResult';syncMusic()}
  if(!street&&!paused&&!over){
  t+=dt;acc+=dt;shove*=Math.pow(.001,dt)
@@ -998,7 +1003,7 @@ canvas.addEventListener('pointermove',e=>{yardFocus='';focus=cursor(e);canvas.st
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();focus='';canvas.focus({preventScroll:true});let id=cursor(e);if(!id)walkClick(e);act(id)})
 canvas.addEventListener('pointerleave',()=>focus='')
 window.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||usingPad()&&pad.naming)return
  let k=e.key.toLowerCase()
  if(shape==='office'){e.preventDefault();officeKey(k,e.shiftKey);return}
  if(k==='f2'&&shape!=='arena'){e.preventDefault();act('motion');return}

@@ -34,10 +34,10 @@ function enterStation(i){
  if(i!==0)fx('toggle')
  focus='';syncMusic()
 }
-function move(dt){
+function move(dt,stickX=0,stickY=0){
  const p=walk,has=k=>Number(p.keys.has(k)),dest=p.to
- let dx=dest?dest.x-p.x:has('d')+has('arrowright')-has('a')-has('arrowleft')
- let dy=dest?dest.y-p.y:has('s')+has('arrowdown')-has('w')-has('arrowup')
+ let dx=dest?dest.x-p.x:stickX+has('d')+has('arrowright')-has('a')-has('arrowleft')
+ let dy=dest?dest.y-p.y:stickY+has('s')+has('arrowdown')-has('w')-has('arrowup')
  let length=Math.hypot(dx,dy),step=dt*(dest?558:348)
  p.moving=length>0
  if(dest&&length<=step+1){
@@ -167,7 +167,7 @@ function streetDraw(){
   rect(0,704,1360,96,grad(704,800,'#102b44','#081628'))
   rect(0,704,1360,3,'#375977')
   big('IRON VALLEY  /  '+badges[near],25,734,26,c,'left',300)
-  label('WASD   Walk   •   E   Enter   •   G   Garage',25,771,16,W,'left','Ui',299)
+  label(usingPad()?'Left stick   Walk   •   A   Enter': 'WASD   Walk   •   E   Enter   •   G   Garage',25,771,16,W,'left','Ui',299)
   button('campaign',340,721,221,64,'CAMPAIGN   '+num(career+1)+'/18',B,28)
   button('playrush',572,721,214,64,'OVERDRIVE   ›',lime,31)
   button('night',797,721,237,64,yard.wanted>=0?'MARKET   /   2×':'NIGHT MARKET',pink,30)
