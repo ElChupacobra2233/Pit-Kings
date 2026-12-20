@@ -83,6 +83,7 @@ class Game:
         self.failures = []
         self.want = tuple(map(int, self.opts["size"].split("x")))
         self.layout(*self.want)
+        self.last_release = (None, 0.0)
         self.inputs = 0
         self.trial = 0
 
@@ -270,6 +271,11 @@ class Game:
             if self.proc.poll() is not None:
                 raise RuntimeError("Game exited unexpectedly")
             if self.win:
+                if self.failures and self.see("picker"):
+                    # Close an exclusive modal before WM_DELETE_WINDOW on failure.
+                    self.raw_key("Escape")
+                    self.raw_key("Escape", False)
+                    self.wait(lambda: not self.see("picker"), "closed file picker", timeout=5)
                 ev = protocol.event.ClientMessage(
                     window=self.win,
                     client_type=self.atom("WM_PROTOCOLS"),
@@ -297,11 +303,19 @@ class Game:
         self.screen.flush()
 
     def gesture(self, control, expected=None, label=None, hold=0.032, double=False, timeout=30):
-        if self.screen.get_input_focus().focus.id != self.win.id:
-            raise RuntimeError("Unexpected focus shift")
+        # XFWM may briefly move focus during a popup transition. Do not
+        # synthesize input until this game's own window has focus again.
+        self.wait(lambda: getattr(self.screen.get_input_focus().focus, "id", None) == self.win.id,
+                  "stable game focus", timeout=5)
         if isinstance(expected, str) and self.see(expected):
             raise RuntimeError("Target already visible before " + str(control) + " to " + expected)
         click = isinstance(control, tuple)
+        # A release and repress in the same X11 batch may become keyboard echo.
+        # Repeated actions need distinct presses. Keep rapid mixed keys unchanged.
+        if not click and self.last_release[0] == control:
+            gap = self.last_release[1] + 0.18 - clock()
+            if gap > 0:
+                time.sleep(gap)
         if click:
             self.move(*control)
             time.sleep(0.03)
@@ -319,6 +333,7 @@ class Game:
             self.raw_key(control)
             time.sleep(hold)
             self.raw_key(control, False)
+            self.last_release = (control, clock())
         self.inputs += 1
         if expected:
             pred = (lambda: self.see(expected)) if isinstance(expected, str) else expected

@@ -65,7 +65,10 @@ def restore_and_undo(g, export, after):
     g.gesture("i", "journal", "journal")
     g.gesture("o", "options", "options")
     g.gesture((884, 480), "picker", "import-dialog")
-    g.gesture((455, 148), "confirm", "compare-import", double=True)
+    # Selecting and opening separately also works when a slow compositor
+    # or backend does not flag the second click as a double-click.
+    g.gesture((455, 148), lambda: min(g.pixel(1175, 148)) > 100, "select-import")
+    g.gesture((885, 722), "confirm", "compare-import")
     g.shot("compare")
     g.gesture((898, 657), "options", "replace")
     before = json.loads(export)["profile"]["yard"]
