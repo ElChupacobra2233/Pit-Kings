@@ -1,0 +1,26 @@
+# Local settings, secrets and editor caches
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.godot/
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.cfg.local
+# Generated game builds and QA captures
+/build/
+/dist/
+/Cut_for_Parts*.html
+/Cut_for_Parts*.mp4
+/Cut_for_Parts*.zip
+/tests/*.png
+/tests/*.mp4
+/tests/*.wav
+/tests/audio.json
+/tests/profile*/
+/tests/verify-*/
