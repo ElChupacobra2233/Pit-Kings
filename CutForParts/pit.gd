@@ -8,6 +8,9 @@ var _base: Array
 var _bonuses: Array
 var _messages: Array
 var _joints: Dictionary
+var _pairs: Array
+var rules := 1
+var trait_family := -1
 # Match the garage slot numbers. 1 = body, 2 = arm, 3 = claw.
 var penalty: Array
 var target := 1
@@ -53,6 +56,7 @@ func _init():
     _bonuses = data.bonuses
     _messages = data.messages
     _joints = data.joints
+    _pairs = data.pairs
     penalty = _joints.penalty
 
 
@@ -82,9 +86,27 @@ func stats(build: Array) -> Dictionary:
     return {"hp":health, "power":power, "guard":guard}
 
 
-func start(index: int, fight: int, build: Array) -> bool:
+# The first paired standard family in slot order wins. A matched head wins
+# a 2+2 tie. Three or four of a kind still give one bonus.
+func pair(build) -> Dictionary:
+    if build is Array and _valid(build):
+        for i in 3:
+            var family := int(build[i])
+            if family>=_pairs.size(): continue
+            for other in range(i+1,4):
+                if build[other]!=family: continue
+                var rule: Dictionary = _pairs[family]
+                return {"family":family,"slots":[i,other],"name":families[family],
+                    "description":rule.description.replace("{n}",str(rule.value))}
+    return {"family":-1,"slots":[],"name":"","description":""}
+
+
+func start(index: int, fight: int, build: Array, version=1) -> bool:
     if index < 0 or index >= cups.size() or fight < 0 or fight >= cups[index].bouts.size(): return false
     if not _valid(build): return false
+    if not (version is int or version is float) or (version!=1 and version!=2): return false
+    rules = int(version)
+    trait_family = pair(build).family if rules==2 else -1
     cup = index
     bout = fight
     parts = []
@@ -113,33 +135,25 @@ func start(index: int, fight: int, build: Array) -> bool:
     return true
 
 
-func can_act(action: int) -> bool:
-    return not done and action >= 0 and action <= 3 and (action != 3 or energy == 3)
+func can_act(action) -> bool:
+    return (not done and (action is int or action is float) and action>=0 and action<=3
+        and action==int(action) and (action!=3 or energy==3))
 
 
-# Body shots use the original damage rules. One front limb can be stripped per bout.
+func _can_aim(slot) -> bool:
+    return (not done and (slot is int or slot is float)
+        and (slot==1 or (severed==-1 and (slot==2 or slot==3))))
+
+
 func aim(slot) -> bool:
-    if done or not (slot is int or slot is float): return false
-    if slot != 1 and (severed != -1 or (slot != 2 and slot != 3)): return false
+    if not _can_aim(slot): return false
     target = int(slot)
     return true
 
 
-# Divert up to half the hit into the joint. Excess damage reaches the chassis.
-# The enemy has already committed to this exchange, so debuffs start next turn.
-func _strip(damage: int, action: int, counter: bool) -> int:
-    var hit := mini(durability[target],floori(damage*0.5))
-    if hit == 0: return 0
-    durability[target] -= hit
-    if not counter:
-        _wear[target] += _joints.overdrive_wear if action == 3 else _joints.trade_wear
-    if durability[target] == 0:
-        severed = target
-        condition = maxi(_joints.minimum,_joints.clean-_wear[target])
-        if target == 2: enemy_stats.power = maxi(1,enemy_stats.power-penalty[target])
-        else: enemy_stats.guard = maxi(0,enemy_stats.guard-penalty[target])
-        target = 1
-    return hit
+func _wear_cost(action: int,counter: bool) -> int:
+    if counter: return 0
+    return _joints.overdrive_wear if action==3 else _joints.trade_wear
 
 
 func _hit(move: int, power: int, guard: int, counter: bool) -> int:
@@ -148,39 +162,72 @@ func _hit(move: int, power: int, guard: int, counter: bool) -> int:
     return maxi(1, strength-guard)
 
 
-func act(action: int) -> bool:
-    if not can_act(action): return false
+# The ring and move previews share this calculation. Only act can change
+# targeting, charge, part condition and turn state.
+func preview(action,slot=target) -> Dictionary:
+    if not can_act(action) or not _can_aim(slot):
+        return {"enabled":false,"counter":false,"trait":-1,"absorbed":0,"refund":0,
+            "damage":0,"taken":0,"joint":0,"charge":energy,"broken":-1,"condition":condition}
     var p := player_stats
     var e := enemy_stats
-    var counter := action == (intent+2)%3
-    var dealt := 0
+    var aimed := int(slot)
+    var counter: bool = action==(intent+2)%3
+    var damage := 0
     var taken := 0
-    if action == 3:
-        dealt = maxi(1, p.power*2 + 6 - e.guard)
-        energy = 0
-    else:
-        energy = mini(3, energy + (2 if counter else 1))
-        if counter:
-            dealt = _hit(action,p.power,e.guard,true)
-            taken = maxi(0, floori(e.power*0.5)-p.guard)
-        elif action != intent:
-            taken = _hit(intent,e.power,p.guard,true)
-        elif action != 2:
-            dealt = _hit(action,p.power,e.guard,false)
-            taken = _hit(intent,e.power,p.guard,false)
+    var block := 0
+    var refund := 0
+    if action==3:
+        damage = maxi(1,p.power*2+6-e.guard)
+        if trait_family==3 and last.get("broken",-1)==3: refund = _pairs[3].value
+    elif counter:
+        damage = _hit(action,p.power,e.guard,true)
+        taken = maxi(0,floori(e.power*0.5)-p.guard)
+        if ((trait_family==0 and aimed!=1) or (trait_family==1 and severed==2)
+                or (trait_family==2 and severed!=-1 and energy==3)):
+            block = _pairs[trait_family].value
+    elif action!=intent:
+        taken = _hit(intent,e.power,p.guard,true)
+    elif action!=2:
+        damage = _hit(action,p.power,e.guard,false)
+        taken = _hit(intent,e.power,p.guard,false)
+    var charge := refund if action==3 else mini(3,energy+(2 if counter else 1))
+    var joint := 0 if aimed==1 else mini(durability[aimed],floori(damage*0.5))
+    var broken := aimed if joint>0 and durability[aimed]==joint else -1
+    var quality := condition
+    if broken!=-1:
+        quality = maxi(_joints.minimum,_joints.clean-_wear[aimed]-_wear_cost(action,counter))
+    damage = mini(foe,damage-joint)
+    if damage==foe: taken = 0 # The player lands first on ties.
+    var loss := mini(hp,maxi(0,taken-block))
+    var absorbed := mini(hp,taken)-loss
+    return {"enabled":true,"counter":counter,"trait":trait_family if absorbed or refund else -1,
+        "absorbed":absorbed,"refund":refund,"damage":damage,"taken":loss,"joint":joint,
+        "charge":charge,"broken":broken,"condition":quality}
+
+
+func act(action) -> bool:
+    var r := preview(action)
+    if not r.enabled: return false
     var aimed := target
-    var joint_damage := _strip(dealt,action,counter) if aimed != 1 else 0
-    dealt -= joint_damage
-    # The player lands first on ties, avoiding a simultaneous knockout.
-    dealt = mini(foe,dealt)
-    foe -= dealt
-    taken = 0 if foe == 0 else mini(hp,taken)
-    hp -= taken
-    last = {"action":action,"intent":intent,"dealt":dealt,"taken":taken,"counter":counter,
-        "target":aimed,"joint_damage":joint_damage,"broken":aimed if aimed == severed else -1,
-        "message":_messages[action][intent]}
+    energy = r.charge
+    foe -= r.damage
+    hp -= r.taken
+    if r.joint>0:
+        durability[aimed] -= r.joint
+        _wear[aimed] += _wear_cost(action,r.counter)
+    # The opponent committed to this attack before the limb came off.
+    if r.broken!=-1:
+        severed = aimed
+        condition = r.condition
+        target = 1
+        if aimed==2: enemy_stats.power = maxi(1,enemy_stats.power-penalty[aimed])
+        else: enemy_stats.guard = maxi(0,enemy_stats.guard-penalty[aimed])
+    last = {"action":int(action),"intent":intent,"dealt":r.damage,"taken":r.taken,
+        "counter":r.counter,"target":aimed,"joint_damage":r.joint,"broken":r.broken,
+        "trait":r.trait,"absorbed":r.absorbed,"refund":r.refund,
+        "message":_messages[int(action)][intent]}
     turn += 1
-    won = foe == 0
-    done = won or hp == 0
-    intent = enemy.pattern[turn % enemy.pattern.size()]
+    won = foe==0
+    done = won or hp==0
+    intent = enemy.pattern[turn%enemy.pattern.size()]
     return true

@@ -73,9 +73,9 @@ func cancel() -> void:
     _live = {}
     _status = {"possible":false,"success":false,"reason":"","detail":"","clean":false}
 
-func start(yard,cup,bout) -> Pit:
+func start(yard,cup,bout,rules=1) -> Pit:
     if not offer(yard,cup,bout).eligible: return null
-    var p := Tape.practice(cup,bout,yard.fit)
+    var p := Tape.practice(cup,bout,yard.fit,rules)
     var t := Tape.new()
     if not p or not t.start(p,yard.paint,yard.callsign): return null
     _live = {"yard":yard,"fit":yard.fit,"p":p,"parts":p.parts,
@@ -130,7 +130,7 @@ func finish(yard,p) -> bool:
     if _live.is_empty() or _live.yard!=yard or _live.p!=p or not p.done: return false
     var d: Dictionary = _live.t.dump()
     var ko := Tape.seek(d,d.moves.size()) if not d.is_empty() else null
-    var valid: bool = (ko and p.settled and is_same(_live.parts,p.parts) and is_same(_live.fit,yard.fit)
+    var valid: bool = (ko and p.settled and p.rules==d.v and is_same(_live.parts,p.parts) and is_same(_live.fit,yard.fit)
         and p.cup==d.cup and p.bout==d.bout and p.parts==d.fit and yard.fit==d.fit and ko.turn==p.turn
         and ko.hp==p.hp and ko.won==p.won and ko.severed==p.severed and ko.condition==p.condition
         and ko.last.action==p.last.action)

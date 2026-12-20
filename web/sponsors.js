@@ -43,9 +43,9 @@ class Sponsors{
   this._live=null
   this._status={possible:false,success:false,reason:'',detail:'',clean:false}
  }
- start(yard,cup,bout){
+ start(yard,cup,bout,rules=1){
   if(!this.offer(yard,cup,bout).eligible)return null
-  const p=SponsorTape.practice(cup,bout,yard.fit),t=new SponsorTape()
+  const p=SponsorTape.practice(cup,bout,yard.fit,rules),t=new SponsorTape()
   if(!p||!t.start(p,yard.paint,yard.callsign))return null
   this._live={yard,fit:yard.fit,p,parts:p.parts,cup,bout,t,dirty:[false,false,false,false]}
   this._status=this._report(p)
@@ -90,7 +90,7 @@ class Sponsors{
   const a=this._live
   if(!a||a.yard!==yard||a.p!==p||!p.done)return false
   const d=a.t.dump(),ko=d.moves&&SponsorTape.seek(d,d.moves.length)
-  const valid=ko&&p.settled&&a.parts===p.parts&&a.fit===yard.fit&&p.cup===d.cup&&p.bout===d.bout&&
+  const valid=ko&&p.settled&&p.rules===d.v&&a.parts===p.parts&&a.fit===yard.fit&&p.cup===d.cup&&p.bout===d.bout&&
    d.fit.every((f,i)=>p.parts[i]===f&&yard.fit[i]===f)&&ko.turn===p.turn&&ko.hp===p.hp&&
    ko.won===p.won&&ko.severed===p.severed&&ko.condition===p.condition&&ko.last.action===p.last.action
   if(valid)this._status=this._report(ko,this._status.reason)

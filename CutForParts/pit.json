@@ -27,6 +27,12 @@
       {"name":"DEEP TIDE","colors":["#d6fff2","#3effdf","#05bcc7","#056898","#143267","#fff5d3","#ffcd53","#fa7327","#88283b"]}
     ]
   },
+  "pairs": [
+    {"value":6,"description":"Limb counters block up to {n} damage."},
+    {"value":4,"description":"Cut the arm to block {n} on counters."},
+    {"value":7,"description":"After a cut, full charge blocks {n} on counters."},
+    {"value":1,"description":"Overdrive right after a claw cut refunds {n} charge."}
+  ],
   "joints": {
     "arm":[18,24,22,17,25,28,21],
     "claw":[14,17,19,13,19,20,18],

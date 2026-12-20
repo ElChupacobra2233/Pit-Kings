@@ -28,8 +28,8 @@ static func _header(p: Pit,paint: int,callsign: String) -> Dictionary:
     for i in callsign.length(): values.append(callsign.unicode_at(i))
     values += p.enemy.parts + [p.hp,p.foe,p.player_stats.power,p.player_stats.guard,
         p.enemy_stats.power,p.enemy_stats.guard,p.durability[2],p.durability[3],p.intent]
-    return {"v":1,"cup":p.cup,"bout":p.bout,"fit":p.parts.duplicate(),"paint":paint,
-        "callsign":callsign,"moves":[],"stamp":_mix(1,values)}
+    return {"v":p.rules,"cup":p.cup,"bout":p.bout,"fit":p.parts.duplicate(),"paint":paint,
+        "callsign":callsign,"moves":[],"stamp":_mix(p.rules,values)}
 
 static func _append(d: Dictionary,p: Pit) -> void:
     d.moves.append([p.last.target,p.last.action])
@@ -48,7 +48,7 @@ func start(p,paint=0,callsign="") -> bool:
 
 func record(p) -> bool:
     if _data.is_empty() or _complete or not p is Pit or not is_same(_parts,p.parts): return false
-    if p.turn!=_data.moves.size()+1 or p.turn>MAX_TURNS: return false
+    if p.rules!=_data.v or p.turn!=_data.moves.size()+1 or p.turn>MAX_TURNS: return false
     _append(_data,p)
     _complete = p.done
     return true
@@ -56,22 +56,22 @@ func record(p) -> bool:
 func dump() -> Dictionary:
     return validate(_data) if _complete else {}
 
-static func practice(cup,bout,fit) -> Pit:
+static func practice(cup,bout,fit,rules=1) -> Pit:
     if not _index(cup,2) or not _index(bout,2) or not fit is Array or fit.size()!=4: return null
     for family in fit:
         if not _index(family,6): return null
     var p := Pit.new()
-    if not p.start(int(cup),int(bout),fit): return null
+    if not p.start(int(cup),int(bout),fit,rules): return null
     p.settled = true # Reject payouts even if a live cup has an identical build.
     return p
 
 static func validate(data) -> Dictionary:
-    if not data is Dictionary or data.size()!=8 or not _index(data.get("v"),1) or data.v!=1: return {}
+    if not data is Dictionary or data.size()!=8 or not _index(data.get("v"),2) or data.v<1: return {}
     if not _index(data.get("stamp"),2147483646) or not data.get("moves") is Array: return {}
     if data.moves.is_empty() or data.moves.size()>MAX_TURNS or not _index(data.get("paint"),5): return {}
     var tag = data.get("callsign")
     if not tag is String or tag.length()>14 or tag!=_tag(tag): return {}
-    var p = practice(data.get("cup"),data.get("bout"),data.get("fit"))
+    var p = practice(data.get("cup"),data.get("bout"),data.get("fit"),data.v)
     if not p: return {}
     var d := _header(p,int(data.paint),tag)
     for pair in data.moves:
@@ -85,7 +85,7 @@ static func seek(data,turn) -> Pit:
     if not _index(turn,MAX_TURNS): return null
     var d := validate(data)
     if d.is_empty() or turn>d.moves.size(): return null
-    var p = practice(d.cup,d.bout,d.fit)
+    var p = practice(d.cup,d.bout,d.fit,d.v)
     for i in int(turn):
         p.aim(d.moves[i][0])
         p.act(d.moves[i][1])

@@ -13,11 +13,11 @@ class Tape{
   return stamp
  }
  static _header(p,paint,callsign){
-  const stamp=Tape._mix(1,[p.cup,p.bout,...p.parts,paint,callsign.length,
+  const stamp=Tape._mix(p.rules,[p.cup,p.bout,...p.parts,paint,callsign.length,
    ...Array.from(callsign,c=>c.charCodeAt(0)),...p.enemy.parts,p.hp,p.foe,
    p.player_stats.power,p.player_stats.guard,p.enemy_stats.power,p.enemy_stats.guard,
    p.durability[2],p.durability[3],p.intent])
-  return {v:1,cup:p.cup,bout:p.bout,fit:p.parts.slice(),paint,callsign,moves:[],stamp}
+  return {v:p.rules,cup:p.cup,bout:p.bout,fit:p.parts.slice(),paint,callsign,moves:[],stamp}
  }
  static _append(d,p){
   const {target,action}=p.last
@@ -36,22 +36,22 @@ class Tape{
  }
  record(p){
   const d=this._data
-  if(!d||this._complete||!(p instanceof TapePit)||this._parts!==p.parts||
+  if(!d||this._complete||!(p instanceof TapePit)||this._parts!==p.parts||d.v!==p.rules||
      p.turn!==d.moves.length+1||p.turn>Tape.MAX_TURNS)return false
   Tape._append(d,p)
   this._complete=p.done
   return true
  }
  dump(){return this._complete?Tape.validate(this._data):{}}
- static practice(cup,bout,fit){
+ static practice(cup,bout,fit,rules=1){
   const p=new TapePit()
-  if(!p.start(cup,bout,fit))return null
+  if(!p.start(cup,bout,fit,rules))return null
   p.settled=true // Reject payouts even if a live cup has an identical build.
   return p
  }
  static validate(data){
   if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==8||
-     data.v!==1||!Number.isInteger(data.stamp)||!Array.isArray(data.moves)||
+     (data.v!==1&&data.v!==2)||!Number.isInteger(data.stamp)||!Array.isArray(data.moves)||
      !data.moves.length||data.moves.length>Tape.MAX_TURNS)return {}
   for(const key of ['v','cup','bout','fit','paint','callsign','moves','stamp']){
    if(!Object.hasOwn(data,key))return {}
@@ -59,7 +59,7 @@ class Tape{
   const {cup,bout,fit,paint,callsign}=data
   if(!Number.isInteger(paint)||paint<0||paint>5||typeof callsign!=='string'||
      callsign.length>14||callsign!==Tape._tag(callsign))return {}
-  const p=Tape.practice(cup,bout,fit)
+  const p=Tape.practice(cup,bout,fit,data.v)
   if(!p)return {}
   const d=Tape._header(p,paint,callsign)
   for(const pair of data.moves){
@@ -73,7 +73,7 @@ class Tape{
   if(!Number.isInteger(turn)||turn<0||turn>Tape.MAX_TURNS)return null
   const d=Tape.validate(data)
   if(!d.moves||turn>d.moves.length)return null
-  const p=Tape.practice(d.cup,d.bout,d.fit)
+  const p=Tape.practice(d.cup,d.bout,d.fit,d.v)
   for(let i=0;i<turn;i++){
    const [target,action]=d.moves[i]
    p.aim(target);p.act(action)
