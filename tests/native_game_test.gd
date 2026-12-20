@@ -200,6 +200,8 @@ func go():
 	var paid=0
 	for i in 3:
 		for k in 2:
+			# Leave time to read the new quote before deliberately buying level 2.
+			if k: tick(66)
 			paid+=m.yard.cost(i)
 			click(m.upgrade_rect(i).get_center())
 			check(m.yard.levels[i]==k+1,"Purchase %d level %d"%[i,k+1])
@@ -374,6 +376,7 @@ func night_market():
 		wallet-=m.yard.price(i)
 		click(m.plan_rect(i).get_center())
 		check(m.yard.built[i] and m.yard.mod==i and m.yard.cash==wallet,"Build prototype %d"%i)
+	tick(66) # Deliberate unequip after the new build has registered.
 	click(m.plan_rect(5).get_center())
 	check(m.yard.mod==-1 and m.yard.cash==wallet,"Unequip at no cost")
 	click(m.plan_rect(0).get_center())

@@ -1134,11 +1134,16 @@ canvas.addEventListener('focus',()=>{
  yardFocus='campaign';ann('First Light. Enter to start. '+firstTip());draw()
 })
 canvas.addEventListener('blur',()=>{if(yardFocus==='campaign')yardFocus=''})
-let relicTap=null,rollTap=null
+let relicTap=null,rollTap=null,priorTap=null,sparesOpenedUntil=0
+// Compare the time of contact against when the previous screen became
+// visible. This catches buffered taps even when painting the new card stalls.
+const commitsOnTap=id=>/^(buy[012]|buildnow|make|makeSocket|buildTin|repair|trade|sell|install)$/.test(id)
 canvas.addEventListener('pointermove',e=>{yardFocus='';focus=cursor(e);canvas.style.cursor=focus?'pointer':'default'})
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();focus='';canvas.focus({preventScroll:true});let id=cursor(e)
- // Compare the time of contact, so a stalled frame cannot turn buffered taps
- // on the old sheet into an unintended purchase on the one underneath it.
+ // The next gear level, a new spare or an expansion quote can appear
+ // under the finger that opened it. Distinct controls remain responsive.
+ if(priorTap&&commitsOnTap(id)&&e.timeStamp<priorTap.until&&
+    (id===priorTap.id||Math.hypot(e.clientX-priorTap.x,e.clientY-priorTap.y)<22))return
  if(shape==='line'&&(/^sortGate[0-5]$/.test(id)||['buildTin','makeSocket'].includes(id))){
   const now=performance.now(),pressedAt=Math.min(e.timeStamp||now,now)
   if(pressedAt<lineDesk.ignoreSpend)return
@@ -1152,6 +1157,7 @@ canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefaul
  relicTap=shape==='loot'&&(id==='install'||id==='sell')?tap:null
  rollTap=id.startsWith('roll')||id==='distress'||shape==='receipt'&&tripReceipt&&id==='next'?tap:null
  act(id)
+ priorTap={...tap,id,until:performance.now()+400}
 })
 canvas.addEventListener('pointerleave',()=>focus='')
 window.addEventListener('keydown',e=>{
@@ -1163,7 +1169,15 @@ window.addEventListener('keydown',e=>{
  if(shape==='line'){e.preventDefault();lineKey(k);return}
  if(shape==='roll'){e.preventDefault();rollKey(k,e.shiftKey);return}
  if(street&&(!shape||shape==='build')&&k==='f'){e.preventDefault();act('sorting');return}
- if(inPit()){e.preventDefault();pitKey(k);return}
+ if(inPit()){
+  e.preventDefault()
+  // S opens the bench in the garage but sells the newest spare there.
+  const opening=shape==='garage'&&k==='s'
+  if(shape==='spares'&&k==='s'&&e.timeStamp<sparesOpenedUntil)return
+  pitKey(k)
+  sparesOpenedUntil=opening&&shape==='spares'?performance.now()+400:0
+  return
+ }
  if(['yard','build','loot','receipt','miss'].includes(shape)&&yardKey(k,e.shiftKey)){e.preventDefault();return}
  if(k==='g'&&(street||over)&&yard.pending<0){e.preventDefault();act('garage');return}
  if(k==='n'){e.preventDefault();act('night');return}

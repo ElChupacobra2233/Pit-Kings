@@ -317,12 +317,16 @@ func input(e:InputEvent) -> bool:
 		elif key in [KEY_ESCAPE,KEY_P]: back()
 		elif key in [KEY_SPACE,KEY_ENTER]: confirm()
 		elif ui.screen=="spares" and key in [KEY_LEFT,KEY_RIGHT,KEY_R,KEY_S,KEY_N]:
-			hit({KEY_LEFT:352,KEY_RIGHT:353,KEY_R:354,KEY_S:355,KEY_N:356}[key])
+			# S opens the bin from the garage. A rapid second S cannot sell.
+			if key!=KEY_S or ui.t-desk.opened_with_s>=.42:
+				hit({KEY_LEFT:352,KEY_RIGHT:353,KEY_R:354,KEY_S:355,KEY_N:356}[key])
 		elif key in [KEY_LEFT,KEY_UP]: ui.advance_menu(-1)
 		elif key in [KEY_RIGHT,KEY_DOWN,KEY_TAB]: ui.advance_menu(1)
 		elif ui.screen=="garage":
 			if key==KEY_L: ui.enter_lot()
-			elif key==KEY_S: hit(350)
+			elif key==KEY_S:
+				hit(350)
+				if ui.screen=="spares": desk.opened_with_s=ui.t
 			elif key==KEY_B: hit(360)
 			elif key==KEY_F: hit(449)
 			elif key==KEY_Z: hit(490)

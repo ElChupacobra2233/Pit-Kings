@@ -130,6 +130,9 @@ var notice := ""
 var sale_value := 0
 var last_confirm_pos := Vector2(-500,-500)
 var last_confirm_at := -1.0
+var paid_at := [-1.0,-1.0,-1.0]
+var last_plan := -1
+var plan_changed_at := -1.0
 const Guide = preload("res://guide.gd")
 var campaign_replay := false
 var lift := 0.0
@@ -333,11 +336,14 @@ func open_section(mode:String) -> void:
 	sound("toggle")
 
 func buy(slot:int) -> void:
-	if screen!="yard": return
+	# A second confirm must not accept the next, more expensive level.
+	# Input can switch between mouse, keyboard and controller mid-gesture.
+	if screen!="yard" or slot<0 or slot>=paid_at.size() or t-paid_at[slot]<.42: return
 	var amount: int = yard.cost(slot)
 	if yard.buy(slot):
+		paid_at[slot]=t
 		sound("buy")
-		notice = "%s equipped on your next run."%yard.gear[slot].name
+		notice = "Paid $%d. %s level %d on your next run."%[amount,yard.gear[slot].name,yard.levels[slot]]
 		save_profile()
 	else:
 		notice = "Fully upgraded." if amount==0 else "Salvage $%d more to buy this upgrade."%(amount-yard.cash)
@@ -469,6 +475,9 @@ func lot_button(id:int) -> bool:
 func introductory_job() -> bool:
 	return next_job==0 and not yard.cleared[0]
 
+func first_arrival() -> bool:
+	return introductory_job() and walker==HUB_ORIGIN and destination.x<0 and keys_down.is_empty()
+
 func lot_focus(backwards:bool) -> void:
 	var ids := open_buttons().keys()
 	ids.erase(84) # The walking surface is not an action.
@@ -494,8 +503,9 @@ func lot_input(e:InputEvent) -> bool:
 		if not e.pressed or e.echo: return true
 		match key:
 			KEY_TAB: lot_focus(e.shift_pressed)
-			KEY_ENTER,KEY_SPACE:
+			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:
 				if menu_key>=0: activate(menu_key)
+				elif first_arrival(): run_campaign()
 				else: interact()
 			KEY_E: interact()
 			KEY_N: open_night(0)
@@ -923,12 +933,12 @@ func _input(e: InputEvent) -> void:
 		hover = e.position
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
 			var id := button_id(hover)
-			# A second tap must not accept the next job beneath a relic choice,
-			# or the next crew's START button under NEXT CREW.
+			# Block click-through to a different action underneath a receipt,
+			# a newly priced item, the next spare or a crew ticket.
 			if last_confirm_at>=0 and (e.double_click or t-last_confirm_at<.36) and last_confirm_pos.distance_to(hover)<32:
 				return
-			if (screen=="choice" and id in [50,51]) or id in [800,801,802,804] \
-				or (screen=="result" and id==40 and not roll.receipt.is_empty()):
+			if (screen=="choice" and id in [50,51]) or id in [60,61,62,81,83,93,356,800,801,802,804] \
+				or (id>=220 and id<226) or (screen=="result" and id==40 and not roll.receipt.is_empty()):
 				last_confirm_at=t
 				last_confirm_pos=hover
 			else: last_confirm_at=-1.0
@@ -1683,9 +1693,9 @@ func draw_lot() -> void:
 	if walking_site>=0: action = "Walking to "+HUB_SITES[walking_site].to_lower()
 	button(HUB_MARKET,"N   MARKET   /   2X BOUNTY" if yard.wanted>=0 else "N    NIGHT MARKET",200,NIGHT_PINK,INK,24)
 	button(HUB_PIT,"G    GARAGE  /  PIT KINGS" if yard.tier<0 else "G    RESUME CUP    %d / 3"%(yard.bout+1),300,AQUA,INK,24)
-	if first and not walking and walking_site<0 and menu_key in [-1,92]:
+	if first and (menu_key==92 or (menu_key<0 and first_arrival())):
 		text(1004,745,"START HERE    /    FIRST LIGHT",22,GOLD,TITLE,0,331)
-		text(1004,775,"C   or   pad Y      ·      WASD   Walk      ·      E   Enter",15,FOG,UI,0,331)
+		text(1004,775,"Enter, C or pad Y    ·    WASD   Walk    ·    E   Station",15,FOG,UI,0,331)
 	else:
 		text(1004,745,action.to_upper(),23,SNOW,TITLE,0,331)
 		text(1004,775,"WASD   Walk    ·    E   Enter    ·    LB   Pit    ·    RB   Market",15,FOG,UI,0,331)
@@ -1947,8 +1957,11 @@ func night_click(id:int) -> void:
 	elif id>=210 and id<216 and night_tab<2: begin_fight(id-210)
 	elif id>=220 and id<226 and night_tab==2:
 		var i:=id-220
+		if last_plan==i and t-plan_changed_at<.42: return
 		var before:bool=yard.built[i]
 		if yard.forge(i):
+			last_plan=i
+			plan_changed_at=t
 			notice="Prototype removed." if yard.mod<0 else yard.designs[i].name+" equipped for Overdrive and Night Market runs."
 			save_profile()
 			sound("toggle" if before else "forge")

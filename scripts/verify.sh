@@ -166,6 +166,8 @@ godot_check controls --path CutForParts --script ../tests/yard_controls.gd
 cat controls.log
 godot_check first_light --path CutForParts --script ../tests/first_light.gd
 cat first_light.log
+godot_check shop_input --path CutForParts --script ../tests/shop_input.gd
+cat shop_input.log
 godot_check roster --path CutForParts --script ../tests/roster.gd
 cat roster.log
 godot_check paint --path CutForParts --script ../tests/paint_pack.gd

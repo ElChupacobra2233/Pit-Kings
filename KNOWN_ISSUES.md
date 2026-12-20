@@ -19,3 +19,8 @@
 - Fighter names support 14 Latin letters, digits, spaces and hyphens. Font coverage, localization and text scaling remain open. Timing lab results are synthetic. There has been no controlled external player study.
 - The Windows executable is unsigned. Wine tests do not establish Windows compatibility. Software rendering is useful for repeatable QA and does not demonstrate target GPU frame rates. No cloud sync, Steamworks, store publication, achievements, installer, crash reporting or storefront metadata.
 - The old background is replaced by original procedural art. Verify all chain-of-title records, source licenses and the final product name before commercial distribution.
+
+## Archived builds
+
+- In 0.13.0 and earlier, use single inputs and read the updated price on gear before buying another level. A fast repeated input can buy the next level, remove a just-forged mod or sell a spare as the bin opens. The development branch now guards these transitions.
+- Opening a 0.13.0 yard in 0.12.0 can discard crew progress from both v6 copies after two writes. Keep an exported copy before running an older build. The next profile migration needs separate local slots.

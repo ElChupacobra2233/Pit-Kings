@@ -69,3 +69,9 @@
 
 - `30f50b3` records six three-stop return routes with the normal replay wallet. `6457385` and `59a649d` bring the station to life with clockwork tickets, rescue portraits, seals, an original score and crew calls. `f424c01` connects the six manifests in both engines. The first full test run passed.
 - `77d7e69`, `700b885` and `162e47d` improve idle drawing, pointer focus, intercom releases and the recovery notice. `0cb52e2` closes an Overdrive retry loophole during the reveal delay. `39a37bd` puts an SOS on the train, keeps the active crew in the Journal and protects the next ticket. A reproducible campaign save can now be exported through the regular verification path.
+
+## 2026-12-20 · The seventh car
+
+- Frozen 0.13.0 at `559fe15` passed all three distribution checksums. A first run of the separate profile capture started before the import cache was ready. A fresh run after import earned the full 18-job save and passed all crew routes.
+- `95beb4a` adds three simulated Last Freight encounters, a grudge and an independent fight film. `cbae53a` adds the original arena, rivals, a 48-second score and four warnings. `bbcb73a` captures Roll Call in a real 900-frame native playthrough.
+- Fixed repeated spending and accidental sales in post-release testing. The fresh Godot yard now sends Enter to First Light and keeps E on the current station. Explicit walking restores station confirmation.

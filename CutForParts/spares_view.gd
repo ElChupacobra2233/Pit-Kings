@@ -23,6 +23,7 @@ var sold := 0
 var buyer := ""
 var message := ""
 var welded_at := -10.0
+var opened_with_s := -1.0
 
 func open(ui) -> void:
 	if ui.yard.tier!=-1 or ui.yard.pending>=0:
@@ -32,6 +33,7 @@ func open(ui) -> void:
 	select(ui,0)
 
 func select(ui,step:int) -> void:
+	opened_with_s=-1.0
 	message=""
 	sold=0
 	welded_at=-10.0
